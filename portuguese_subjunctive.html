@@ -51,6 +51,8 @@
         .mode-btn.active { background-color: var(--accent); color: #0d0c10; font-weight: bold; }
         .drawer-toggle { background: none; border: none; color: var(--accent); font-size: 0.85rem; cursor: pointer; display: block; margin: -0.75rem auto 1rem auto; padding: 0.25rem 0.5rem; text-decoration: none; }
         .settings-drawer { background-color: rgba(0, 0, 0, 0.3); border: 1px dashed var(--border); border-radius: 0.5rem; padding: 1rem; margin-bottom: 1.5rem; display: none; }
+        .settings-section-header { font-size: 0.7rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; font-weight: bold; margin: 1.25rem 0 0.5rem 0; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border); }
+        .settings-section-header:first-child { margin-top: 0; }
         .grid-header-label { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; margin-top: 0.5rem; }
         .row-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin-top: 0.3rem; margin-bottom: 0.8rem; }
         .row-label { display: flex; align-items: center; justify-content: center; background-color: rgba(255,255,255,0.01); border: 1px solid var(--border); border-radius: 0.35rem; padding: 0.45rem; font-size: 0.8rem; cursor: pointer; text-align: center; user-select: none; }
@@ -100,10 +102,12 @@
         .review-table .actions-cell { white-space: nowrap; }
         .review-table .actions-cell button { background: none; border: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem; padding: 0.2rem 0.4rem; border-radius: 0.25rem; cursor: pointer; margin: 0 0.1rem; }
         .review-table .actions-cell button:hover { color: var(--text-main); border-color: var(--text-muted); }
-        .review-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
-        .review-actions button { flex: 1; padding: 0.6rem; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+        .review-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .review-actions button { flex: 1 1 120px; padding: 0.6rem; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
         #drill-bucket-btn { background-color: var(--accent); color: #0d0c10; }
         #clear-bucket-btn { background-color: var(--border); color: var(--text-main); }
+        #clear-bucket-known-btn { background-color: var(--success); color: #0d0c10; }
+        #copy-pinned-btn { background-color: var(--border); color: var(--text-main); }
         .review-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
         .completion-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
         .completion-btn { flex: 1; min-width: 120px; padding: 0.65rem; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.85rem; background-color: var(--border); color: var(--text-main); }
@@ -223,67 +227,12 @@
         </div>
     </div>
 
-    <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
+    <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options &amp; Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
+
     <div class="settings-drawer" id="settings-drawer">
-        <div class="grid-header-label">Production Input Method:</div>
-        <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
-            <label class="row-label selected" id="lbl-method-type"><input type="radio" name="rad-method" id="chk-method-type" checked onchange="updateProductionMethod('type')">Type answer</label>
-            <label class="row-label" id="lbl-method-honour"><input type="radio" name="rad-method" id="chk-method-honour" onchange="updateProductionMethod('honour')">Self-assess (honour)</label>
-        </div>
 
-        <div class="grid-header-label">Known Cards Mode:</div>
-        <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
-            <label class="row-label selected" id="lbl-known-adaptive"><input type="radio" name="rad-known-mode" id="chk-known-adaptive" checked onchange="updateKnownMode('adaptive')">Adaptive</label>
-            <label class="row-label" id="lbl-known-sweep"><input type="radio" name="rad-known-mode" id="chk-known-sweep" onchange="updateKnownMode('sweep')">Full Sweep</label>
-        </div>
-        <p class="mode-hint">
-            <strong>Adaptive:</strong> active + pending + pinned (skips known).<br>
-            <strong>Sweep:</strong> every card, including known.
-        </p>
-
-        <div class="grid-header-label">Accent Handling:</div>
-        <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
-            <label class="row-label selected" id="lbl-accent-lenient"><input type="radio" name="rad-accent" id="chk-accent-lenient" checked onchange="updateAccentMode('lenient')">Lenient (forgiven)</label>
-            <label class="row-label" id="lbl-accent-strict"><input type="radio" name="rad-accent" id="chk-accent-strict" onchange="updateAccentMode('strict')">Strict (required)</label>
-        </div>
-        <p class="mode-hint">
-            <strong>Lenient:</strong> tivéssemos passes as tivessemos.<br>
-            <strong>Strict:</strong> accents, tildes, and cedillas must match.
-        </p>
-
-        <div class="grid-header-label">Session Deck Size:</div>
-        <select id="deck-size-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
-            <option value="15" selected>15 cards (short drill)</option>
-            <option value="30">30 cards</option>
-            <option value="50">50 cards</option>
-            <option value="100">100 cards</option>
-            <option value="9999">Full set (no cap)</option>
-        </select>
-
-        <div class="grid-header-label">Card Behaviour:</div>
-        <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
-            <label class="row-label" id="lbl-opt-play-mode"><input type="checkbox" id="chk-opt-play-mode" onchange="updatePlayMode()">🎮 Play mode</label>
-            <label class="row-label selected" id="lbl-opt-auto-speak-inf"><input type="checkbox" id="chk-opt-auto-speak-inf" checked onchange="updateAutoSpeakInfinitive()">Auto-speak infinitive</label>
-        </div>
-        <div class="grid-header-label">Hint Detail Level:</div>
-        <div class="row-grid" style="grid-template-columns: repeat(3, 1fr);">
-            <label class="row-label" id="lbl-hint-none"><input type="radio" name="rad-hint" id="chk-hint-none" onchange="updateHintLevel('none')">No hints</label>
-            <label class="row-label selected" id="lbl-hint-basic"><input type="radio" name="rad-hint" id="chk-hint-basic" checked onchange="updateHintLevel('basic')">Basic</label>
-            <label class="row-label" id="lbl-hint-detailed"><input type="radio" name="rad-hint" id="chk-hint-detailed" onchange="updateHintLevel('detailed')">Detailed</label>
-        </div>
-        <p class="mode-hint">No hints: nothing shown. Basic: pattern-level only. Detailed: pattern + specific forms (spoiler).</p>
-        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
-            <div>
-                <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem;">Auto-pin after fails:</div>
-                <select id="auto-pin-selector" onchange="setAutoPinThreshold(this.value)" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none;">
-                    <option value="0">Off</option>
-                    <option value="2">2 fails</option>
-                    <option value="3" selected>3 fails</option>
-                    <option value="5">5 fails</option>
-                </select>
-            </div>
-        </div>
+        <div class="settings-section-header">Deck Content</div>
 
         <div class="grid-header-label">Active Verb Classes:</div>
         <div class="row-grid" style="grid-template-columns: repeat(3, 1fr);">
@@ -319,278 +268,87 @@
             <option value="all">-- Drill All Verbs (Active Filter Set) --</option>
         </select>
 
-        <div class="grid-header-label">Progress:</div>
+        <div class="grid-header-label">Session Deck Size:</div>
+        <select id="deck-size-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
+            <option value="15" selected>15 cards (short drill)</option>
+            <option value="30">30 cards</option>
+            <option value="50">50 cards</option>
+            <option value="100">100 cards</option>
+            <option value="9999" id="deck-size-full-option">All selected cards</option>
+        </select>
+
+        <div class="grid-header-label">Spanish Diff Filter:</div>
+        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+            <label class="row-label" id="lbl-opt-diff-only"><input type="checkbox" id="chk-opt-diff-only" onchange="updateDiffOnly()">🇪🇸 Hide cards identical to Spanish</label>
+        </div>
+        <p class="mode-hint">Only applies to the present subjunctive — imperfect, future, and compound tenses have no Spanish cognates. When on, cards whose Portuguese form matches the Spanish equivalent (after the accent mode above is applied) are excluded.</p>
+
+        <div class="settings-section-header">Answering</div>
+
+        <div class="grid-header-label">Production Input Method:</div>
+        <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <label class="row-label selected" id="lbl-method-type"><input type="radio" name="rad-method" id="chk-method-type" checked onchange="updateProductionMethod('type')">Type answer</label>
+            <label class="row-label" id="lbl-method-honour"><input type="radio" name="rad-method" id="chk-method-honour" onchange="updateProductionMethod('honour')">Self-assess (honour)</label>
+        </div>
+
+        <div class="grid-header-label">Accent Handling:</div>
+        <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <label class="row-label selected" id="lbl-accent-lenient"><input type="radio" name="rad-accent" id="chk-accent-lenient" checked onchange="updateAccentMode('lenient')">Lenient (forgiven)</label>
+            <label class="row-label" id="lbl-accent-strict"><input type="radio" name="rad-accent" id="chk-accent-strict" onchange="updateAccentMode('strict')">Strict (required)</label>
+        </div>
+        <p class="mode-hint">
+            <strong>Lenient:</strong> tivéssemos passes as tivessemos.<br>
+            <strong>Strict:</strong> accents, tildes, and cedillas must match.
+        </p>
+
+        <div class="grid-header-label">Hint Detail Level:</div>
+        <div class="row-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <label class="row-label" id="lbl-hint-none"><input type="radio" name="rad-hint" id="chk-hint-none" onchange="updateHintLevel('none')">No hints</label>
+            <label class="row-label selected" id="lbl-hint-basic"><input type="radio" name="rad-hint" id="chk-hint-basic" checked onchange="updateHintLevel('basic')">Basic</label>
+            <label class="row-label" id="lbl-hint-detailed"><input type="radio" name="rad-hint" id="chk-hint-detailed" onchange="updateHintLevel('detailed')">Detailed</label>
+        </div>
+        <p class="mode-hint">No hints: nothing shown. Basic: pattern-level only. Detailed: pattern + specific forms (spoiler).</p>
+
+        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+            <label class="row-label selected" id="lbl-opt-show-spanish"><input type="checkbox" id="chk-opt-show-spanish" checked onchange="updateShowSpanishOnCard()">Show verb/tense on question card</label>
+        </div>
+        <p class="mode-hint"><strong>Show verb/tense on question card:</strong> when off, the Portuguese metadata line (verb, tense, meaning) is hidden in Production mode. The English gloss and subject label stay. Auto-speak infinitive and hints still fire. Listening mode ignores this setting.</p>
+
+        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+            <label class="row-label selected" id="lbl-opt-auto-speak-inf"><input type="checkbox" id="chk-opt-auto-speak-inf" checked onchange="updateAutoSpeakInfinitive()">Auto-speak infinitive</label>
+        </div>
+
+        <div class="settings-section-header">Session Piles</div>
+
+        <div class="grid-header-label">Known Cards Mode:</div>
+        <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <label class="row-label selected" id="lbl-known-adaptive"><input type="radio" name="rad-known-mode" id="chk-known-adaptive" checked onchange="updateKnownMode('adaptive')">Adaptive</label>
+            <label class="row-label" id="lbl-known-sweep"><input type="radio" name="rad-known-mode" id="chk-known-sweep" onchange="updateKnownMode('sweep')">Full Sweep</label>
+        </div>
+        <p class="mode-hint"><strong>Adaptive:</strong> active + pending + pinned (skips known).<br><strong>Sweep:</strong> every card, including known — toggle notwithstanding.</p>
+
+        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+            <label class="row-label" id="lbl-opt-play-mode"><input type="checkbox" id="chk-opt-play-mode" onchange="updatePlayMode()">🎮 Play mode</label>
+        </div>
+
+        <div class="grid-header-label">Auto-pin after fails:</div>
+        <select id="auto-pin-selector" onchange="setAutoPinThreshold(this.value)" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-bottom: 0.4rem;">
+            <option value="0">Off</option>
+            <option value="1">1 fail (immediate)</option>
+            <option value="2">2 fails</option>
+            <option value="3" selected>3 fails</option>
+            <option value="5">5 fails</option>
+        </select>
+        <p class="mode-hint" id="auto-pin-hint" style="display:none; color:var(--warning);">⚠️ Pinned rotation is off — auto-pinned cards won't reappear in sessions.</p>
+
+        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+            <label class="row-label selected" id="lbl-opt-pinned-in-rotation"><input type="checkbox" id="chk-opt-pinned-in-rotation" checked onchange="updatePinnedInRotation()">Pinned cards in rotation</label>
+        </div>
+        <p class="mode-hint"><strong>Pinned cards in rotation:</strong> when off, pinned cards are excluded from Adaptive sessions. Explicit drills (Drill Pinned, Drill All Reviews) still work. Full Sweep includes everything, toggle notwithstanding.</p>
+
+        <div class="settings-section-header">Progress</div>
+
         <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
-    </div>
-
-    <div id="view-guide" style="display: none;">
-        <div class="guide-subtabs">
-            <button class="guide-subtab-btn active" id="guide-subtab-user" onclick="setGuideTab('user')">📖 User Guide</button>
-            <button class="guide-subtab-btn" id="guide-subtab-conj" onclick="setGuideTab('conj')">📚 Conjugation Tables</button>
-        </div>
-        <div class="guide-scroll">
-            <div id="guide-user-content" class="guide-body">
-                <h3 style="color: var(--accent); margin: 0 0 1rem 0; text-align: center; font-size: 1.15rem;">How to Use This App</h3>
-
-                <div class="guide-subsection" style="margin-top: 0;">What this is</div>
-                <p>A <strong>high-intensity drill tool</strong> for one thing: Portuguese subjunctive conjugation. The subjunctive is a <em>mood</em> — it expresses doubt, emotion, desire, hypotheticals, and things that haven't yet happened. It's the biggest remaining hurdle after mastering the indicative, and where intermediate learners most often plateau.</p>
-                <p>This app gives you <strong>26 verbs × 6 pronouns × 5 tenses = 780 cards</strong>. It drills form production — same principle as the base Portuguese app, applied to the subjunctive family.</p>
-                <p class="guide-tagline">Think of this app as the second act after the base verb terminal.</p>
-
-                <div class="guide-subsection">What this app is not</div>
-                <p>It drills <strong>how to form the subjunctive</strong>, not <strong>when to use it</strong>. Those are separate skills. You can produce <em>fale</em> perfectly and still say <em>espero que ele vem</em> where you need <em>espero que ele venha</em>. Sentence-level <em>trigger recognition</em> is a different drill — see the Conjugation Tables tab for a trigger-phrase reference.</p>
-
-                <div class="guide-subsection">The four piles</div>
-                <div class="guide-pile"><span class="guide-pile-label">⚪ Active</span><span class="guide-pile-desc">Cards you're still working through. Appear in every drill. A card is Active if it's new <em>or</em> if you've failed it once and corrected it.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">🟡 Pending</span><span class="guide-pile-desc">Cards you've recently missed. Mixed into the general rotation but called out separately so you can drill them deliberately. Pin with 📍 or use <strong>📌 All</strong>.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">🔴 Pinned</span><span class="guide-pile-desc">Your watchlist. Stays in rotation indefinitely. Auto-pin after 3 fails (adjustable). To retire, correct then unpin.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">💚 Known</span><span class="guide-pile-desc">Mastered. Skipped in Adaptive mode. To review, switch to Full Sweep or Forget All.</span></div>
-
-                <div class="guide-subsection">How cards move between piles</div>
-                <p>Cards change state based on your <strong>first answer in each session</strong>:</p>
-                <table class="ref-table" style="font-size: 0.8rem;">
-                    <tr><th>From</th><th>Correct (first attempt)</th><th>Wrong</th></tr>
-                    <tr><td><strong>Active</strong></td><td>→ Known</td><td>→ Pending</td></tr>
-                    <tr><td><strong>Pending</strong></td><td>→ Active</td><td>→ Pending</td></tr>
-                    <tr><td><strong>Pinned</strong></td><td>→ Pinned (stays)</td><td>→ Pinned (stays)</td></tr>
-                    <tr><td><strong>Known</strong></td><td>→ Known (stays)</td><td>→ Pending (Sweep only)</td></tr>
-                </table>
-
-                <div class="guide-section-header">The Five Tenses</div>
-
-                <div class="guide-subsection" style="margin-top: 0;">Presente do Subjuntivo</div>
-                <p>The workhorse. Used for present or future uncertainty, wishes, emotion, and impersonal expressions: <em>Espero que fales</em> ("I hope you speak"). Forms from the 1st-singular present indicative, minus <em>-o</em>, plus "opposite-vowel" endings: -AR verbs take <em>e</em>-endings (fale), -ER/-IR verbs take <em>a</em>-endings (coma, parta). This single derivation handles every regular verb and the whole <em>tenho → tenha</em> family.</p>
-
-                <div class="guide-subsection">Pretérito Imperfeito do Subjuntivo</div>
-                <p>Used for past uncertainty, hypotheticals, and polite softening: <em>Se falasses...</em> ("If you spoke..."). Forms from the <strong>3rd-person-plural preterite</strong> stem + <em>-sse</em> endings: <em>falaram → falasse</em>, <em>tiveram → tivesse</em>, <em>fizeram → fizesse</em>. Once you know a verb's preterite 3pl, this is mechanical. Note the <strong>-sse</strong> vs Spanish <strong>-ra</strong>: this is one of the biggest Spanish-Portuguese divergences, and worth deliberate practice if you speak Spanish.</p>
-
-                <div class="guide-subsection">Futuro do Subjuntivo</div>
-                <p>The Portuguese-specific tense. Used after <em>quando</em>, <em>se</em>, <em>assim que</em>, <em>enquanto</em>, <em>logo que</em>, <em>depois que</em> — when referring to <strong>future</strong>: <em>Quando eu chegar, falo contigo</em> ("When I arrive, I'll talk to you"). Also from the 3pl preterite stem, plus personal-infinitive endings: <em>falaram → falar, falares, falar, falarmos, falardes, falarem</em>. <strong>Full section below.</strong></p>
-
-                <div class="guide-subsection">Pretérito Perfeito Composto do Subjuntivo</div>
-                <p><em>tenha/tenhas/etc.</em> + past participle: <em>Espero que tenhas comido</em> ("I hope you've eaten"). Used for past events with present relevance in a subjunctive clause. Participle is invariable (-o always).</p>
-
-                <div class="guide-subsection">Pretérito Mais-que-Perfeito Composto do Subjuntivo</div>
-                <p><em>tivesse/tivesses/etc.</em> + past participle: <em>Se tivesse sabido...</em> ("If I had known..."). Used for counterfactual past scenarios. Highest tier — on by default but you may want to disable it while starting out.</p>
-
-                <div class="guide-section-header">The Portuguese Future Subjunctive</div>
-                <p>If you speak Spanish, this is the tense to slow down and study. <strong>Spanish does not have a productive future subjunctive</strong> — the forms exist but only in archaic legal language (<em>fuere</em>). Spanish speakers instinctively use the present subjunctive (<em>cuando llegue</em>) or the indicative (<em>si viene</em>) for future-reference clauses. In Portuguese, both are wrong: you <em>must</em> use the future subjunctive.</p>
-                <p><strong>Triggers:</strong> <em>quando, se, assim que, enquanto, logo que, depois que, sempre que</em> — when the clause refers to future or uncertain time.</p>
-                <ul>
-                    <li><em>Quando <strong>chegares</strong>, telefona-me.</em> — When you arrive, call me.</li>
-                    <li><em>Se <strong>tiveres</strong> tempo, vem.</em> — If you have time, come.</li>
-                    <li><em>Assim que <strong>pudermos</strong>, saímos.</em> — As soon as we can, we'll leave.</li>
-                </ul>
-                <p><strong>How to form it:</strong> take the 3rd-person-plural preterite, strip <em>-am</em>, add personal-infinitive endings (∅, -es, ∅, -mos, -des, -em). <em>falaram → falar, falares, falar, falarmos, falardes, falarem</em>. <em>tiveram → tiver, tiveres, tiver, tivermos, tiverdes, tiverem</em>.</p>
-                <p><strong>Shortcut:</strong> for regular verbs, the future subjunctive is identical to the <strong>personal infinitive</strong> (infinitive + person endings). This is why <em>falar</em> (eu future subj) and <em>falar</em> (personal infinitive) look identical — they are.</p>
-                <p><strong>Watch out:</strong> the future subjunctive of <em>ver</em> (<em>vir, vires, vir, virmos, virdes, virem</em>) collides with the infinitive of <em>vir</em>. Context distinguishes.</p>
-
-                <div class="guide-section-header">The Verb Classes</div>
-
-                <p>The six class tags in the drawer teach you <strong>how each verb's subjunctive is formed</strong>:</p>
-
-                <div class="guide-pile"><span class="guide-pile-label">AR / ER / IR</span><span class="guide-pile-desc">Fully regular verbs. Present subjunctive: opposite-vowel endings from the infinitive stem. Imperfect: 3pl preterite stem + -sse. Future: infinitive + personal endings. These are your baseline.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">STEM</span><span class="guide-pile-desc">-IR stem-changing verbs (<em>servir, preferir, dormir, sentir</em>). In the <strong>present</strong> subjunctive, the changed stem applies to <strong>all six persons</strong> — <em>sirva, sirvas, sirva, sirvamos, sirvais, sirvam</em>. This is simpler than you might expect from Spanish's indicative "boot" pattern. Imperfect and future are regular.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">irr-yo</span><span class="guide-pile-desc">Verbs whose <strong>present</strong> subjunctive derives from the 1st-singular present indicative minus <em>-o</em>: <em>tenho → tenha</em>, <em>faço → faça</em>, <em>digo → diga</em>, <em>venho → venha</em>, <em>posso → possa</em>, <em>vejo → veja</em>. This is analogous to Spanish's "-go" family (<em>tengo → tenga</em>), but the 1sg forms differ. <strong>Imperfect and future</strong> subjunctives derive from the <strong>3rd-plural preterite</strong>, not the yo-form: <em>tiveram → tivesse / tiver</em>. The class label refers specifically to the present-subjunctive derivation.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">IRREG</span><span class="guide-pile-desc">Verbs whose subjunctive is <em>not</em> derivable by either rule: <em>ser</em> (seja), <em>estar</em> (esteja), <em>ir</em> (vá), <em>querer</em> (queira), <em>saber</em> (saiba), <em>dar</em> (dê). Six verbs to memorise. Their imperfect/future still follow the 3pl preterite rule (fosse, for; estivesse, estiver; etc.).</span></div>
-
-                <div class="guide-section-header">Portuguese vs Spanish Subjunctive</div>
-                <p>The good news: <strong>present subjunctive</strong> is very similar in the two languages. Both derive from the yo-form, both take opposite-vowel endings, and for many regular verbs the forms are spelling-identical.</p>
-                <p>The bad news: the other tenses diverge sharply.</p>
-                <table class="ref-table" style="font-size: 0.78rem;">
-                    <tr><th>Tense</th><th>Portuguese</th><th>Spanish</th></tr>
-                    <tr><td>Present</td><td>-e / -a</td><td>-e / -a</td></tr>
-                    <tr><td>Imperfect</td><td><strong>-sse</strong> (falasse)</td><td><strong>-ra</strong> / -se (hablara / hablase)</td></tr>
-                    <tr><td>Future</td><td><strong>falar, falares...</strong> (living tense)</td><td>none (archaic)</td></tr>
-                    <tr><td>Compound</td><td><strong>ter</strong> (tenha / tivesse)</td><td><strong>haber</strong> (haya / hubiera)</td></tr>
-                    <tr><td>Irregular stems</td><td>tenha, faça, diga, venha, possa, veja</td><td>tenga, haga, diga, venga, pueda, vea</td></tr>
-                </table>
-
-                <div class="guide-subsection">A note on -IR stem-changers</div>
-                <p>Both languages change the stem in <strong>all six persons</strong> of the present subjunctive — the "boot" restriction belongs to the present <em>indicative</em>, not the subjunctive. The difference is in the shape of the change:</p>
-                <table class="ref-table" style="font-size: 0.78rem;">
-                    <tr><th>Verb</th><th>Portuguese (uniform)</th><th>Spanish (split)</th></tr>
-                    <tr><td>servir</td><td>sirva, sirvas, sirva, sirvamos, sirvais, sirvam</td><td>sirva, sirvas, sirva, sirvamos, sirváis, sirvan</td></tr>
-                    <tr><td>dormir</td><td>durma, durmas, durma, durmamos, durmais, durmam</td><td><strong>duerma, duermas, duerma</strong>, durmamos, durmáis, <strong>duerman</strong></td></tr>
-                    <tr><td>sentir</td><td>sinta, sintas, sinta, sintamos, sintais, sintam</td><td><strong>sienta, sientas, sienta</strong>, sintamos, sintáis, <strong>sientan</strong></td></tr>
-                </table>
-                <p>Portuguese uses a single shifted stem throughout. Spanish splits: diphthong (<em>ue/ie</em>) in the boot forms, single vowel (<em>u/i</em>) in nós/vós. That's why <em>servir</em> matches across five of six persons (uniform <em>sirv-</em>), but <em>dormir</em> and <em>sentir</em> only match on nós/vós.</p>
-
-                <div class="guide-section-header">Where the Spanish Diff Filter Works</div>
-                <p>The "Hide cards identical to Spanish" toggle compares each Portuguese form to its Spanish equivalent (in the current accent mode). It operates on the <strong>present subjunctive only</strong>, and the payoff varies by verb:</p>
-                <ul>
-                    <li><strong>Regular -AR, -ER, -IR verbs:</strong> roughly 5 of 6 cards hidden per verb — the two paradigms converge closely.</li>
-                    <li><strong>Servir:</strong> 5 of 6 hidden (uniform <em>sirv-</em> in both languages).</li>
-                    <li><strong>Preferir, Dormir, Sentir:</strong> 2 of 6 hidden (only nós/vós match, because Spanish uses the split stem).</li>
-                    <li><strong>irr-yo and Irregular verbs:</strong> almost nothing hidden — different stems (<em>tenha</em> vs <em>tenga</em>, <em>faça</em> vs <em>haga</em>, <em>seja</em> vs <em>sea</em>).</li>
-                    <li><strong>Dar:</strong> 5 hidden in lenient mode, 2 in strict (accented <em>dê/dês/dé</em> and <em>deem/den</em> differ).</li>
-                </ul>
-                <p>In the imperfect, future, and compound tenses, <strong>nothing</strong> is hidden — Portuguese <em>-sse</em>, the personal-infinitive future, and <em>ter</em> have no Spanish cognates to match against. That's pedagogically honest: those tenses are the ones you actually need to learn.</p>
-                <p>After each answer, the feedback shows <strong>🇪🇸 Spanish: X (=)</strong> or <strong>(≠)</strong> — confirming in one glance whether the form matches your Spanish mental model or not.</p>
-
-                <div class="guide-section-header">The Settings</div>
-
-                <div class="guide-subsection" style="margin-top: 0;">Adaptive vs Full Sweep</div>
-                <p><strong>Adaptive</strong> (default) draws from Active + Pending + Pinned, skipping Known. <strong>Full Sweep</strong> draws from everything, useful for a check-up.</p>
-
-                <div class="guide-subsection">Production vs acoustic</div>
-                <ul>
-                    <li><strong>Production Lane</strong> — you see the English gloss and target tense, you type the conjugated form.</li>
-                    <li><strong>Acoustic Lane</strong> — you hear the form, you identify person and tense. Self-assess (honour).</li>
-                </ul>
-
-                <div class="guide-subsection">Accent handling</div>
-                <p>The subjunctive has accent-bearing forms: <em>falássemos, comêssemos, tivéssemos</em> (imperfect nós); <em>faleis, comais, tenhais</em> (present vós); <em>dê, dês</em> (Dar present). Lenient mode forgives them; strict requires them.</p>
-
-                <div class="guide-section-header">Drilling</div>
-
-                <div class="guide-subsection" style="margin-top: 0;">Reading the scoreboard</div>
-                <ul>
-                    <li><strong>Correct / Checked</strong> — lifetime totals.</li>
-                    <li><strong>Streak</strong> — resets on any wrong answer; 👑 = 15+.</li>
-                    <li><strong>Known / Deck</strong> — under current filters.</li>
-                    <li><strong>Progress</strong> — current session only.</li>
-                </ul>
-
-                <div class="guide-subsection">Hotkeys</div>
-                <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode), <strong>Ctrl+Z</strong> to undo the last answer.</p>
-
-                <div class="guide-section-header">Suggested Workflow</div>
-
-                <p><strong>Beginners to subjunctive.</strong> Start with <em>Present Subjunctive only</em> (uncheck the other four tenses). Filter to <em>AR + ER + IR regular verbs</em>. Get the basic endings automatic before adding stem-changers or irregulars.</p>
-                <p><strong>Add the irr-yo family.</strong> Turn on the irr-yo class. The pattern is uniform for the present (1sg present minus -o + endings), so if you know <em>tenho → tenha</em>, you can extend to <em>faço, digo, venho, posso, vejo</em>.</p>
-                <p><strong>Add the six irregular verbs.</strong> Ser, estar, ir, querer, saber, dar. Must be memorised. Do them one at a time.</p>
-                <p><strong>Add stem-changers.</strong> Pay attention to <em>Dormir</em> and <em>Sentir</em> — the present subjunctive <em>durma / sinta</em> (uniform shifted stem) is different from the indicative <em>durmo / sinto</em>.</p>
-                <p><strong>Add Imperfect Subjunctive.</strong> Nearly free once the preterite is solid — just 3pl preterite stem + <em>-sse</em>. Watch the irregular preterites (<em>tiveram → tivesse</em>, <em>fizeram → fizesse</em>, <em>foram → fosse</em>).</p>
-                <p><strong>Add Future Subjunctive.</strong> Same stem as imperfect, just different endings. Focus on the trigger contexts (quando, se, assim que) — recognising <em>when</em> to reach for it matters as much as producing it.</p>
-                <p><strong>Add compound tenses.</strong> Present Perfect Subjunctive is a natural next step. Pluperfect is Tier 3 — turn it off while you're starting out if 780 cards feels heavy.</p>
-                <p><strong>Every third or fourth session.</strong> Hit <strong>Drill Pending</strong> in the Reviews tab.</p>
-                <p><strong>When you're tired.</strong> Turn on 🎮 Play Mode. Nothing gets recorded.</p>
-
-                <div class="guide-section-header">Final Note</div>
-                <p><strong>Why <em>ter</em>, not <em>haver</em>?</strong> The compound subjunctive tenses use <em>ter</em> + participle (<em>tenha falado</em>, <em>tivesse falado</em>), which is standard in both European and Brazilian Portuguese. The <em>haver</em> subjunctive (<em>haja</em>) survives mostly in fixed expressions (<em>haja vista</em>, <em>haja o que houver</em>) and is not the auxiliary you need for fluency.</p>
-                <p><strong>On <em>vós</em>:</strong> The deck includes the <em>vós</em> forms (<em>faleis, comais, partais</em>). In contemporary speech — especially Brazilian Portuguese — <em>vós</em> is archaic or restricted to literature, liturgy, and a few regional dialects. It's included for paradigm completeness. If you're learning Brazilian Portuguese, mentally map <em>vós</em> → <em>vocês</em> (3pl forms) and use the filters to skip these pronouns.</p>
-                <p><strong>Not covered:</strong> the <em>-se</em> variant of the imperfect subjunctive (<em>falasse</em> is drilled; <em>falasse</em> with -sse is the only variant in Portuguese — no analog to Spanish -ra/-se distinction here). Also not covered: the future subjunctive with <em>se</em> in counterfactual (imperfect subj) contexts, the imperative, and sentence-level trigger selection (a separate skill and app).</p>
-                <p><strong>One collision worth knowing:</strong> <em>ser</em> and <em>ir</em> share the imperfect (<em>fosse</em>) and future (<em>for</em>) subjunctives because both verbs have the same 3rd-plural preterite (<em>foram</em>). Context always disambiguates.</p>
-            </div>
-
-            <div id="guide-conj-content" style="display: none;">
-                <h3 style="color: var(--accent); margin-top: 0; text-align: center;">Presente do Subjuntivo — Endings</h3>
-                <table class="ref-table">
-                    <tr><th>Class</th><th>eu</th><th>tu</th><th>ele / ela</th><th>nós</th><th>vós</th><th>eles / elas</th></tr>
-                    <tr><td>-AR</td><td>-e</td><td>-es</td><td>-e</td><td>-emos</td><td>-eis</td><td>-em</td></tr>
-                    <tr><td>-ER</td><td>-a</td><td>-as</td><td>-a</td><td>-amos</td><td>-ais</td><td>-am</td></tr>
-                    <tr><td>-IR</td><td>-a</td><td>-as</td><td>-a</td><td>-amos</td><td>-ais</td><td>-am</td></tr>
-                </table>
-                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 0.4rem;">
-                    <strong>Note:</strong> Opposite-vowel endings. Formed from 1st-singular present indicative minus <em>-o</em>. <em>falo → fal- → fale</em>; <em>tenho → tenh- → tenha</em>; <em>faço → faç- → faça</em>.
-                </p>
-
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Pretérito Imperfeito do Subjuntivo — Endings</h3>
-                <table class="ref-table">
-                    <tr><th>All verbs</th><th>eu</th><th>tu</th><th>ele / ela</th><th>nós</th><th>vós</th><th>eles / elas</th></tr>
-                    <tr><td>-sse</td><td>-sse</td><td>-sses</td><td>-sse</td><td>-ssemos</td><td>-sseis</td><td>-ssem</td></tr>
-                </table>
-                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 0.4rem;">
-                    <strong>Note:</strong> Formed from 3rd-plural preterite stem. <em>falaram → falasse</em>; <em>tiveram → tivesse</em>; <em>disseram → dissesse</em>. Accents on nós: <em>falássemos, comêssemos, tivéssemos</em>.
-                </p>
-
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Futuro do Subjuntivo — Endings</h3>
-                <table class="ref-table">
-                    <tr><th>All verbs</th><th>eu</th><th>tu</th><th>ele / ela</th><th>nós</th><th>vós</th><th>eles / elas</th></tr>
-                    <tr><td>Personal endings</td><td>(stem)</td><td>-es</td><td>(stem)</td><td>-mos</td><td>-des</td><td>-em</td></tr>
-                </table>
-                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 0.4rem;">
-                    <strong>Note:</strong> Formed from 3rd-plural preterite stem. <em>falaram → falar, falares, falar, falarmos, falardes, falarem</em>. For regular verbs, identical to the personal infinitive.
-                </p>
-
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Ter Subjunctive Paradigms</h3>
-                <table class="ref-table">
-                    <tr><th>Tense</th><th>eu</th><th>tu</th><th>ele / ela</th><th>nós</th><th>vós</th><th>eles / elas</th></tr>
-                    <tr><td>Presente</td><td>tenha</td><td>tenhas</td><td>tenha</td><td>tenhamos</td><td>tenhais</td><td>tenham</td></tr>
-                    <tr><td>Imperfeito</td><td>tivesse</td><td>tivesses</td><td>tivesse</td><td>tivéssemos</td><td>tivésseis</td><td>tivessem</td></tr>
-                </table>
-                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 0.4rem;">
-                    <strong>Note:</strong> Attached silently to every verb for the compound tenses. <em>Ter</em> isn't drilled standalone — its forms only appear inside the compound cards.
-                </p>
-
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Irregular Participles</h3>
-                <table class="ref-table">
-                    <tr><th>Verb</th><th>Participle</th></tr>
-                    <tr><td>abrir</td><td>aberto</td></tr>
-                    <tr><td>fazer</td><td>feito</td></tr>
-                    <tr><td>dizer</td><td>dito</td></tr>
-                    <tr><td>vir</td><td>vindo</td></tr>
-                    <tr><td>ver</td><td>visto</td></tr>
-                    <tr><td>ser</td><td>sido</td></tr>
-                    <tr><td>ir</td><td>ido</td></tr>
-                </table>
-                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 0.4rem;">
-                    All other participles are regular (<strong>-ado</strong> for -AR verbs, <strong>-ido</strong> for -ER/-IR).
-                </p>
-
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Irregular Verbs at a Glance</h3>
-                <table class="ref-table" style="font-size: 0.72rem;">
-                    <tr><th>Verb</th><th>1sg pres ind</th><th>Present subj</th><th>Imperfect subj</th><th>Future subj</th><th>Participle</th></tr>
-                    <tr><td>Ter</td><td>tenho</td><td>tenha</td><td>tivesse</td><td>tiver</td><td>tido</td></tr>
-                    <tr><td>Fazer</td><td>faço</td><td>faça</td><td>fizesse</td><td>fizer</td><td>feito</td></tr>
-                    <tr><td>Dizer</td><td>digo</td><td>diga</td><td>dissesse</td><td>disser</td><td>dito</td></tr>
-                    <tr><td>Vir</td><td>venho</td><td>venha</td><td>viesse</td><td>vier</td><td>vindo</td></tr>
-                    <tr><td>Poder</td><td>posso</td><td>possa</td><td>pudesse</td><td>puder</td><td>podido</td></tr>
-                    <tr><td>Ver</td><td>vejo</td><td>veja</td><td>visse</td><td>vir</td><td>visto</td></tr>
-                    <tr><td>Ser</td><td>sou</td><td>seja</td><td>fosse</td><td>for</td><td>sido</td></tr>
-                    <tr><td>Estar</td><td>estou</td><td>esteja</td><td>estivesse</td><td>estiver</td><td>estado</td></tr>
-                    <tr><td>Ir</td><td>vou</td><td>vá</td><td>fosse</td><td>for</td><td>ido</td></tr>
-                    <tr><td>Querer</td><td>quero</td><td>queira</td><td>quisesse</td><td>quiser</td><td>querido</td></tr>
-                    <tr><td>Saber</td><td>sei</td><td>saiba</td><td>soubesse</td><td>souber</td><td>sabido</td></tr>
-                    <tr><td>Dar</td><td>dou</td><td>dê</td><td>desse</td><td>der</td><td>dado</td></tr>
-                </table>
-
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Stem-Changing Verbs — Present Subjunctive</h3>
-                <table class="ref-table" style="font-size: 0.78rem;">
-                    <tr><th>Verb</th><th>Change</th><th>Present subjunctive (all 6 persons)</th></tr>
-                    <tr><td>servir</td><td>e → i</td><td>sirva, sirvas, sirva, sirvamos, sirvais, sirvam</td></tr>
-                    <tr><td>preferir</td><td>e → i</td><td>prefira, prefiras, prefira, prefiramos, prefirais, prefiram</td></tr>
-                    <tr><td>dormir</td><td>o → u</td><td>durma, durmas, durma, durmamos, durmais, durmam</td></tr>
-                    <tr><td>sentir</td><td>e → i</td><td>sinta, sintas, sinta, sintamos, sintais, sintam</td></tr>
-                </table>
-                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 0.4rem;">
-                    <strong>Note:</strong> Unlike Spanish, where the shifted vowel differs between boot forms (<em>ue/ie</em>) and nós/vós (<em>u/i</em>), Portuguese uses a single shifted stem throughout. Same rule, cleaner result.
-                </p>
-
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Trigger Phrases (Reference)</h3>
-                <table class="ref-table" style="font-size: 0.78rem;">
-                    <tr><th>Category</th><th>Triggers</th></tr>
-                    <tr><td>Wishes / volition</td><td>querer que, esperar que, preferir que, pedir que</td></tr>
-                    <tr><td>Emotion</td><td>alegrar-se de que, surpreender que, é uma pena que</td></tr>
-                    <tr><td>Impersonal expressions</td><td>é importante que, é possível que, é necessário que</td></tr>
-                    <tr><td>Doubt / denial</td><td>duvidar que, não acreditar que, não é certo que</td></tr>
-                    <tr><td>Conjunctions (present subj)</td><td>para que, antes que, sem que, a menos que</td></tr>
-                    <tr><td><strong>Future reference (future subj)</strong></td><td><strong>quando, se, assim que, enquanto, logo que, depois que, sempre que</strong></td></tr>
-                    <tr><td>Hypotheticals (imperfect subj)</td><td>se tivesse..., como se fosse..., oxalá...</td></tr>
-                </table>
-
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Full Paradigm — Representative Verbs</h3>
-                <table class="ref-table" style="font-size: 0.7rem;">
-                    <tr><th>Form</th><th>falar</th><th>comer</th><th>partir</th><th>ter</th><th>dormir</th><th>ser</th></tr>
-                    <tr><td>Presente (eu)</td><td>fale</td><td>coma</td><td>parta</td><td>tenha</td><td>durma</td><td>seja</td></tr>
-                    <tr><td>Imperfeito (eu)</td><td>falasse</td><td>comesse</td><td>partisse</td><td>tivesse</td><td>dormisse</td><td>fosse</td></tr>
-                    <tr><td>Futuro (eu)</td><td>falar</td><td>comer</td><td>partir</td><td>tiver</td><td>dormir</td><td>for</td></tr>
-                    <tr><td>Pret. Perf. Comp.</td><td>tenha falado</td><td>tenha comido</td><td>tenha partido</td><td>tenha tido</td><td>tenha dormido</td><td>tenha sido</td></tr>
-                    <tr><td>Mais-que-Perf. Comp.</td><td>tivesse falado</td><td>tivesse comido</td><td>tivesse partido</td><td>tivesse tido</td><td>tivesse dormido</td><td>tivesse sido</td></tr>
-                </table>
-
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Collisions &amp; Ambiguities</h3>
-                <table class="ref-table" style="font-size: 0.78rem;">
-                    <tr><th>Overlap</th><th>Detail</th></tr>
-                    <tr><td>eu = ele / ela</td><td>Same form in every subjunctive tense. This is why the pronoun is always shown in the prompt.</td></tr>
-                    <tr><td>ser = ir (impf & fut)</td><td>Both are <em>fosse, fosses, fosse, fôssemos, fósseis, fossem</em> and <em>for, fores, for, formos, fordes, forem</em> — because they share preterite forms (<em>fui, foste...</em>).</td></tr>
-                    <tr><td>ir (nós) presente</td><td><em>vamos</em> = present subjunctive <em>and</em> present indicative <em>and</em> affirmative imperative. Three-way collision.</td></tr>
-                    <tr><td>ver future subj vs vir infinitive</td><td><em>vir, vires, vir, virmos, virdes, virem</em> — identical to the infinitive conjugation of <em>vir</em>. Context disambiguates.</td></tr>
-                    <tr><td>dar present subj</td><td><em>dê</em> (with circumflex) on eu/ele. <em>demos, deis</em> (no accent). <em>deem</em> (double-e).</td></tr>
-                </table>
-            </div>
-        </div>
     </div>
 
     <div id="view-review" style="display: none;">
@@ -609,6 +367,8 @@
         <div class="review-actions">
             <button id="drill-bucket-btn" onclick="drillActiveBucket()">🎯 Drill</button>
             <button id="clear-bucket-btn" onclick="clearActiveBucket()">🗑️ Clear</button>
+            <button id="clear-bucket-known-btn" onclick="clearPinnedToKnown()" style="display: none;">✅ Clear → Known</button>
+            <button id="copy-pinned-btn" onclick="copyPinnedToClipboard()" style="display: none;">📋 Copy</button>
         </div>
     </div>
 
@@ -623,7 +383,10 @@
     var sessionStarted = false;
     var productionMethod = "type";
     var accentMode = "lenient";
+    var diffOnly = false;
     var autoSpeakInfinitiveSetting = true;
+    var showSpanishOnCard = true;
+    var pinnedInRotation = true;
     var hintLevel = "basic";
     var autoPinThreshold = 3;
     var knownMode = "adaptive";
@@ -669,17 +432,10 @@
         }
     }
 
-    // ============================================================
-    // SHARED TER SUBJUNCTIVE PARADIGMS (for compound tenses)
-    // ============================================================
     var SUBJ_PP_PARADIGM  = { eu: "tenha",   tu: "tenhas",   el: "tenha",   nos: "tenhamos",   vos: "tenhais",   eles: "tenham" };
     var SUBJ_PLU_PARADIGM = { eu: "tivesse", tu: "tivesses", el: "tivesse", nos: "tivéssemos", vos: "tivésseis", eles: "tivessem" };
 
-    // ============================================================
-    // VERB DICTIONARY — 26 verbs
-    // ============================================================
     var masterVerbDictionary = [
-        // ==================== REGULAR -AR (4) ====================
         { verb: "Falar", types: ["ar"], meaning: "to speak",
           english: { base: "speak", third: "speaks", past: "spoke", enPP: "spoken" }, participle: "falado",
           tenseHints: {}, tenseDetails: {},
@@ -708,8 +464,6 @@
           subj_impf: { eu: "trabalhasse", tu: "trabalhasses", el: "trabalhasse", nos: "trabalhássemos", vos: "trabalhásseis", eles: "trabalhassem" },
           subj_fut:  { eu: "trabalhar", tu: "trabalhares", el: "trabalhar", nos: "trabalharmos", vos: "trabalhardes", eles: "trabalharem" }
         },
-
-        // ==================== REGULAR -ER (4) ====================
         { verb: "Comer", types: ["er"], meaning: "to eat",
           english: { base: "eat", third: "eats", past: "ate", enPP: "eaten" }, participle: "comido",
           tenseHints: {}, tenseDetails: {},
@@ -738,8 +492,6 @@
           subj_impf: { eu: "vendesse", tu: "vendesses", el: "vendesse", nos: "vendêssemos", vos: "vendêsseis", eles: "vendessem" },
           subj_fut:  { eu: "vender", tu: "venderes", el: "vender", nos: "vendermos", vos: "venderdes", eles: "venderem" }
         },
-
-        // ==================== REGULAR -IR (2) ====================
         { verb: "Partir", types: ["ir"], meaning: "to leave / depart",
           english: { base: "leave", third: "leaves", past: "left", enPP: "left" }, participle: "partido",
           tenseHints: {}, tenseDetails: {},
@@ -755,8 +507,6 @@
           subj_impf: { eu: "abrisse", tu: "abrisses", el: "abrisse", nos: "abríssemos", vos: "abrísseis", eles: "abrissem" },
           subj_fut:  { eu: "abrir", tu: "abrires", el: "abrir", nos: "abrirmos", vos: "abrirdes", eles: "abrirem" }
         },
-
-        // ==================== STEM-CHANGERS (4) ====================
         { verb: "Servir", types: ["ir", "stem"], meaning: "to serve",
           english: { base: "serve", third: "serves", past: "served", enPP: "served" }, participle: "servido",
           tenseHints: { subj_pres: "Stem change (e → i) in all six persons" },
@@ -789,8 +539,6 @@
           subj_impf: { eu: "sentisse", tu: "sentisses", el: "sentisse", nos: "sentíssemos", vos: "sentísseis", eles: "sentissem" },
           subj_fut:  { eu: "sentir", tu: "sentires", el: "sentir", nos: "sentirmos", vos: "sentirdes", eles: "sentirem" }
         },
-
-        // ==================== IRR-YO (6) ====================
         { verb: "Ter", types: ["er", "irr_yo"], meaning: "to have",
           english: { base: "have", third: "has", past: "had", enPP: "had" }, participle: "tido",
           tenseHints: { subj_pres: "irr-yo: tenho → tenh-" },
@@ -824,7 +572,9 @@
           subj_fut:  { eu: "vier", tu: "vieres", el: "vier", nos: "viermos", vos: "vierdes", eles: "vierem" }
         },
         { verb: "Poder", types: ["er", "irr_yo"], meaning: "to be able to / can",
-          english: { base: "be able to", third: "is able to", past: "was able to", enPP: "been able to" }, participle: "podido",
+          english: { base: "be able to", third: "is able to", past: "was able to", enPP: "been able to",
+                     pastOverride: { eu: "was able to", tu: "were able to", el: "was able to", nos: "were able to", vos: "were able to", eles: "were able to" } },
+          participle: "podido",
           tenseHints: { subj_pres: "irr-yo: posso → poss-" },
           tenseDetails: { subj_pres: "posso → possa, possas, possa, possamos, possais, possam" },
           subj_pres: { eu: "possa", tu: "possas", el: "possa", nos: "possamos", vos: "possais", eles: "possam" },
@@ -839,10 +589,10 @@
           subj_impf: { eu: "visse", tu: "visses", el: "visse", nos: "víssemos", vos: "vísseis", eles: "vissem" },
           subj_fut:  { eu: "vir", tu: "vires", el: "vir", nos: "virmos", vos: "virdes", eles: "virem" }
         },
-
-        // ==================== IRREGULAR (6) ====================
         { verb: "Ser", types: ["irreg"], meaning: "to be (essential)",
-          english: { base: "be", third: "is", past: "was", enPP: "been" }, participle: "sido",
+          english: { base: "be", third: "is", past: "was", enPP: "been",
+                     pastOverride: { eu: "was", tu: "were", el: "was", nos: "were", vos: "were", eles: "were" } },
+          participle: "sido",
           tenseHints: { subj_pres: "Fully irregular", subj_impf: "Fully irregular", subj_fut: "Fully irregular", subj_pp: "Irregular participle", subj_plu: "Irregular participle" },
           tenseDetails: { subj_pres: "seja, sejas, seja, sejamos, sejais, sejam", subj_impf: "fosse, fosses, fosse, fôssemos, fósseis, fossem (same as ir)", subj_fut: "for, fores, for, formos, fordes, forem (same as ir)", subj_pp: "sido", subj_plu: "sido" },
           subj_pres: { eu: "seja", tu: "sejas", el: "seja", nos: "sejamos", vos: "sejais", eles: "sejam" },
@@ -850,7 +600,9 @@
           subj_fut:  { eu: "for", tu: "fores", el: "for", nos: "formos", vos: "fordes", eles: "forem" }
         },
         { verb: "Estar", types: ["irreg"], meaning: "to be (location/state)",
-          english: { base: "be", third: "is", past: "was", enPP: "been" }, participle: "estado",
+          english: { base: "be", third: "is", past: "was", enPP: "been",
+                     pastOverride: { eu: "was", tu: "were", el: "was", nos: "were", vos: "were", eles: "were" } },
+          participle: "estado",
           tenseHints: { subj_pres: "Fully irregular", subj_impf: "Irregular (estiv-)" },
           tenseDetails: { subj_pres: "esteja, estejas, esteja, estejamos, estejais, estejam", subj_impf: "estiveram → estivesse" },
           subj_pres: { eu: "esteja", tu: "estejas", el: "esteja", nos: "estejamos", vos: "estejais", eles: "estejam" },
@@ -891,9 +643,6 @@
         }
     ];
 
-    // ============================================================
-    // SPANISH FORMS (present subjunctive only, for diff filter)
-    // ============================================================
     var PRONOUN_INDEX = { eu: 0, tu: 1, el: 2, nos: 3, vos: 4, eles: 5 };
 
     var SPANISH_FORMS = {
@@ -928,9 +677,6 @@
     var subjectPronounsArray = ["eu", "tu", "el", "nos", "vos", "eles"];
     var subjectLabelsFullMap = { eu: "Eu (I)", tu: "Tu (You)", el: "Ele / Ela (He/She)", nos: "Nós (We)", vos: "Vós (You pl.)", eles: "Eles / Elas (They)" };
 
-    // ============================================================
-    // HELPERS
-    // ============================================================
     function cardKey(card) {
         return (card.verb + "|" + card.tense + "|" + card.pronoun).toLowerCase();
     }
@@ -1020,7 +766,10 @@
         }
 
         if (card.tense === 'subj_pres') return "that " + pron + " " + (isThirdSg ? e.third : e.base) + disambig;
-        if (card.tense === 'subj_impf') return "that " + pron + " " + e.past + disambig;
+        if (card.tense === 'subj_impf') {
+            var impfWord = (e.pastOverride && e.pastOverride[card.pronoun]) ? e.pastOverride[card.pronoun] : e.past;
+            return "that " + pron + " " + impfWord + disambig;
+        }
         if (card.tense === 'subj_fut')  return "when " + pron + " " + e.base + disambig;
         if (card.tense === 'subj_pp')   return "that " + pron + " " + (isThirdSg ? "has" : "have") + " " + e.enPP + disambig;
         if (card.tense === 'subj_plu')  return "that " + pron + " had " + e.enPP + disambig;
@@ -1036,9 +785,6 @@
         return "";
     }
 
-    // ============================================================
-    // LOG ENTRY HELPERS
-    // ============================================================
     function makeLogEntry(card, yours) {
         return {
             key: cardKey(card),
@@ -1072,7 +818,40 @@
             if (!e.lastSeen) e.lastSeen = Date.now();
             return e;
         }
-        return null;
+        if (!e.prompt) return null;
+        var m = e.prompt.match(/^(.+?)\s*\((.+?)\s*•\s*(.+?)\)$/);
+        if (!m) return null;
+        var verb = m[1].trim();
+        var tenseName = m[2].trim();
+        var pronoun = m[3].trim();
+        var tenseKey = null;
+        for (var tk in tenseNamesFullMap) {
+            if (tenseNamesFullMap[tk] === tenseName) { tenseKey = tk; break; }
+        }
+        if (!tenseKey) return null;
+        var entry = null;
+        for (var i = 0; i < masterVerbDictionary.length; i++) {
+            if (masterVerbDictionary[i].verb === verb) { entry = masterVerbDictionary[i]; break; }
+        }
+        if (!entry) return null;
+        var ptEnding;
+        if (tenseKey === 'subj_pp') ptEnding = SUBJ_PP_PARADIGM[pronoun];
+        else if (tenseKey === 'subj_plu') ptEnding = SUBJ_PLU_PARADIGM[pronoun];
+        else if (entry[tenseKey]) ptEnding = entry[tenseKey][pronoun];
+        var computedCorrect = ptEnding !== undefined
+            ? computeFullWord({ tense: tenseKey, pronoun: pronoun, ending: ptEnding, participle: entry.participle })
+            : "";
+        return {
+            key: (verb + "|" + tenseKey + "|" + pronoun).toLowerCase(),
+            verb: verb, tense: tenseKey, pronoun: pronoun,
+            prompt: e.prompt,
+            correct: computedCorrect || e.correct || "",
+            yours: e.yours || "",
+            status: "pending",
+            failCount: 1,
+            firstSeen: Date.now(),
+            lastSeen: Date.now()
+        };
     }
 
     function migrateLog() {
@@ -1081,7 +860,6 @@
         for (var i = 0; i < mistakeLog.length; i++) {
             var norm = normalizeEntry(mistakeLog[i]);
             if (!norm) continue;
-            if (norm.status === "active") continue;
             if (seen[norm.key]) {
                 seen[norm.key].failCount += norm.failCount;
                 seen[norm.key].yours = norm.yours || seen[norm.key].yours;
@@ -1131,8 +909,14 @@
         } else {
             if (isKnown) {
                 delete knownCards[key];
-                mistakeLog.push(makeLogEntry(card, userInput));
-                result.mode = 'known-to-pending';
+                var knEntry = makeLogEntry(card, userInput);
+                if (autoPinThreshold === 1) {
+                    knEntry.status = "pinned";
+                    result.mode = 'known-to-pinned';
+                } else {
+                    result.mode = 'known-to-pending';
+                }
+                mistakeLog.push(knEntry);
             } else if (entry) {
                 entry.failCount = (entry.failCount || 1) + 1;
                 entry.yours = userInput;
@@ -1152,8 +936,14 @@
                     }
                 }
             } else {
-                mistakeLog.push(makeLogEntry(card, userInput));
-                result.mode = 'fresh-to-pending';
+                var freshEntry = makeLogEntry(card, userInput);
+                if (autoPinThreshold === 1) {
+                    freshEntry.status = "pinned";
+                    result.mode = 'fresh-to-pinned';
+                } else {
+                    result.mode = 'fresh-to-pending';
+                }
+                mistakeLog.push(freshEntry);
             }
         }
         updateLogBadges();
@@ -1168,12 +958,86 @@
             case 'active-to-known': return '<br><small style="color:#4ade80;">✨ Graduated to Known</small>';
             case 'fresh-to-known': return '<br><small style="color:#4ade80;">✨ Added to Known deck</small>';
             case 'known-to-pending': return '<br><small style="color:#fbbf24;">↪️ Demoted to Pending (was Known)</small>';
+            case 'known-to-pinned': return '<br><small style="color:#ef4444;">↪️ Demoted to Pinned (was Known)</small>';
             case 'auto-pinned': return '<br><small style="color:#ef4444;">🔴 Auto-pinned (fail #' + result.failCount + ')</small>';
             case 'fresh-to-pending': return '<br><small style="color:#fbbf24;">🟡 Added to Pending</small>';
+            case 'fresh-to-pinned': return '<br><small style="color:#ef4444;">🔴 Pinned immediately</small>';
             case 'still-pinned-wrong': return '<br><small style="color:#ef4444;">📌 Still pinned (fail #' + result.failCount + ')</small>';
+            case 'still-known': return '<br><small style="color:#4ade80;">💚 Stays Known</small>';
+            case 'still-pinned': return '<br><small style="color:#ef4444;">📌 Stays Pinned (still on watchlist)</small>';
+            case 'pending-wrong': return '<br><small style="color:#fbbf24;">🟡 Still Pending (fail #' + result.failCount + ')</small>';
+            case 'no-change': return '<br><small style="color:var(--text-muted);">— no state change</small>';
+            case 'not-first-attempt': return '<br><small style="color:var(--text-muted);">Already answered this session — pile unchanged</small>';
             case 'play': return '<br><small style="color:#d8b4fe;">🎮 Play mode — progress not recorded</small>';
             default: return '';
         }
+    }
+
+    function resultLeavesPinned(result) {
+        if (!result) return false;
+        return ['still-pinned','still-pinned-wrong','auto-pinned','fresh-to-pinned','known-to-pinned'].indexOf(result.mode) !== -1;
+    }
+
+    function buildInlineUnpinHtml() {
+        return ' <span id="inline-unpin-btn" onclick="inlineUnpinFromCard();" style="cursor:pointer; color:#ef4444; font-size:0.85rem; text-decoration:underline; margin-left:0.5rem;" title="Remove from Pinned">📌 Unpin?</span>';
+    }
+
+    function inlineUnpinFromCard() {
+        if (!currentClockObj) return;
+        var key = cardKey(currentClockObj);
+        var entry = findLogEntry(key);
+        if (entry && entry.status === "pinned") {
+            removeLogEntry(key);
+            saveState();
+            updateLogBadges();
+            updateScoreboard();
+        }
+        var el = document.getElementById('inline-unpin-btn');
+        if (el) {
+            el.textContent = "✅ Unpinned!";
+            el.style.color = "#4ade80";
+            el.style.textDecoration = "none";
+            el.style.cursor = "default";
+            el.onclick = null;
+        }
+    }
+
+    function copyPinnedToClipboard() {
+        var pinned = mistakeLog.filter(function(e) { return e.status === "pinned"; });
+        if (pinned.length === 0) return;
+        var lines = ["Prompt\tCorrect\tLast wrong\tFails"];
+        for (var i = 0; i < pinned.length; i++) {
+            var e = pinned[i];
+            var fails = e.failCount > 1 ? "×" + e.failCount : "";
+            lines.push([e.prompt || "", e.correct || "", e.yours || "", fails].join("\t"));
+        }
+        var text = lines.join("\n");
+        var done = function() {
+            var btn = document.getElementById('copy-pinned-btn');
+            if (!btn) return;
+            var orig = btn.textContent;
+            btn.textContent = "📋 Copied!";
+            setTimeout(function() { btn.textContent = orig; }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function() { fallbackCopy(text, done); });
+        } else {
+            fallbackCopy(text, done);
+        }
+    }
+
+    function fallbackCopy(text, done) {
+        try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+        } catch (e) {}
     }
 
     function computeCounts() {
@@ -1190,6 +1054,7 @@
                 if (!selectedIntervals[tenses[t]]) continue;
                 for (var p = 0; p < subjectPronounsArray.length; p++) {
                     if (!selectedIntervals[subjectPronounsArray[p]]) continue;
+                    if (diffOnly && isSameAsSpanish(item.verb, tenses[t], subjectPronounsArray[p])) continue;
                     counts.total++;
                     var key = (item.verb + "|" + tenses[t] + "|" + subjectPronounsArray[p]).toLowerCase();
                     if (knownCards[key]) { counts.known++; continue; }
@@ -1230,12 +1095,11 @@
 
     function updateLogBadges() {
         var counts = computeCounts();
-        document.getElementById('review-count').innerText = counts.pending;
+        document.getElementById('review-count').innerText = counts.pending + counts.pinned;
         document.getElementById('count-known').innerText = counts.known;
         document.getElementById('count-active').innerText = counts.active;
         document.getElementById('count-pending').innerText = counts.pending;
         document.getElementById('count-pinned').innerText = counts.pinned;
-
         var dall = document.getElementById('drill-all-btn');
         if (dall) {
             var drillable = counts.pending + counts.pinned;
@@ -1253,25 +1117,63 @@
         var counts = computeCounts();
         var el = document.getElementById('filter-status-line');
         if (el) {
-            var remaining = counts.active + counts.pending + counts.pinned;
-            el.innerText = counts.total + " cards under current filters · " + counts.known + " mastered · " + remaining + " remaining";
+            var remaining = counts.active + counts.pending;
+            var suffix = "";
+            if (!pinnedInRotation && counts.pinned > 0) {
+                suffix = " · " + counts.pinned + " pinned (excluded)";
+            } else {
+                remaining += counts.pinned;
+            }
+            el.innerText = counts.total + " cards under current filters · " + counts.known + " mastered · " + remaining + " remaining" + suffix;
         }
     }
 
-    // ============================================================
-    // STATE SAVE / LOAD
-    // ============================================================
+    function updateAutoPinHint() {
+        var el = document.getElementById('auto-pin-hint');
+        if (!el) return;
+        if (!pinnedInRotation && autoPinThreshold > 0) {
+            el.style.display = "block";
+        } else {
+            el.style.display = "none";
+        }
+    }
+
+    function updateStreakEmoji() {
+        var emojiSpan = document.getElementById('streak-emoji');
+        if (emojiSpan) {
+            if (currentStreak >= 15) emojiSpan.innerHTML = "👑";
+            else if (currentStreak >= 10) emojiSpan.innerHTML = "🥷";
+            else if (currentStreak >= 6) emojiSpan.innerHTML = "🔥";
+            else if (currentStreak >= 3) emojiSpan.innerHTML = "⚡";
+            else emojiSpan.innerHTML = "🐣";
+        }
+    }
+
+    function updateScoreboard() {
+        document.getElementById('score-correct').innerText = totalCorrect;
+        document.getElementById('score-total').innerText = totalQuestions;
+        document.getElementById('score-streak').innerText = currentStreak;
+        var counts = computeCounts();
+        document.getElementById('score-known').innerText = counts.known;
+        document.getElementById('score-known-total').innerText = counts.total;
+        document.getElementById('score-filtered').innerText = counts.total;
+        updateStreakEmoji();
+        updateFilterStatusLine();
+    }
+
     function saveState() {
         try {
             var sizeSel = document.getElementById('deck-size-selector');
             var isolateSel = document.getElementById('verb-isolate-selector');
             var state = {
-                dataVersion: 1,
                 filters: selectedIntervals,
                 direction: currentQuizDirection,
                 productionMethod: productionMethod,
                 accentMode: accentMode,
+                diffOnly: diffOnly,
                 autoSpeakInfinitive: autoSpeakInfinitiveSetting,
+                showSpanishOnCard: showSpanishOnCard,
+                pinnedInRotation: pinnedInRotation,
                 hintLevel: hintLevel,
                 knownMode: knownMode,
                 autoPinThreshold: autoPinThreshold,
@@ -1282,7 +1184,7 @@
                 guideTab: guideTab,
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
-                cardUniverseTotal: computeCounts().total,
+                cardUniverseTotal: masterVerbDictionary.length * 5 * subjectPronounsArray.length,
                 mistakes: mistakeLog
             };
             localStorage.setItem('por_verbs_subjunctive_state', JSON.stringify(state));
@@ -1349,6 +1251,17 @@
                 }
             }
 
+            if (typeof state.diffOnly === 'boolean') {
+                diffOnly = state.diffOnly;
+                var chkDiff = document.getElementById('chk-opt-diff-only');
+                var lblDiff = document.getElementById('lbl-opt-diff-only');
+                if (chkDiff) chkDiff.checked = diffOnly;
+                if (lblDiff) {
+                    if (diffOnly) lblDiff.classList.add('selected');
+                    else lblDiff.classList.remove('selected');
+                }
+            }
+
             if (typeof state.autoSpeakInfinitive !== 'undefined') {
                 autoSpeakInfinitiveSetting = state.autoSpeakInfinitive;
                 var chkAuto = document.getElementById('chk-opt-auto-speak-inf');
@@ -1357,6 +1270,28 @@
                 if (lblAuto) {
                     if (autoSpeakInfinitiveSetting) lblAuto.classList.add('selected');
                     else lblAuto.classList.remove('selected');
+                }
+            }
+
+            if (typeof state.showSpanishOnCard !== 'undefined') {
+                showSpanishOnCard = state.showSpanishOnCard;
+                var chkShow = document.getElementById('chk-opt-show-spanish');
+                var lblShow = document.getElementById('lbl-opt-show-spanish');
+                if (chkShow) chkShow.checked = showSpanishOnCard;
+                if (lblShow) {
+                    if (showSpanishOnCard) lblShow.classList.add('selected');
+                    else lblShow.classList.remove('selected');
+                }
+            }
+
+            if (typeof state.pinnedInRotation !== 'undefined') {
+                pinnedInRotation = state.pinnedInRotation;
+                var chkPin = document.getElementById('chk-opt-pinned-in-rotation');
+                var lblPin = document.getElementById('lbl-opt-pinned-in-rotation');
+                if (chkPin) chkPin.checked = pinnedInRotation;
+                if (lblPin) {
+                    if (pinnedInRotation) lblPin.classList.add('selected');
+                    else lblPin.classList.remove('selected');
                 }
             }
 
@@ -1436,12 +1371,10 @@
             updateScoreboard();
             updateLogBadges();
             updatePlayModePill();
+            updateAutoPinHint();
         } catch (e) {}
     }
 
-    // ============================================================
-    // FILTERS / DRAWER
-    // ============================================================
     function applyFilterCheckboxes() {
         var keys = Object.keys(selectedIntervals);
         for (var i = 0; i < keys.length; i++) {
@@ -1481,6 +1414,7 @@
     function setAutoPinThreshold(val) {
         autoPinThreshold = parseInt(val, 10) || 0;
         saveState();
+        updateAutoPinHint();
     }
 
     function updateAccentMode(mode) {
@@ -1490,6 +1424,93 @@
         if (lL) lL.classList.toggle('selected', mode === 'lenient');
         if (lS) lS.classList.toggle('selected', mode === 'strict');
         saveState();
+    }
+
+    function updateDiffOnly() {
+        var chk = document.getElementById('chk-opt-diff-only');
+        var lbl = document.getElementById('lbl-opt-diff-only');
+        if (!chk) return;
+        diffOnly = chk.checked;
+        if (lbl) {
+            if (diffOnly) lbl.classList.add('selected');
+            else lbl.classList.remove('selected');
+        }
+        saveState();
+        initSessionDeck();
+    }
+
+    function updatePinnedInRotation() {
+        var chk = document.getElementById('chk-opt-pinned-in-rotation');
+        var lbl = document.getElementById('lbl-opt-pinned-in-rotation');
+        if (!chk) return;
+        pinnedInRotation = chk.checked;
+        if (lbl) {
+            if (pinnedInRotation) lbl.classList.add('selected');
+            else lbl.classList.remove('selected');
+        }
+        saveState();
+        updateAutoPinHint();
+        initSessionDeck();
+    }
+
+    function updateShowSpanishOnCard() {
+        var chk = document.getElementById('chk-opt-show-spanish');
+        var lbl = document.getElementById('lbl-opt-show-spanish');
+        if (!chk) return;
+        showSpanishOnCard = chk.checked;
+        if (lbl) {
+            if (showSpanishOnCard) lbl.classList.add('selected');
+            else lbl.classList.remove('selected');
+        }
+        saveState();
+    }
+
+    function updateAutoSpeakInfinitive() {
+        var chk = document.getElementById('chk-opt-auto-speak-inf');
+        var lbl = document.getElementById('lbl-opt-auto-speak-inf');
+        if (!chk) return;
+        autoSpeakInfinitiveSetting = chk.checked;
+        if (lbl) {
+            if (chk.checked) lbl.classList.add('selected');
+            else lbl.classList.remove('selected');
+        }
+        saveState();
+    }
+
+    function updateHintLevel(level) {
+        hintLevel = level;
+        document.getElementById('lbl-hint-none').classList.toggle('selected', level === 'none');
+        document.getElementById('lbl-hint-basic').classList.toggle('selected', level === 'basic');
+        document.getElementById('lbl-hint-detailed').classList.toggle('selected', level === 'detailed');
+        saveState();
+        if (currentClockObj && sessionStarted) generateQuestion();
+    }
+
+    function updateFilterSelection(optKey) {
+        var chk = document.getElementById('chk-opt-' + optKey);
+        var lbl = document.getElementById('lbl-opt-' + optKey);
+        if (chk) {
+            selectedIntervals[optKey] = chk.checked;
+            if (chk.checked) lbl.classList.add('selected');
+            else lbl.classList.remove('selected');
+        }
+        verifyAndReloadFilters();
+    }
+
+    function verifyAndReloadFilters() {
+        var paradigmKeys = ['ar', 'er', 'ir', 'stem', 'irr_yo', 'irreg'];
+        var tenseKeys = ['subj_pres', 'subj_impf', 'subj_fut', 'subj_pp', 'subj_plu'];
+        var pronounKeys = ['eu', 'tu', 'el', 'nos', 'vos', 'eles'];
+
+        var paradigmChecked = paradigmKeys.some(k => selectedIntervals[k]);
+        var tenseChecked = tenseKeys.some(k => selectedIntervals[k]);
+        var pronounChecked = pronounKeys.some(k => selectedIntervals[k]);
+
+        if (!paradigmChecked) { selectedIntervals.ar = true; document.getElementById('chk-opt-ar').checked = true; document.getElementById('lbl-opt-ar').classList.add('selected'); }
+        if (!tenseChecked) { selectedIntervals.subj_pres = true; document.getElementById('chk-opt-subj_pres').checked = true; document.getElementById('lbl-opt-subj_pres').classList.add('selected'); }
+        if (!pronounChecked) { selectedIntervals.eu = true; document.getElementById('chk-opt-eu').checked = true; document.getElementById('lbl-opt-eu').classList.add('selected'); }
+
+        initSessionDeck();
     }
 
     function resetAllProgress() {
@@ -1507,6 +1528,9 @@
         playMode = false;
         autoPinThreshold = 3;
         accentMode = "lenient";
+        diffOnly = false;
+        showSpanishOnCard = true;
+        pinnedInRotation = true;
 
         var defaults = { ar: true, er: true, ir: true, stem: true, irr_yo: true, irreg: true,
                          subj_pres: true, subj_impf: true, subj_fut: true, subj_pp: true, subj_plu: true,
@@ -1518,6 +1542,9 @@
 
         var isolateSel = document.getElementById('verb-isolate-selector');
         if (isolateSel) isolateSel.value = "all";
+
+        document.getElementById('chk-opt-diff-only').checked = false;
+        document.getElementById('lbl-opt-diff-only').classList.remove('selected');
 
         productionMethod = "type";
         document.getElementById('lbl-method-type').classList.add('selected');
@@ -1543,6 +1570,14 @@
         document.getElementById('chk-opt-auto-speak-inf').checked = true;
         document.getElementById('lbl-opt-auto-speak-inf').classList.add('selected');
 
+        showSpanishOnCard = true;
+        document.getElementById('chk-opt-show-spanish').checked = true;
+        document.getElementById('lbl-opt-show-spanish').classList.add('selected');
+
+        pinnedInRotation = true;
+        document.getElementById('chk-opt-pinned-in-rotation').checked = true;
+        document.getElementById('lbl-opt-pinned-in-rotation').classList.add('selected');
+
         hintLevel = "basic";
         document.getElementById('chk-hint-none').checked = false;
         document.getElementById('chk-hint-basic').checked = true;
@@ -1566,7 +1601,143 @@
         updateScoreboard();
         updateLogBadges();
         updatePlayModePill();
+        updateAutoPinHint();
         initSessionDeck();
+    }
+
+    function resetSessionCounters() {
+        sessionFirstAttempts = {};
+        sessionCorrect = 0;
+        sessionTotal = 0;
+        sessionCurrentStreak = 0;
+        sessionBestStreak = 0;
+        sessionRecoveredCount = 0;
+        sessionKnownCount = 0;
+        sessionComplete = false;
+    }
+
+    function updateDrillPill() {
+        var pill = document.getElementById('drill-pill');
+        if (!pill) return;
+        if (sessionMode === "drill" && sessionStarted) {
+            pill.style.display = "inline-block";
+            document.getElementById('drill-count').innerText = currentSessionDeck.length - activeCardIndex;
+        } else {
+            pill.style.display = "none";
+        }
+    }
+
+    function showStartScreen() {
+        sessionStarted = false;
+        sessionComplete = false;
+
+        var promptDisplay = document.getElementById('verb-prompt-display');
+        var subDisplay = document.getElementById('verb-sub-display');
+        subDisplay.style.display = "block";
+
+        var subLabel = document.getElementById('verb-subject-display');
+        if (subLabel) subLabel.style.display = "none";
+        var speakBtn = document.getElementById('speak-btn');
+        if (speakBtn) speakBtn.style.display = "none";
+        var infinitiveBtn = document.getElementById('infinitive-btn');
+        if (infinitiveBtn) infinitiveBtn.style.display = "none";
+        var warningBadge = document.getElementById('verb-stem-warning-badge');
+        if (warningBadge) warningBadge.style.display = "none";
+
+        document.getElementById('verb-track-badge').innerText = "";
+        document.getElementById('panel-read-mode').style.display = "none";
+        document.getElementById('panel-write-mode').style.display = "none";
+        document.getElementById('feedback-container').style.display = "none";
+        document.getElementById('deck-progress').innerText = "0";
+
+        var restoreIds = ['panel-read-mode', 'panel-write-mode', 'honour-system-controls', 'btn-reveal-container'];
+        restoreIds.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.remove('hidden-during-feedback');
+        });
+
+        if (currentSessionDeck.length === 0) {
+            document.getElementById('start-btn-container').style.display = "none";
+            promptDisplay.style.fontSize = "1.6rem";
+            promptDisplay.style.color = "var(--accent)";
+
+            if (emptyReason === "all-known") {
+                promptDisplay.innerHTML = "🌟 All Known!";
+                promptDisplay.style.color = "var(--success)";
+                subDisplay.innerHTML = "All " + totalFilteredCount + " cards under these filters are known.<br><small>Switch to <strong>Full Sweep</strong> mode in Options to review them, or expand your filters.</small>";
+            } else if (emptyReason === "all-deferred") {
+                promptDisplay.innerHTML = "📌 Pinned Deferred";
+                promptDisplay.style.color = "var(--warning)";
+                subDisplay.innerHTML = "All remaining cards are Pinned and pinned rotation is off.<br><small>Re-enable <strong>Pinned cards in rotation</strong> in Options, or drill them from Reviews.</small>";
+            } else if (emptyReason === "all-same") {
+                promptDisplay.innerHTML = "🇪🇸 All Match Spanish";
+                promptDisplay.style.color = "var(--success)";
+                subDisplay.innerHTML = "Every card under these filters has the same spelling as its Spanish equivalent.<br><small>Uncheck <strong>Hide cards identical to Spanish</strong> in Options to drill them anyway.</small>";
+            } else if (emptyReason === "no-match") {
+                promptDisplay.innerHTML = "No Cards";
+                promptDisplay.style.color = "var(--accent)";
+                subDisplay.innerHTML = "No cards match the current filter combination.<br><small>Try enabling another tense or pronoun in Options.</small>";
+            } else {
+                promptDisplay.innerHTML = "No Cards";
+                promptDisplay.style.color = "var(--accent)";
+                subDisplay.innerText = "No cards available.";
+            }
+
+            updateDrillPill();
+            return;
+        }
+
+        promptDisplay.innerText = "Ready?";
+        promptDisplay.style.fontSize = "2rem";
+        promptDisplay.style.color = "var(--accent)";
+        subDisplay.innerText = "Click Start to begin";
+        document.getElementById('start-btn-container').style.display = "block";
+
+        var startBtn = document.getElementById('start-btn');
+        if (sessionMode === "drill") {
+            startBtn.innerText = "▶ Start Drill (" + currentSessionDeck.length + " cards) →";
+        } else {
+            startBtn.innerText = "▶ Start Session →";
+        }
+
+        updateDrillPill();
+    }
+
+    function startSession() {
+        if (sessionStarted) return;
+        if (currentSessionDeck.length === 0) return;
+        sessionStarted = true;
+        document.getElementById('start-btn-container').style.display = "none";
+        applyPanelVisibility();
+        updateDrillPill();
+        generateQuestion();
+    }
+
+    function openOptionsPanel() {
+        var inp = document.getElementById('user-input');
+        if (inp) inp.blur();
+        var shutter = document.getElementById('shutter-header-area');
+        if (shutter) shutter.classList.remove('collapsed');
+        var drawer = document.getElementById('settings-drawer');
+        var btn = document.getElementById('drawer-toggle-btn');
+        if (drawer) drawer.style.display = 'block';
+        if (btn) btn.innerText = "Close Options ▴";
+        setTimeout(function() {
+            var drawer = document.getElementById('settings-drawer');
+            if (drawer) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+    }
+
+    function toggleSettingsDrawer() {
+        var drawer = document.getElementById('settings-drawer');
+        var btn = document.getElementById('drawer-toggle-btn');
+        if (drawer.style.display === "block") {
+            drawer.style.display = "none";
+            btn.innerText = "Customise Drill Settings ▾";
+        } else {
+            drawer.style.display = "block";
+            btn.innerText = "Close Options ▴";
+        }
     }
 
     function switchView(target) {
@@ -1649,186 +1820,6 @@
         initSessionDeck();
     }
 
-    function updateAutoSpeakInfinitive() {
-        var chk = document.getElementById('chk-opt-auto-speak-inf');
-        var lbl = document.getElementById('lbl-opt-auto-speak-inf');
-        if (!chk) return;
-        autoSpeakInfinitiveSetting = chk.checked;
-        if (lbl) {
-            if (chk.checked) lbl.classList.add('selected');
-            else lbl.classList.remove('selected');
-        }
-        saveState();
-    }
-
-    function updateHintLevel(level) {
-        hintLevel = level;
-        document.getElementById('lbl-hint-none').classList.toggle('selected', level === 'none');
-        document.getElementById('lbl-hint-basic').classList.toggle('selected', level === 'basic');
-        document.getElementById('lbl-hint-detailed').classList.toggle('selected', level === 'detailed');
-        saveState();
-        if (currentClockObj && sessionStarted) generateQuestion();
-    }
-
-    function updateFilterSelection(optKey) {
-        var chk = document.getElementById('chk-opt-' + optKey);
-        var lbl = document.getElementById('lbl-opt-' + optKey);
-        if (chk) {
-            selectedIntervals[optKey] = chk.checked;
-            if (chk.checked) lbl.classList.add('selected');
-            else lbl.classList.remove('selected');
-        }
-        verifyAndReloadFilters();
-    }
-
-    function verifyAndReloadFilters() {
-        var paradigmKeys = ['ar', 'er', 'ir', 'stem', 'irr_yo', 'irreg'];
-        var tenseKeys = ['subj_pres', 'subj_impf', 'subj_fut', 'subj_pp', 'subj_plu'];
-        var pronounKeys = ['eu', 'tu', 'el', 'nos', 'vos', 'eles'];
-
-        var paradigmChecked = paradigmKeys.some(k => selectedIntervals[k]);
-        var tenseChecked = tenseKeys.some(k => selectedIntervals[k]);
-        var pronounChecked = pronounKeys.some(k => selectedIntervals[k]);
-
-        if (!paradigmChecked) { selectedIntervals.ar = true; document.getElementById('chk-opt-ar').checked = true; document.getElementById('lbl-opt-ar').classList.add('selected'); }
-        if (!tenseChecked) { selectedIntervals.subj_pres = true; document.getElementById('chk-opt-subj_pres').checked = true; document.getElementById('lbl-opt-subj_pres').classList.add('selected'); }
-        if (!pronounChecked) { selectedIntervals.eu = true; document.getElementById('chk-opt-eu').checked = true; document.getElementById('lbl-opt-eu').classList.add('selected'); }
-
-        initSessionDeck();
-    }
-
-    // ============================================================
-    // SESSION LIFECYCLE
-    // ============================================================
-    function resetSessionCounters() {
-        sessionFirstAttempts = {};
-        sessionCorrect = 0;
-        sessionTotal = 0;
-        sessionCurrentStreak = 0;
-        sessionBestStreak = 0;
-        sessionRecoveredCount = 0;
-        sessionKnownCount = 0;
-        sessionComplete = false;
-    }
-
-    function updateDrillPill() {
-        var pill = document.getElementById('drill-pill');
-        if (!pill) return;
-        if (sessionMode === "drill" && sessionStarted) {
-            pill.style.display = "inline-block";
-            document.getElementById('drill-count').innerText = currentSessionDeck.length - activeCardIndex;
-        } else {
-            pill.style.display = "none";
-        }
-    }
-
-    function showStartScreen() {
-        sessionStarted = false;
-        sessionComplete = false;
-
-        var promptDisplay = document.getElementById('verb-prompt-display');
-        var subDisplay = document.getElementById('verb-sub-display');
-
-        var subLabel = document.getElementById('verb-subject-display');
-        if (subLabel) subLabel.style.display = "none";
-        var speakBtn = document.getElementById('speak-btn');
-        if (speakBtn) speakBtn.style.display = "none";
-        var infinitiveBtn = document.getElementById('infinitive-btn');
-        if (infinitiveBtn) infinitiveBtn.style.display = "none";
-        var warningBadge = document.getElementById('verb-stem-warning-badge');
-        if (warningBadge) warningBadge.style.display = "none";
-
-        document.getElementById('verb-track-badge').innerText = "";
-        document.getElementById('panel-read-mode').style.display = "none";
-        document.getElementById('panel-write-mode').style.display = "none";
-        document.getElementById('feedback-container').style.display = "none";
-        document.getElementById('deck-progress').innerText = "0";
-
-        var restoreIds = ['panel-read-mode', 'panel-write-mode', 'honour-system-controls', 'btn-reveal-container'];
-        restoreIds.forEach(function(id) {
-            var el = document.getElementById(id);
-            if (el) el.classList.remove('hidden-during-feedback');
-        });
-
-        if (currentSessionDeck.length === 0) {
-            document.getElementById('start-btn-container').style.display = "none";
-            promptDisplay.style.fontSize = "1.6rem";
-            promptDisplay.style.color = "var(--accent)";
-
-            if (emptyReason === "all-known") {
-                promptDisplay.innerHTML = "🌟 All Known!";
-                promptDisplay.style.color = "var(--success)";
-                subDisplay.innerHTML = "All " + totalFilteredCount + " cards under these filters are known.<br><small>Switch to <strong>Full Sweep</strong> mode in Options to review them, or expand your filters.</small>";
-            } else if (emptyReason === "no-match") {
-                promptDisplay.innerHTML = "No Cards";
-                promptDisplay.style.color = "var(--accent)";
-                subDisplay.innerHTML = "No cards match the current filter combination.<br><small>Try enabling another tense or pronoun in Options.</small>";
-            } else {
-                promptDisplay.innerHTML = "No Cards";
-                promptDisplay.style.color = "var(--accent)";
-                subDisplay.innerText = "No cards available.";
-            }
-
-            updateDrillPill();
-            return;
-        }
-
-        promptDisplay.innerText = "Ready?";
-        promptDisplay.style.fontSize = "2rem";
-        promptDisplay.style.color = "var(--accent)";
-        subDisplay.innerText = "Click Start to begin";
-        document.getElementById('start-btn-container').style.display = "block";
-
-        var startBtn = document.getElementById('start-btn');
-        if (sessionMode === "drill") {
-            startBtn.innerText = "▶ Start Drill (" + currentSessionDeck.length + " cards) →";
-        } else {
-            startBtn.innerText = "▶ Start Session →";
-        }
-
-        updateDrillPill();
-    }
-
-    function startSession() {
-        if (sessionStarted) return;
-        if (currentSessionDeck.length === 0) return;
-        sessionStarted = true;
-        document.getElementById('start-btn-container').style.display = "none";
-        applyPanelVisibility();
-        updateDrillPill();
-        generateQuestion();
-    }
-
-    function openOptionsPanel() {
-        var inp = document.getElementById('user-input');
-        if (inp) inp.blur();
-        var shutter = document.getElementById('shutter-header-area');
-        if (shutter) shutter.classList.remove('collapsed');
-        var drawer = document.getElementById('settings-drawer');
-        var btn = document.getElementById('drawer-toggle-btn');
-        if (drawer) drawer.style.display = 'block';
-        if (btn) btn.innerText = "Close Options ▴";
-
-        setTimeout(function() {
-            var drawer = document.getElementById('settings-drawer');
-            if (drawer) {
-                drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-        }, 100);
-    }
-
-    function toggleSettingsDrawer() {
-        var drawer = document.getElementById('settings-drawer');
-        var btn = document.getElementById('drawer-toggle-btn');
-        if (drawer.style.display === "block") {
-            drawer.style.display = "none";
-            btn.innerText = "Customise Drill Settings ▾";
-        } else {
-            drawer.style.display = "block";
-            btn.innerText = "Close Options ▴";
-        }
-    }
-
     function initSessionDeck() {
         currentSessionDeck = [];
         activeCardIndex = 0;
@@ -1880,17 +1871,32 @@
                     var cKey = cardKey(card);
                     var isKnown = !!knownCards[cKey];
 
-                    if (knownMode === "adaptive" && isKnown) continue;
-
+                    // Adaptive: skip known; skip pinned if toggle is off. Sweep: no skip.
+                    if (knownMode === "adaptive") {
+                        if (isKnown) continue;
+                        if (!pinnedInRotation) {
+                            var pEntry = findLogEntry(cKey);
+                            if (pEntry && pEntry.status === "pinned") continue;
+                        }
+                    }
+                    // Portuguese-specific: hide cards identical to Spanish if filter is on.
+                    if (diffOnly && isSameAsSpanish(card.verb, card.tense, card.pronoun)) continue;
                     currentSessionDeck.push(card);
                 }
             }
         }
 
         if (currentSessionDeck.length === 0) {
-            if (totalFilteredCount === 0) emptyReason = "no-match";
-            else if (knownMode === "adaptive") emptyReason = "all-known";
-            else emptyReason = "unknown";
+            if (totalFilteredCount === 0) {
+                emptyReason = "no-match";
+            } else if (knownMode === "adaptive") {
+                var _counts = computeCounts();
+                if (diffOnly && _counts.total === 0) emptyReason = "all-same";
+                else if (_counts.pinned > 0 && !pinnedInRotation) emptyReason = "all-deferred";
+                else emptyReason = "all-known";
+            } else {
+                emptyReason = "no-match";
+            }
         }
 
         for (var i = currentSessionDeck.length - 1; i > 0; i--) {
@@ -1906,6 +1912,9 @@
         coreDeckOriginalCount = currentSessionDeck.length;
         document.getElementById('deck-total').innerText = coreDeckOriginalCount;
 
+        var fullOpt = document.getElementById('deck-size-full-option');
+        if (fullOpt) fullOpt.textContent = "All selected cards (" + totalFilteredCount + ")";
+
         var pBox = document.getElementById('progress-box');
         if (pBox) pBox.className = "score-item";
         document.getElementById('review-status-label').innerText = "";
@@ -1919,9 +1928,6 @@
         updateFilterStatusLine();
     }
 
-    // ============================================================
-    // DRILL FROM LOG
-    // ============================================================
     function buildCardFromEntry(entry) {
         for (var i = 0; i < masterVerbDictionary.length; i++) {
             if (masterVerbDictionary[i].verb === entry.verb) {
@@ -2019,9 +2025,6 @@
         switchView('review');
     }
 
-    // ============================================================
-    // QUESTION GENERATION
-    // ============================================================
     function generateQuestion() {
         document.getElementById('user-input').value = "";
         document.getElementById('user-input').disabled = false;
@@ -2092,8 +2095,14 @@
             promptDisplay.innerText = buildEnglishGloss(currentClockObj);
             promptDisplay.style.fontSize = "2rem";
             promptDisplay.style.color = "var(--text-main)";
-            subDisplay.innerText = currentClockObj.verb + " • " + tenseNamesFullMap[currentClockObj.tense] + " • " + currentClockObj.meaning;
-            subDisplay.style.color = "var(--accent)";
+
+            if (showSpanishOnCard) {
+                subDisplay.innerText = currentClockObj.verb + " • " + tenseNamesFullMap[currentClockObj.tense] + " • " + currentClockObj.meaning;
+                subDisplay.style.color = "var(--accent)";
+                subDisplay.style.display = "block";
+            } else {
+                subDisplay.style.display = "none";
+            }
 
             if (productionMethod === 'honour') {
                 trackBadge.innerText = "Say the answer aloud, then tap Reveal";
@@ -2120,6 +2129,7 @@
 
             promptDisplay.innerText = "🔊 Listening...";
             subDisplay.innerText = "Which person AND tense is this?";
+            subDisplay.style.display = "block";
             promptDisplay.style.fontSize = "2rem";
             promptDisplay.style.color = "var(--accent)";
             trackBadge.innerText = "";
@@ -2150,7 +2160,12 @@
         utterance.lang = "pt-PT";
         utterance.rate = 0.8;
         var voices = window.speechSynthesis.getVoices();
-        var googlePt = voices.find(function(v) { return v.name.includes('Google') && v.lang.startsWith('pt'); });
+        var googlePt = voices.find(function(v) {
+            return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('pt');
+        });
+        if (!googlePt) {
+            googlePt = voices.find(function(v) { return v.lang.toLowerCase().startsWith('pt'); });
+        }
         if (googlePt) { utterance.voice = googlePt; }
         window.speechSynthesis.speak(utterance);
     }
@@ -2164,12 +2179,13 @@
     }
 
     function buildAnswerLine(card) {
-        return "Full form: <strong>" + computeFullWord(card) + "</strong>";
+        var line = "Full form: <strong>" + computeFullWord(card) + "</strong>";
+        if (card.tense === 'subj_pp' || card.tense === 'subj_plu') {
+            line += "<br><small style='color:var(--text-muted);'>ter subjunctive + past participle (" + card.participle + ")</small>";
+        }
+        return line;
     }
 
-    // ============================================================
-    // ANSWER CHECKING
-    // ============================================================
     function checkAnswer() {
         if (currentQuizDirection !== 'read') return;
         cancelPendingInfinitive();
@@ -2209,14 +2225,15 @@
         var logResult = handleLogUpdate(currentClockObj, isCorrect, userInput);
 
         var speakIcon = ' <span style="cursor:pointer; opacity:0.8;" onclick="speakPortuguesePrompt();" title="Hear the answer">🔊</span>';
+        var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
 
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br>" + speakIcon + " " + buildAnswerLine(currentClockObj) + "<br><small>" + currentClockObj.verb + " = " + currentClockObj.meaning + "</small>" + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br>" + speakIcon + " " + buildAnswerLine(currentClockObj) + "<br><small>" + currentClockObj.verb + " = " + currentClockObj.meaning + "</small>" + logUpdateMessage(logResult) + unpinHtml;
             setTimeout(speakPortuguesePrompt, 200);
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>" + speakIcon + " " + buildAnswerLine(currentClockObj) + "<br><small>" + currentClockObj.verb + " • " + tenseFullNames[currentClockObj.tense] + "</small>" + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>" + speakIcon + " " + buildAnswerLine(currentClockObj) + "<br><small>" + currentClockObj.verb + " • " + tenseFullNames[currentClockObj.tense] + "</small>" + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentClockObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
             setTimeout(speakPortuguesePrompt, 200);
@@ -2238,9 +2255,7 @@
 
         setTimeout(function() {
             var nextBtn = document.getElementById('next-btn');
-            if (nextBtn) {
-                nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
+            if (nextBtn) nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 100);
 
         updateDrillPill();
@@ -2270,6 +2285,7 @@
 
         var promptDisplay = document.getElementById('verb-prompt-display');
         var subDisplay = document.getElementById('verb-sub-display');
+        subDisplay.style.display = "block";
 
         var fullWord = computeFullWord(currentClockObj);
 
@@ -2287,6 +2303,9 @@
         if (gloss) {
             html += "<br><span style='color:var(--text-main); font-style:italic;'>\"" + gloss + "\"</span> " +
                 "<span style='color:var(--text-muted); font-size:0.85rem;'>— " + aspect + "</span>";
+        }
+        if (currentClockObj.tense === 'subj_pp' || currentClockObj.tense === 'subj_plu') {
+            html += "<br><span style='color:var(--text-muted); font-size:0.8rem;'>ter subjunctive + past participle (" + currentClockObj.participle + ")</span>";
         }
 
         var spaForm = getSpanishForm(currentClockObj.verb, currentClockObj.tense, currentClockObj.pronoun);
@@ -2331,19 +2350,20 @@
         var tenseLabel = tenseFullNames[currentClockObj.tense];
 
         var speakIconH = ' <span style="cursor:pointer; opacity:0.8;" onclick="speakPortuguesePrompt();" title="Hear the answer">🔊</span>';
+        var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
 
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
             var gloss = buildEnglishGloss(currentClockObj);
             var aspect = tenseAspectNote(currentClockObj.tense);
             var glossHtml = gloss ? "<br><em>\"" + gloss + "\"</em> <span style='color:var(--text-muted); font-size:0.85rem;'>— " + aspect + "</span>" : "";
-            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + speakIconH + "<br>Decoded form: <strong>" + fullWord + "</strong> (" + tenseLabel + ")." + glossHtml + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + speakIconH + "<br>Decoded form: <strong>" + fullWord + "</strong> (" + tenseLabel + ")." + glossHtml + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
             var gloss = buildEnglishGloss(currentClockObj);
             var aspect = tenseAspectNote(currentClockObj.tense);
             var glossHtml = gloss ? "<br><em>\"" + gloss + "\"</em> <span style='color:var(--text-muted); font-size:0.85rem;'>— " + aspect + "</span>" : "";
-            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + speakIconH + "<br>Inflection target was <strong>" + fullWord + "</strong> (" + tenseLabel + ")." + glossHtml + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + speakIconH + "<br>Inflection target was <strong>" + fullWord + "</strong> (" + tenseLabel + ")." + glossHtml + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentClockObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
@@ -2363,40 +2383,41 @@
 
         setTimeout(function() {
             var nextBtn = document.getElementById('next-btn');
-            if (nextBtn) {
-                nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
+            if (nextBtn) nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 100);
 
         updateDrillPill();
         saveState();
     }
 
-    function updateScoreboard() {
-        document.getElementById('score-correct').innerText = totalCorrect;
-        document.getElementById('score-total').innerText = totalQuestions;
-        document.getElementById('score-streak').innerText = currentStreak;
-        var counts = computeCounts();
-        document.getElementById('score-known').innerText = counts.known;
-        document.getElementById('score-known-total').innerText = counts.total;
-        document.getElementById('score-filtered').innerText = counts.total;
-        updateStreakEmoji();
-        updatePlayModePill();
-        updateFilterStatusLine();
-    }
-
     function executeUndoAction() {
         if (userActionHistory.length === 0) return;
+
+        if (sessionComplete) {
+            sessionComplete = false;
+            sessionStarted = true;
+            var fbEl = document.getElementById('feedback-container');
+            var bar = fbEl ? fbEl.querySelector('.completion-actions') : null;
+            if (bar) bar.remove();
+            var nextBtnEl = document.getElementById('next-btn');
+            if (nextBtnEl) nextBtnEl.style.display = "";
+            var shutterEl = document.getElementById('shutter-header-area');
+            if (shutterEl) shutterEl.classList.remove('collapsed');
+        }
+
         var previousState = userActionHistory.pop();
         currentStreak = previousState.streakBefore;
         totalCorrect = previousState.correctBefore;
         totalQuestions = previousState.questionsBefore;
         activeCardIndex = previousState.activeCardIndexBefore;
+
         if (previousState.wasCardPushed) {
             currentSessionDeck.pop();
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
-        updateScoreboard(); generateQuestion();
+
+        updateScoreboard();
+        generateQuestion();
         saveState();
     }
 
@@ -2407,13 +2428,13 @@
         var accuracy = sessionTotal > 0 ? Math.round(sessionCorrect / sessionTotal * 100) : 0;
         var remainingPending = mistakeLog.filter(function(e) { return e.status === "pending"; }).length;
 
+        // F13: structural universe (26 verbs × 5 tenses × 6 pronouns = 780), not filter-dependent
+        var universeTotal = masterVerbDictionary.length * 5 * subjectPronounsArray.length;
+        var knownCount = Object.keys(knownCards).length;
+        var isPerfect = (knownCount === universeTotal) && mistakeLog.length === 0;
+
         var promptDisplay = document.getElementById('verb-prompt-display');
         var subDisplay = document.getElementById('verb-sub-display');
-        promptDisplay.innerHTML = "🎉 Parabéns!";
-        promptDisplay.style.color = "var(--success)";
-        promptDisplay.style.fontSize = "2.2rem";
-        subDisplay.innerText = "";
-
         var subLabel = document.getElementById('verb-subject-display');
         if (subLabel) subLabel.style.display = "none";
         var speakBtn = document.getElementById('speak-btn');
@@ -2423,13 +2444,58 @@
         var warningBadge = document.getElementById('verb-stem-warning-badge');
         if (warningBadge) warningBadge.style.display = "none";
         document.getElementById('verb-track-badge').innerText = "";
-
         document.getElementById('btn-reveal-container').style.display = "none";
         document.getElementById('honour-system-controls').style.display = "none";
 
         var feedbackContainer = document.getElementById('feedback-container');
         var feedbackMessage = document.getElementById('feedback-message');
         feedbackMessage.className = "feedback correct-box";
+
+        if (isPerfect) {
+            promptDisplay.innerHTML = "👑 MAESTRIA TOTAL! 💪";
+            promptDisplay.style.color = "var(--success)";
+            promptDisplay.style.fontSize = "1.6rem";
+            subDisplay.innerText = "";
+            subDisplay.style.display = "block";
+
+            feedbackMessage.innerHTML =
+                '<div style="text-align:center;">' +
+                    '<div style="font-size:2.5rem; margin:0.5rem 0;">🥋👑💪</div>' +
+                    '<div style="font-size:1rem; color:var(--text-main); margin:0.75rem 0;">Every card is Known. Nothing pending, nothing pinned, nothing left to drill.</div>' +
+                    '<div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;">All ' + universeTotal + ' cards mastered.</div>' +
+                    '<div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem;">Consider a fresh challenge — the hub has more trainers in the series.</div>' +
+                    '<div class="completion-stats">' +
+                        '<div><span class="completion-stat-label">Accuracy</span><span class="completion-stat-value">' + accuracy + '%</span></div>' +
+                        '<div><span class="completion-stat-label">Best Streak</span><span class="completion-stat-value">🔥 ' + sessionBestStreak + '</span></div>' +
+                    '</div>' +
+                '</div>';
+
+            var nextBtn = document.getElementById('next-btn');
+            if (nextBtn) nextBtn.style.display = "none";
+
+            var actionsHtml = '<div class="completion-actions">';
+            actionsHtml += '<button class="completion-btn" onclick="resetAllProgress()">🔄 Reset progress</button>';
+            actionsHtml += '<button class="completion-btn primary" onclick="window.location.href=\'index.html\'">🌐 Return to Hub</button>';
+            actionsHtml += '</div>';
+
+            var existingBar = feedbackContainer.querySelector('.completion-actions');
+            if (existingBar) existingBar.remove();
+            feedbackContainer.insertAdjacentHTML('beforeend', actionsHtml);
+
+            feedbackContainer.style.display = "block";
+            updateDrillPill();
+
+            setTimeout(function() {
+                if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 450);
+            return;
+        }
+
+        promptDisplay.innerHTML = "🎉 Parabéns!";
+        promptDisplay.style.color = "var(--success)";
+        promptDisplay.style.fontSize = "2.2rem";
+        subDisplay.innerText = "";
+        subDisplay.style.display = "block";
 
         var counts = computeCounts();
         var knownStat = sessionKnownCount > 0
@@ -2452,20 +2518,20 @@
                 (playMode ? '<div style="font-size:0.75rem; color:#d8b4fe; margin-bottom:0.5rem;">🎮 Play mode active — progress not recorded</div>' : '') +
             '</div>';
 
-        var nextBtn = document.getElementById('next-btn');
-        if (nextBtn) nextBtn.style.display = "none";
+        var nextBtn2 = document.getElementById('next-btn');
+        if (nextBtn2) nextBtn2.style.display = "none";
 
-        var actionsHtml = '<div class="completion-actions">';
-        actionsHtml += '<button class="completion-btn primary" onclick="startNewSessionFromComplete()">🔄 New Session</button>';
-        actionsHtml += '<button class="completion-btn" onclick="exitDrillToReview()">📝 Reviews</button>';
+        var actionsHtml2 = '<div class="completion-actions">';
+        actionsHtml2 += '<button class="completion-btn primary" onclick="startNewSessionFromComplete()">🔄 New Session</button>';
+        actionsHtml2 += '<button class="completion-btn" onclick="exitDrillToReview()">📝 Reviews</button>';
         if (sessionMode === "drill" && remainingPending > 0) {
-            actionsHtml += '<button class="completion-btn" style="background-color:var(--warning); color:#0d0c10;" onclick="drillFromLog(\'pending\')">🎯 Drill ' + remainingPending + ' Pending</button>';
+            actionsHtml2 += '<button class="completion-btn" style="background-color:var(--warning); color:#0d0c10;" onclick="drillFromLog(\'pending\')">🎯 Drill ' + remainingPending + ' Pending</button>';
         }
-        actionsHtml += '</div>';
+        actionsHtml2 += '</div>';
 
-        var existingBar = feedbackContainer.querySelector('.completion-actions');
-        if (existingBar) existingBar.remove();
-        feedbackContainer.insertAdjacentHTML('beforeend', actionsHtml);
+        var existingBar2 = feedbackContainer.querySelector('.completion-actions');
+        if (existingBar2) existingBar2.remove();
+        feedbackContainer.insertAdjacentHTML('beforeend', actionsHtml2);
 
         feedbackContainer.style.display = "block";
         updateDrillPill();
@@ -2487,17 +2553,6 @@
 
     function handleNextWorkflow() {
         generateQuestion();
-    }
-
-    function updateStreakEmoji() {
-        var emojiSpan = document.getElementById('streak-emoji');
-        if (emojiSpan) {
-            if (currentStreak >= 15) emojiSpan.innerHTML = "👑";
-            else if (currentStreak >= 10) emojiSpan.innerHTML = "🥷";
-            else if (currentStreak >= 6) emojiSpan.innerHTML = "🔥";
-            else if (currentStreak >= 3) emojiSpan.innerHTML = "⚡";
-            else emojiSpan.innerHTML = "🐣";
-        }
     }
 
     function setReviewTab(bucket) {
@@ -2525,7 +2580,7 @@
                 return;
             }
             headerEl.className = "review-header";
-            headerEl.innerHTML = "💚 <strong>" + counts.known + " of " + counts.total + " cards mastered</strong> under current filters.<br>These are skipped in Adaptive mode. Use <em>Forget Filtered Known</em> below to reset them to active.";
+            headerEl.innerHTML = "💚 <strong>" + counts.known + " of " + counts.total + " cards mastered</strong> under current filters.<br>These are skipped in Adaptive mode. Use <em>Forget Filtered Known</em> below to reset them to active — they'll resurface in future sessions. To forget <em>every</em> known card regardless of filter, clear the filters first.";
             container.innerHTML = "";
             updateReviewActions(counts.known);
             return;
@@ -2534,14 +2589,14 @@
         if (reviewTab === "active") {
             if (counts.active === 0) {
                 headerEl.className = "review-empty";
-                headerEl.innerHTML = "⚪ <strong>No active cards under current filters.</strong>";
+                headerEl.innerHTML = "⚪ <strong>No active cards under current filters.</strong><br>Every card is either known, pending, or pinned.";
                 container.innerHTML = "";
                 updateReviewActions(0);
                 return;
             }
             var pct = counts.total > 0 ? Math.round((counts.known / counts.total) * 100) : 0;
             headerEl.className = "review-header";
-            headerEl.innerHTML = "⚪ <strong>" + counts.active + " cards still learning</strong> under current filters.<br>Pass one on first attempt to graduate it to Known.";
+            headerEl.innerHTML = "⚪ <strong>" + counts.active + " cards still learning</strong> under current filters.<br>These appear in your general rotation. Pass one on first attempt to graduate it to Known.";
             container.innerHTML =
                 '<div class="big-stat">' + counts.active + '</div>' +
                 '<div style="text-align:center; color:var(--text-muted); font-size:0.75rem;">' + counts.known + ' / ' + counts.total + ' mastered (' + pct + '%)</div>' +
@@ -2560,7 +2615,7 @@
                 return;
             }
             headerEl.className = "review-header";
-            headerEl.innerHTML = "🟡 <strong>" + pendingEntries.length + " cards you've recently missed.</strong><br>Correct one on first attempt to return it to Active. Miss the same card " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(never auto-pin)") + " and it auto-pins.";
+            headerEl.innerHTML = "🟡 <strong>" + pendingEntries.length + " cards you've recently missed.</strong><br>Correct one on first attempt to return it to Active. Miss the same card " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(never auto-pin)") + " and it auto-pins.<br><em>⚠️ Pending cards appear only occasionally in the general rotation — use <strong>Drill Pending</strong> below to focus on them.</em>";
             renderLogTable(container, pendingEntries, 'pending');
             updateReviewActions(pendingEntries.length);
             return;
@@ -2570,13 +2625,13 @@
             var pinnedEntries = mistakeLog.filter(function(e) { return e.status === "pinned"; });
             if (pinnedEntries.length === 0) {
                 headerEl.className = "review-empty";
-                headerEl.innerHTML = "🔴 <strong>Nothing pinned.</strong><br>Miss a card " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(off)") + ", or click 📍 on any row.";
+                headerEl.innerHTML = "🔴 <strong>Nothing pinned.</strong><br>Miss a card " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(off)") + ", or click 📍 on any row, to add it to your watchlist.";
                 container.innerHTML = "";
                 updateReviewActions(0);
                 return;
             }
             headerEl.className = "review-header";
-            headerEl.innerHTML = "🔴 <strong>" + pinnedEntries.length + " cards in your watchlist.</strong><br>These stay in rotation indefinitely. Correct then unpin to retire.";
+            headerEl.innerHTML = "🔴 <strong>" + pinnedEntries.length + " cards in your watchlist.</strong><br>These stay in rotation indefinitely. Retire them one by one with <strong>📤</strong> (→ Active) or <strong>✅</strong> (→ Known), or use the bulk buttons below.<br><em>⚠️ Use <strong>Drill Pinned</strong> below to focus on them. <strong>📋 Copy</strong> dumps the list to your clipboard for offline study.</em>";
             renderLogTable(container, pinnedEntries, 'pinned');
             updateReviewActions(pinnedEntries.length);
             return;
@@ -2593,8 +2648,6 @@
             var item = entries[i];
             var entryIndex = mistakeLog.indexOf(item);
             var isPinned = item.status === "pinned";
-            var pinIcon = isPinned ? "📌" : "📍";
-            var pinTitle = isPinned ? "Unpin (→ Active)" : "Pin (permanent drill)";
             html += "<tr>";
             html += "<td class='prompt-cell'>" + item.prompt + "</td>";
             html += "<td class='correct-cell'>" + item.correct + "</td>";
@@ -2602,8 +2655,13 @@
             html += "<td class='fail-cell'>" + (item.failCount > 1 ? "×" + item.failCount : "") + "</td>";
             html += "<td class='actions-cell'>";
             html += "<button onclick='speakLogEntry(" + entryIndex + ")' title='Hear answer'>🔊</button>";
-            html += "<button onclick='togglePin(" + entryIndex + ")' title='" + pinTitle + "'>" + pinIcon + "</button>";
-            html += "<button onclick='deleteEntry(" + entryIndex + ")' title='Clear'>✖</button>";
+            if (isPinned) {
+                html += "<button onclick='unpinToActive(" + entryIndex + ")' title='Unpin → Active'>📤</button>";
+                html += "<button onclick='unpinToKnown(" + entryIndex + ")' title='Unpin & Mark Known'>✅</button>";
+            } else {
+                html += "<button onclick='togglePin(" + entryIndex + ")' title='Pin (permanent drill)'>📍</button>";
+                html += "<button onclick='deleteEntry(" + entryIndex + ")' title='Clear (→ Active)'>✖</button>";
+            }
             html += "</td>";
             html += "</tr>";
         }
@@ -2614,6 +2672,17 @@
     function updateReviewActions(count) {
         var drillBtn = document.getElementById('drill-bucket-btn');
         var clearBtn = document.getElementById('clear-bucket-btn');
+        var knownClearBtn = document.getElementById('clear-bucket-known-btn');
+        var copyBtn = document.getElementById('copy-pinned-btn');
+
+        if (knownClearBtn) knownClearBtn.style.display = (reviewTab === "pinned") ? "inline-block" : "none";
+        if (copyBtn) {
+            copyBtn.style.display = (reviewTab === "pinned") ? "inline-block" : "none";
+            if (reviewTab === "pinned") {
+                copyBtn.innerText = "📋 Copy (" + count + ")";
+                copyBtn.disabled = count === 0;
+            }
+        }
 
         if (reviewTab === "active") {
             if (drillBtn) { drillBtn.innerText = "🎯 Drill"; drillBtn.disabled = true; }
@@ -2631,15 +2700,20 @@
             drillBtn.disabled = count === 0;
         }
         if (clearBtn) {
-            clearBtn.innerText = "🗑️ Clear " + bucketLabels[reviewTab] + " (" + count + ")";
+            if (reviewTab === "pinned") clearBtn.innerText = "📤 Clear → Active (" + count + ")";
+            else clearBtn.innerText = "🗑️ Clear " + bucketLabels[reviewTab] + " (" + count + ")";
             clearBtn.disabled = count === 0;
+        }
+        if (knownClearBtn && reviewTab === "pinned") {
+            knownClearBtn.innerText = "✅ Clear → Known (" + count + ")";
+            knownClearBtn.disabled = count === 0;
         }
     }
 
     function pinAllPending() {
         var pendingEntries = mistakeLog.filter(function(e) { return e.status === "pending"; });
         if (pendingEntries.length === 0) return;
-        if (!confirm("Move all " + pendingEntries.length + " pending cards to Pinned?")) return;
+        if (!confirm("Move all " + pendingEntries.length + " pending cards to Pinned? You can unpin them individually from the Pinned tab.")) return;
         for (var i = 0; i < pendingEntries.length; i++) {
             pendingEntries[i].status = "pinned";
         }
@@ -2663,6 +2737,43 @@
         renderReviewList();
     }
 
+    function unpinToActive(entryIndex) {
+        var e = mistakeLog[entryIndex];
+        if (!e || e.status !== "pinned") return;
+        mistakeLog.splice(entryIndex, 1);
+        saveState();
+        updateLogBadges();
+        updateScoreboard();
+        renderReviewList();
+    }
+
+    function unpinToKnown(entryIndex) {
+        var e = mistakeLog[entryIndex];
+        if (!e || e.status !== "pinned") return;
+        graduateToKnown(entryKey(e));
+        mistakeLog.splice(entryIndex, 1);
+        saveState();
+        updateLogBadges();
+        updateScoreboard();
+        renderReviewList();
+    }
+
+    function clearPinnedToKnown() {
+        var pinnedEntries = mistakeLog.filter(function(e) { return e.status === "pinned"; });
+        if (pinnedEntries.length === 0) return;
+        if (!confirm("Mark all " + pinnedEntries.length + " pinned cards as Known? They'll leave the watchlist and graduate to Known.")) return;
+        for (var i = 0; i < pinnedEntries.length; i++) {
+            var e = pinnedEntries[i];
+            graduateToKnown(entryKey(e));
+            var idx = mistakeLog.indexOf(e);
+            if (idx >= 0) mistakeLog.splice(idx, 1);
+        }
+        saveState();
+        updateLogBadges();
+        updateScoreboard();
+        renderReviewList();
+    }
+
     function deleteEntry(entryIndex) {
         if (entryIndex < 0 || entryIndex >= mistakeLog.length) return;
         mistakeLog.splice(entryIndex, 1);
@@ -2676,7 +2787,7 @@
         if (reviewTab === "known") {
             var filteredKeys = getFilteredKnownKeys();
             if (filteredKeys.length === 0) return;
-            if (!confirm("Forget " + filteredKeys.length + " known cards under current filters?")) return;
+            if (!confirm("Forget " + filteredKeys.length + " known cards under current filters? They'll return to Active and resurface in future sessions.")) return;
             for (var i = 0; i < filteredKeys.length; i++) {
                 delete knownCards[filteredKeys[i]];
             }
@@ -2690,7 +2801,7 @@
         var filtered = mistakeLog.filter(function(e) { return e.status === reviewTab; });
         if (filtered.length === 0) return;
         var label = reviewTab.charAt(0).toUpperCase() + reviewTab.slice(1);
-        if (!confirm("Clear all " + filtered.length + " " + label + " entries?")) return;
+        if (!confirm("Clear all " + filtered.length + " " + label + " entries? They'll return to Active and resurface in future sessions.")) return;
         for (var i = 0; i < filtered.length; i++) {
             var idx = mistakeLog.indexOf(filtered[i]);
             if (idx >= 0) mistakeLog.splice(idx, 1);
@@ -2741,6 +2852,7 @@
         }
     });
 
+    // Single touchstart + single touchend pair — #2 pass
     var touchStartX = 0;
     var touchStartY = 0;
     document.addEventListener('touchstart', function(e) {
@@ -2778,6 +2890,9 @@
         }
     }, { passive: true });
 
+    // ============================================================
+    // INIT
+    // ============================================================
     window.onload = function() {
         populateVerbSelector();
         loadState();
@@ -2785,6 +2900,7 @@
         updateLogBadges();
         updateScoreboard();
         updatePlayModePill();
+        updateAutoPinHint();
     };
 </script>
 <!-- polyglot-copyright -->
