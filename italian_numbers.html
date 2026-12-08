@@ -47,9 +47,11 @@
         .nav-btn.active { background-color: var(--border); color: var(--accent); font-weight: bold; }
         .mode-selector { display: flex; flex-wrap: wrap; background-color: rgba(0, 0, 0, 0.4); padding: 0.4rem; border-radius: 0.5rem; margin-bottom: 0.5rem; border: 1px solid var(--border); gap: 0.4rem; }
         .mode-btn { flex: 1 1 calc(50% - 0.4rem); background: none; border: none; color: var(--text-muted); padding: 0.6rem 0.5rem; font-size: 0.85rem; border-radius: 0.35rem; cursor: pointer; text-align: center; }
-        .mode-btn.active { background-color: var(--accent); color: #0d0c10; font-weight: bold; }
+        .mode-btn.active { background-color: var(--accent); color: #071a0f; font-weight: bold; }
         .drawer-toggle { background: none; border: none; color: var(--accent); font-size: 0.85rem; cursor: pointer; display: block; margin: -0.75rem auto 1rem auto; padding: 0.25rem 0.5rem; text-decoration: none; }
         .settings-drawer { background-color: rgba(0, 0, 0, 0.3); border: 1px dashed var(--border); border-radius: 0.5rem; padding: 1rem; margin-bottom: 1.5rem; display: none; }
+        .settings-section-header { font-size: 0.7rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; font-weight: bold; margin: 1.25rem 0 0.5rem 0; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border); }
+        .settings-section-header:first-child { margin-top: 0; }
         .grid-header-label { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; margin-top: 0.5rem; }
         .row-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin-top: 0.3rem; margin-bottom: 0.8rem; }
         .row-label { display: flex; align-items: center; justify-content: center; background-color: rgba(255,255,255,0.01); border: 1px solid var(--border); border-radius: 0.35rem; padding: 0.45rem; font-size: 0.8rem; cursor: pointer; text-align: center; user-select: none; }
@@ -80,7 +82,7 @@
         .drill-pill { font-size: 0.75rem; background-color: rgba(245, 158, 11, 0.18); border: 1px solid var(--warning); color: var(--warning); padding: 0.25rem 0.6rem; border-radius: 1rem; font-weight: bold; }
         .drill-pill a { color: var(--warning); text-decoration: underline; margin-left: 0.35rem; }
         .play-pill { background-color: rgba(168, 85, 247, 0.18) !important; border-color: #a855f7 !important; color: #d8b4fe !important; }
-        .drill-all-btn { width: 100%; margin-bottom: 1rem; padding: 0.6rem; background-color: var(--accent); color: #0d0c10; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
+        .drill-all-btn { width: 100%; margin-bottom: 1rem; padding: 0.6rem; background-color: var(--accent); color: #071a0f; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
         .drill-all-btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .review-tabs { display: flex; justify-content: center; gap: 0.4rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
         .review-tab { background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 0.5rem 0.75rem; border-radius: 0.35rem; cursor: pointer; font-size: 0.8rem; transition: all 0.15s; }
@@ -100,14 +102,16 @@
         .review-table .actions-cell { white-space: nowrap; }
         .review-table .actions-cell button { background: none; border: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem; padding: 0.2rem 0.4rem; border-radius: 0.25rem; cursor: pointer; margin: 0 0.1rem; }
         .review-table .actions-cell button:hover { color: var(--text-main); border-color: var(--text-muted); }
-        .review-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
-        .review-actions button { flex: 1; padding: 0.6rem; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
-        #drill-bucket-btn { background-color: var(--accent); color: #0d0c10; }
+        .review-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .review-actions button { flex: 1 1 120px; padding: 0.6rem; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+        #drill-bucket-btn { background-color: var(--accent); color: #071a0f; }
         #clear-bucket-btn { background-color: var(--border); color: var(--text-main); }
+        #clear-bucket-known-btn { background-color: var(--success); color: #071a0f; }
+        #copy-pinned-btn { background-color: var(--border); color: var(--text-main); }
         .review-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
         .completion-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
         .completion-btn { flex: 1; min-width: 120px; padding: 0.65rem; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.85rem; background-color: var(--border); color: var(--text-main); }
-        .completion-btn.primary { background-color: var(--accent); color: #0d0c10; }
+        .completion-btn.primary { background-color: var(--accent); color: #071a0f; }
         .completion-stats { display: flex; justify-content: center; gap: 1.5rem; margin: 1rem 0 0.5rem 0; flex-wrap: wrap; }
         .completion-stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; }
         .completion-stat-value { font-size: 1.6rem; font-weight: bold; color: var(--text-main); }
@@ -118,7 +122,7 @@
         .guide-subtabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; padding: 0.4rem; background-color: rgba(0, 0, 0, 0.4); border: 1px solid var(--border); border-radius: 0.5rem; }
         .guide-subtab-btn { flex: 1; background: none; border: none; color: var(--text-muted); padding: 0.55rem 0.75rem; font-size: 0.85rem; border-radius: 0.35rem; cursor: pointer; transition: all 0.15s; }
         .guide-subtab-btn:hover { color: var(--text-main); }
-        .guide-subtab-btn.active { background-color: var(--accent); color: #0d0c10; font-weight: bold; }
+        .guide-subtab-btn.active { background-color: var(--accent); color: #071a0f; font-weight: bold; }
         .guide-scroll { max-height: 55vh; overflow-y: auto; padding-right: 0.5rem; }
         .guide-body { font-size: 0.9rem; line-height: 1.6; color: var(--text-main); }
         .guide-body p { margin: 0 0 0.75rem 0; }
@@ -135,7 +139,6 @@
         .trap-callout { background: rgba(245, 158, 11, 0.08); border-left: 3px solid var(--warning); padding: 0.75rem 1rem; border-radius: 0.25rem; margin: 0.75rem 0; font-size: 0.85rem; }
         .trap-callout strong { color: #fbbf24; }
 
-        /* === MOBILE FIXES === */
         @media (max-width: 550px) {
             .container { padding: 1rem; }
             .score-board {
@@ -162,10 +165,7 @@
                 font-size: 0.85rem;
                 position: relative;
             }
-            .score-board-progress-row .score-item {
-                font-size: 0.9rem !important;
-                text-align: center;
-            }
+            .score-board-progress-row .score-item { font-size: 0.9rem !important; text-align: center; }
             .score-board-gear-btn {
                 font-size: 1rem;
                 background: none;
@@ -246,23 +246,23 @@
         <div id="panel-read-mode">
             <div class="input-group">
                 <input type="text" class="text-input" id="user-input" placeholder="Type your answer..." autocomplete="off" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
-                <button id="submit-btn" style="background-color: var(--accent); color: #0d0c10; font-weight: bold; border: none; border-radius: 0.5rem; padding: 0 1.5rem; cursor: pointer;" onclick="checkAnswer();">Check</button>
+                <button id="submit-btn" style="background-color: var(--accent); color: #071a0f; font-weight: bold; border: none; border-radius: 0.5rem; padding: 0 1.5rem; cursor: pointer;" onclick="checkAnswer();">Check</button>
             </div>
         </div>
 
         <div id="panel-write-mode" style="display: none;">
             <div class="input-group" id="btn-reveal-container" style="display: block; width: 100%;">
-                <button id="reveal-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0d0c10; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer;" onclick="revealVerbAnswer()">Reveal Answer →</button>
+                <button id="reveal-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #071a0f; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer;" onclick="revealNumberAnswer()">Reveal Answer →</button>
             </div>
             <div class="honour-group" id="honour-system-controls" style="display: none; justify-content: center; gap: 0.75rem; width: 100%; margin-bottom: 1rem;">
                 <button class="honour-btn" style="background-color: var(--error); flex: 1;" onclick="assessHonour(false)">← Wrong ✖</button>
-                <button class="honour-btn" style="background-color: var(--success); color: #0d0c10; font-weight: bold; flex: 1;" onclick="assessHonour(true)">Correct ✔ →</button>
+                <button class="honour-btn" style="background-color: var(--success); color: #071a0f; font-weight: bold; flex: 1;" onclick="assessHonour(true)">Correct ✔ →</button>
             </div>
         </div>
 
         <div id="start-btn-container" style="display: none;">
             <div class="input-group">
-                <button id="start-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0d0c10; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 1rem;" onclick="startSession();">▶ Start Session →</button>
+                <button id="start-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #071a0f; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 1rem;" onclick="startSession();">▶ Start Session →</button>
             </div>
         </div>
 
@@ -270,7 +270,7 @@
             <div id="feedback-message" class="feedback"></div>
             <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
                 <button class="next-btn" id="next-btn" onclick="handleNextWorkflow()" style="flex: 2;">Next Number →</button>
-                <button class="next-btn" id="undo-btn" onclick="executeUndoAction()" style="flex: 1; background-color: var(--warning); color: #0d0c10;">← Undo</button>
+                <button class="next-btn" id="undo-btn" onclick="executeUndoAction()" style="flex: 1; background-color: var(--warning); color: #071a0f;">← Undo</button>
             </div>
         </div>
     </div>
@@ -278,6 +278,9 @@
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
     <div class="settings-drawer" id="settings-drawer">
+
+        <div class="settings-section-header">Deck Content</div>
+
         <div class="grid-header-label">Card Set:</div>
         <select id="card-set-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
             <option value="all" selected>All cards (default)</option>
@@ -285,6 +288,17 @@
             <option value="tricky">Tricky only (traps)</option>
             <option value="years">Years only (with trivia)</option>
         </select>
+
+        <div class="grid-header-label">Session Deck Size:</div>
+        <select id="deck-size-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
+            <option value="10" selected>10 cards (short)</option>
+            <option value="20">20 cards</option>
+            <option value="30">30 cards</option>
+            <option value="50">50 cards</option>
+            <option value="9999" id="deck-size-full-option">All selected cards (106)</option>
+        </select>
+
+        <div class="settings-section-header">Answering</div>
 
         <div class="grid-header-label">Production Input Method:</div>
         <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
@@ -307,42 +321,6 @@
         </div>
         <p class="mode-hint">Applies only in Words → Number direction. At least one must be on.</p>
 
-        <div class="grid-header-label">Known Cards Mode:</div>
-        <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
-            <label class="row-label selected" id="lbl-known-adaptive"><input type="radio" name="rad-known-mode" id="chk-known-adaptive" checked onchange="updateKnownMode('adaptive')">Adaptive</label>
-            <label class="row-label" id="lbl-known-sweep"><input type="radio" name="rad-known-mode" id="chk-known-sweep" onchange="updateKnownMode('sweep')">Full Sweep</label>
-        </div>
-        <p class="mode-hint">
-            <strong>Adaptive:</strong> active + pending + pinned (skips known).<br>
-            <strong>Sweep:</strong> every card, including known.
-        </p>
-
-        <div class="grid-header-label">Session Deck Size:</div>
-        <select id="deck-size-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
-            <option value="10" selected>10 cards (short)</option>
-            <option value="20">20 cards</option>
-            <option value="30">30 cards</option>
-            <option value="50">50 cards</option>
-            <option value="9999">Full set (no cap)</option>
-        </select>
-
-        <div class="grid-header-label">Card Behaviour:</div>
-        <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
-            <label class="row-label" id="lbl-opt-play-mode"><input type="checkbox" id="chk-opt-play-mode" onchange="updatePlayMode()">🎮 Play mode</label>
-            <label class="row-label selected" id="lbl-opt-auto-speak"><input type="checkbox" id="chk-opt-auto-speak" checked onchange="updateAutoSpeak()">Auto-speak answers</label>
-        </div>
-        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
-            <div>
-                <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem;">Auto-pin after fails:</div>
-                <select id="auto-pin-selector" onchange="setAutoPinThreshold(this.value)" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none;">
-                    <option value="0">Off</option>
-                    <option value="2">2 fails</option>
-                    <option value="3" selected>3 fails</option>
-                    <option value="5">5 fails</option>
-                </select>
-            </div>
-        </div>
-
         <div class="grid-header-label">Accent Handling:</div>
         <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
             <label class="row-label selected" id="lbl-accent-lenient"><input type="radio" name="rad-accent" id="chk-accent-lenient" checked onchange="updateAccentMode('lenient')">Lenient (forgiven)</label>
@@ -350,7 +328,40 @@
         </div>
         <p class="mode-hint">Lenient: ventitre passes for ventitré.</p>
 
-        <div class="grid-header-label">Progress:</div>
+        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+            <label class="row-label selected" id="lbl-opt-auto-speak"><input type="checkbox" id="chk-opt-auto-speak" checked onchange="updateAutoSpeak()">Auto-speak answers</label>
+        </div>
+
+        <div class="settings-section-header">Session Piles</div>
+
+        <div class="grid-header-label">Known Cards Mode:</div>
+        <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <label class="row-label selected" id="lbl-known-adaptive"><input type="radio" name="rad-known-mode" id="chk-known-adaptive" checked onchange="updateKnownMode('adaptive')">Adaptive</label>
+            <label class="row-label" id="lbl-known-sweep"><input type="radio" name="rad-known-mode" id="chk-known-sweep" onchange="updateKnownMode('sweep')">Full Sweep</label>
+        </div>
+        <p class="mode-hint"><strong>Adaptive:</strong> active + pending + pinned (skips known).<br><strong>Sweep:</strong> every card, including known — toggle notwithstanding.</p>
+
+        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+            <label class="row-label" id="lbl-opt-play-mode"><input type="checkbox" id="chk-opt-play-mode" onchange="updatePlayMode()">🎮 Play mode</label>
+        </div>
+
+        <div class="grid-header-label">Auto-pin after fails:</div>
+        <select id="auto-pin-selector" onchange="setAutoPinThreshold(this.value)" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-bottom: 0.4rem;">
+            <option value="0">Off</option>
+            <option value="1">1 fail (immediate)</option>
+            <option value="2">2 fails</option>
+            <option value="3" selected>3 fails</option>
+            <option value="5">5 fails</option>
+        </select>
+        <p class="mode-hint" id="auto-pin-hint" style="display:none; color:var(--warning);">⚠️ Pinned rotation is off — auto-pinned cards won't reappear in sessions.</p>
+
+        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+            <label class="row-label selected" id="lbl-opt-pinned-in-rotation"><input type="checkbox" id="chk-opt-pinned-in-rotation" checked onchange="updatePinnedInRotation()">Pinned cards in rotation</label>
+        </div>
+        <p class="mode-hint"><strong>Pinned cards in rotation:</strong> when off, pinned cards are excluded from Adaptive sessions. Explicit drills (Drill Pinned, Drill All Reviews) still work. Full Sweep includes everything, toggle notwithstanding.</p>
+
+        <div class="settings-section-header">Progress</div>
+
         <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
     </div>
 
@@ -364,62 +375,89 @@
                 <h3 style="color: var(--accent); margin: 0 0 1rem 0; text-align: center; font-size: 1.15rem;">How to Use This App</h3>
 
                 <div class="guide-subsection" style="margin-top: 0;">What this is</div>
-                <p>A drill for <strong>Italian number words</strong>. Italian is more compositional than Spanish — under one million, numbers are written as a <em>single word</em> (duemilacinquecentocinquantacinque), and the joining rules produce a specific set of traps worth drilling deliberately.</p>
-                <p>The deck is roughly 120 cards, covering 0–20, tens, hundreds, thousands, millions, and a set of representative composites and years.</p>
+                <p>A drill for <strong>Italian number words</strong>. Italian numbers up to a billion are compositional — you can build any number once you know a handful of base forms and patterns. This app drills the composition, with a strong focus on the traps that trip learners up.</p>
+                <p>The deck is 108 cards, covering 0–20, the 21-29 family, round tens, hundreds (all regular in Italian), thousands, millions, billions, representative composites, and a set of historical years.</p>
                 <p class="guide-tagline">Learn the patterns, then drill the traps.</p>
 
                 <div class="guide-subsection">The two directions</div>
                 <ul>
                     <li><strong>Number → Words</strong> (default) — you see the numeral and type the Italian words. This is <em>production</em>.</li>
-                    <li><strong>Words → Number</strong> — you see the Italian words and type the numeral. This is <em>comprehension</em>.</li>
+                    <li><strong>Words → Number</strong> — you see the Italian words and type the numeral. This is <em>comprehension</em>, and it's a genuinely different skill.</li>
                 </ul>
-                <p>Both directions drill the same underlying cards. Progress is shared.</p>
+                <p>Both directions drill the same underlying cards. Progress is shared — a card you know in Production is also Known in Comprehension.</p>
 
                 <div class="guide-subsection">The four piles</div>
-                <div class="guide-pile"><span class="guide-pile-label">⚪ Active</span><span class="guide-pile-desc">Cards you're still working through. A card is Active if it's new <em>or</em> if you've failed it once and corrected it.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">🟡 Pending</span><span class="guide-pile-desc">Cards you've recently missed. Pin with 📍 or use <strong>📌 All</strong>.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">🔴 Pinned</span><span class="guide-pile-desc">Your watchlist. Stays in rotation indefinitely. Auto-pin after 3 fails.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">💚 Known</span><span class="guide-pile-desc">Mastered. Skipped in Adaptive mode.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">⚪ Active</span><span class="guide-pile-desc">Cards you're still working through. Appear in every drill. A card is Active if it's new <em>or</em> if you've failed it once and corrected it.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">🟡 Pending</span><span class="guide-pile-desc">Cards you've recently missed. Mixed into the general rotation but called out separately. Pin with 📍 or use <strong>📌 All</strong>. If you set the auto-pin threshold to 1 in Options, Pending is skipped entirely — every mistake goes straight to Pinned.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">🔴 Pinned</span><span class="guide-pile-desc">Your watchlist. Stays in rotation indefinitely. Auto-pin after 3 fails (adjustable). Retire individual cards with two row actions: <strong>📤</strong> returns to Active; <strong>✅</strong> retires straight to Known. Bulk buttons below the table apply the same two actions to every pinned card at once, and <strong>📋 Copy</strong> dumps the whole list to your clipboard.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">💚 Known</span><span class="guide-pile-desc">Mastered. Skipped in Adaptive mode. To review, switch to Full Sweep or Forget All.</span></div>
+
+                <div class="guide-subsection">Pinned cards in rotation</div>
+                <p>By default, pinned cards appear in Adaptive sessions just like Active and Pending cards. If you'd rather complete the main deck without the watchlist taking up session slots, turn off <strong>Pinned cards in rotation</strong> in Options. Pinned cards will then be excluded from Adaptive sessions until you re-enable the toggle.</p>
+                <p><strong>Full Sweep is unaffected</strong> — it remains literally everything, pinned or not, so the toggle never hides a card from a check-up drill. Explicit drills (Drill Pinned, Drill All Reviews, or the Pinned-tab Drill) also ignore the toggle: they always draw what you asked for.</p>
+                <p><strong>⚠️ Caveat with auto-pin.</strong> If pinned rotation is off and auto-pin is enabled, wrong answers will silently disappear into the Pinned pile after the threshold. Watch the Reviews badge, or re-enable the toggle periodically.</p>
 
                 <div class="guide-section-header">Card Sets</div>
+
+                <div class="guide-subsection" style="margin-top: 0;">Four drill modes</div>
                 <ul>
                     <li><strong>All cards</strong> — the full deck, including tricky traps and years.</li>
-                    <li><strong>Standard only</strong> — excludes tricky traps and years.</li>
-                    <li><strong>Tricky only</strong> — just the trap cards.</li>
-                    <li><strong>Years only</strong> — 16 historical years with trivia in feedback.</li>
+                    <li><strong>Standard only</strong> — excludes tricky traps and years. The "plain" drill.</li>
+                    <li><strong>Tricky only</strong> — just the trap cards (ventuno, ventotto, ventitré, duemila, centomila, miliardo...). 33 cards.</li>
+                    <li><strong>Years only</strong> — 15 historical years, each with a trivia fact shown in feedback.</li>
                 </ul>
 
                 <div class="guide-section-header">The Rules</div>
 
-                <div class="guide-subsection" style="margin-top: 0;">0–20: base forms</div>
-                <p>Every number up to 20 is memorised. Note the <em>dici-</em> prefix for 17-19 (diciassette, diciotto, diciannove), not <em>dieci-</em>.</p>
+                <div class="guide-subsection" style="margin-top: 0;">0–10: irregular base</div>
+                <p>Every number up to 10 is memorised as a single word: <em>zero, uno, due, tre, quattro, cinque, sei, sette, otto, nove, dieci</em>.</p>
 
-                <div class="guide-subsection">21–99: joined tens + units</div>
-                <p>Compound tens are written as <strong>one word</strong>: ventidue, trentacinque, quarantasette. Two rules for the tens boundary:</p>
+                <div class="guide-subsection">11–16: fused forms</div>
+                <p>11–16 are also fused single words: <em>undici, dodici, tredici, quattordici, quindici, sedici</em>. Note <strong>sedici</strong> — not "diecisei"; the /d/ drops.</p>
+
+                <div class="guide-subsection">17–19: dici- compounds</div>
+                <p>17 = <em>diciassette</em> (note the extra <strong>a</strong> — <em>dici-a-sette</em>), 18 = <em>diciotto</em>, 19 = <em>diciannove</em>. The <em>dici-</em> prefix is a shortened form of <em>dieci</em>, not to be confused with the Spanish <em>dieci-</em>.</p>
+
+                <div class="guide-subsection">20–29: venti- family with elision</div>
+                <p>21–29 are written as <strong>one word</strong> starting with <em>venti-</em>: <em>ventidue, ventiquattro, venticinque, ventisei, ventisette, ventinove</em>. Three traps to watch:</p>
                 <ul>
-                    <li><strong>Drop the final vowel before uno and otto</strong>: venti → ventuno, ventotto. trenta → trentuno, trentotto.</li>
-                    <li><strong>Keep the final vowel before tré</strong>: trenta → trentatré (not "trentré"). venti → ventitré (keeps i because tré starts with a consonant cluster).</li>
+                    <li><strong>21 = ventuno</strong> — the <em>i</em> of <em>venti</em> elides before <em>uno</em>. Not "ventiuno".</li>
+                    <li><strong>28 = ventotto</strong> — the <em>i</em> elides before <em>otto</em>. Not "ventiotto".</li>
+                    <li><strong>23 = ventitré</strong> — accent on the final <em>é</em>. Not "ventitre".</li>
                 </ul>
+                <p>Spanish keeps <em>veintiuno</em>/<em>veintiocho</em> intact and writes them with accents (<em>veintidós</em>). Italian elides instead.</p>
 
-                <div class="guide-subsection">Hundreds: fully regular</div>
-                <p>Unlike Spanish, Italian hundreds are all regular: cento, duecento, trecento, quattrocento, cinquecento, seicento, settecento, ottocento, novecento.</p>
-                <p>One rule for cento + otto-family: <strong>cento drops its -o</strong> before otto and ottanta: centotto (108), centottanta (180). Also for the other hundreds: duecentotto, duecentottanta.</p>
+                <div class="guide-subsection">30–99: ten + one word</div>
+                <p>Round tens are single words: <em>trenta, quaranta, cinquanta, sessanta, settanta, ottanta, novanta</em>. Composites are <strong>one word</strong> — <em>trentadue</em> (32), <em>quarantacinque</em> (45), <em>novantasette</em> (97).</p>
+                <p>The final vowel of the ten elides before <em>uno</em> or <em>otto</em>: <em>trentuno</em> (31), <em>trentotto</em> (38), <em>quarantuno</em> (41). And <strong>any ten + 3 takes an accent</strong>: <em>trentatré</em> (33), <em>quarantatré</em> (43), <em>novantatré</em> (93).</p>
+                <p>Spanish uses <em>y</em> (<em>treinta y tres</em>). Italian glues the words together with <strong>no</strong> conjunction.</p>
 
-                <div class="guide-subsection">Thousands: mille and -mila</div>
-                <p>1000 is <em>mille</em> — not "un mille". Multiples take the <strong>-mila</strong> suffix joined to the multiplier: duemila, tremila, cinquemila, diecimila, ventunomila, centomila. Everything under one million is a single word.</p>
+                <div class="guide-subsection">100 vs 101+: cento is invariant</div>
+                <p>100 is <em>cento</em>. Everything above 100 also uses <em>cento</em> — <strong>no</strong> Spanish-style <em>cien</em>/<em>ciento</em> switch: <em>centouno</em> (101), <em>centotré</em> (103, accent), <em>centootto</em> (108), <em>centoventi</em> (120).</p>
+                <p>The <em>o</em> stays, and the composite is written as <strong>one word</strong>.</p>
 
-                <div class="guide-subsection">Millions and billions</div>
-                <p>1,000,000 = <em>un milione</em> — "un", not "uno". 2,000,000 = <em>due milioni</em> (plural). Above one million, Italian uses spaces: <em>due milioni cinquecentomila</em>.</p>
-                <p>Truncation before milione/i and miliardo/i: <em>ventuno → ventun</em> (21 million = ventun milioni). But <em>ventitré</em> stays (23 million = ventitré milioni).</p>
-                <p>1,000,000,000 = <em>un miliardo</em> (10⁹). Italian <em>bilione</em> means 10¹² (rare).</p>
+                <div class="guide-subsection">200–999: hundreds are regular</div>
+                <p>Unlike Spanish's three irregular hundreds (<em>quinientos, setecientos, novecientos</em>), Italian hundreds are <strong>all regular</strong>: <em>duecento, trecento, quattrocento, cinquecento, seicento, settecento, ottocento, novecento</em>. Just [unit] + <em>cento</em>. One less thing to memorise than Spanish.</p>
+
+                <div class="guide-subsection">1000 and up: mille and elided duemila</div>
+                <p>1000 is <em>mille</em> — not "un mille". For 2000+, <em>mille</em> becomes <em>mila</em> (plural), attached to the multiplier as <strong>one word</strong>: <em>duemila</em> (2000), <em>tremila</em> (3000), <em>cinquemila</em> (5000), <em>diecimila</em> (10,000), <em>ventimila</em> (20,000), <em>quindicimila</em> (15,000).</p>
+                <p>21,000 = <em>ventunomila</em> (one word, <em>ventuno</em> + <em>mila</em>).</p>
+                <p>100,000 = <em>centomila</em> (one word). 101,000 = <em>centounomila</em> (one word).</p>
+
+                <div class="guide-subsection">Millions</div>
+                <p>1,000,000 = <em>un milione</em> — "un", not "uno". 2,000,000 = <em>due milioni</em> (plural). 21,000,000 = <em>ventun milioni</em>.</p>
+
+                <div class="guide-subsection">Billions: long scale</div>
+                <p><strong>Italian uses the long scale.</strong> 1,000,000,000 = <em>un miliardo</em> — not "mille milioni". 2,000,000,000 = <em>due miliardi</em>. This is the single biggest Italian/Spanish divergence at the number scale (Spanish uses <em>mil millones</em>, "a thousand millions").</p>
 
                 <div class="guide-section-header">Context-Dependent Forms</div>
-                <p>This app drills <strong>standalone</strong> forms. Two truncations apply only when a number precedes a noun:</p>
+
+                <p>This app drills the <strong>standalone</strong> forms. Two truncations apply only when a number precedes a noun, and are not drilled here:</p>
                 <ul>
-                    <li><strong>uno → un</strong> before masculine singular noun: <em>un libro</em>.</li>
-                    <li><strong>uno → una</strong> before feminine singular noun: <em>una sedia</em>.</li>
+                    <li><strong>uno → un</strong> before masculine singular noun: <em>un libro</em> (not "uno libro"). Before feminine: <em>una mesa</em>.</li>
+                    <li><strong>ventuno → ventun / ventuna</strong>: <em>ventun anni</em> (masculine), <em>ventuna sedie</em> (feminine). Same for <em>trentuno → trentun/trentuna</em>, etc.</li>
                 </ul>
-                <p>These belong to a sentence-context drill. This app drills standalone forms.</p>
+                <p>These are context-dependent and belong to a sentence-context drill. This app drills standalone forms.</p>
 
                 <div class="guide-section-header">Drilling</div>
 
@@ -431,14 +469,27 @@
                     <li><strong>Progress</strong> — current session only.</li>
                 </ul>
 
+                <div class="guide-subsection">Deck size</div>
+                <p>Change the deck size in the drawer for shorter or longer sessions — 10 is a good default; 30 makes a focused study block.</p>
+                <p><strong>All selected cards (N)</strong> drills every card in the current card set, whatever the count. N updates as you change the card set, so you can see the size of the drill before you start. In Adaptive mode, known cards are skipped — the number you actually drill may be lower than N. If pinned rotation is off, pinned cards are skipped too. Switch to Full Sweep if you want to see every one.</p>
+
                 <div class="guide-subsection">Hotkeys</div>
                 <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode), <strong>Ctrl+Z</strong> to undo the last answer.</p>
 
+                <div class="guide-subsection">Unpinning inline</div>
+                <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo does <em>not</em> re-pin the card (log changes aren't undone, by design).</p>
+
+                <div class="guide-subsection">Copying the Pinned list</div>
+                <p>On the Pinned tab in Reviews, the <strong>📋 Copy</strong> button dumps the whole pinned list to your clipboard as tab-separated text (headers + one row per card: Number, Word, Last wrong, Fails). Paste into any spreadsheet for offline study.</p>
+
                 <div class="guide-section-header">Suggested Workflow</div>
-                <p><strong>Start with Standard only.</strong> Get the plain patterns automatic — 0–20, tens, hundreds, thousands — before touching the traps.</p>
-                <p><strong>Then Tricky only.</strong> 22 cards. Run these as a dedicated session. This is where you internalise <em>ventuno</em>, <em>ventotto</em>, <em>ventitré</em>, <em>trentatré</em>, <em>centotto</em>, <em>mille</em>, <em>ventunomila</em>, <em>un milione</em>.</p>
-                <p><strong>Then Years only.</strong> Optional. Years come with trivia for fun.</p>
-                <p><strong>Switch direction.</strong> Once you can produce the words, drill Comprehension. The audio prompt (default on) trains you to hear numbers in the wild; the written prompt trains recognition.</p>
+                <p><strong>Start with Standard only.</strong> Get the plain patterns automatic — 0–20, tens, hundreds — before touching the traps.</p>
+                <p><strong>Then Tricky only.</strong> ~30 cards. Run these as a dedicated session. This is where you internalise <em>ventuno</em>, <em>ventotto</em>, <em>trentatré</em>, <em>duemila</em>, <em>centomila</em>, <em>un miliardo</em>.</p>
+                <p><strong>Then Years only.</strong> Optional. Years are essentially 4-digit numbers with trivia attached — worth doing once to see them in context, but not a distinct skill.</p>
+                <p><strong>Switch direction.</strong> Once you can produce the words, drill Comprehension. Listening comprehension is where the number really clicks — you'll start hearing "millecinquecentotrenta" in the wild and recognise it instantly.</p>
+
+                <div class="guide-section-header">Completion</div>
+                <p><strong>Complete the deck</strong> — all 108 cards known, nothing pending, nothing pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
             </div>
 
             <div id="guide-conj-content" style="display: none;">
@@ -453,84 +504,86 @@
                     <tr><td>5</td><td>cinque</td><td>12</td><td>dodici</td><td>19</td><td>diciannove</td></tr>
                     <tr><td>6</td><td>sei</td><td>13</td><td>tredici</td><td>20</td><td>venti</td></tr>
                 </table>
-                <p style="font-size: 0.78rem; color: var(--text-muted); text-align: center;">
-                    <strong>Note:</strong> 17–19 use <em>dici-</em>, not <em>dieci-</em>.
-                </p>
+
+                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">21–29 (venti- compounds)</h3>
+                <table class="ref-table" style="font-size: 0.78rem;">
+                    <tr><th>Num</th><th>Word</th><th>Notes</th></tr>
+                    <tr><td>21</td><td>ventuno</td><td>⚠ elision: venti + uno → ventuno</td></tr>
+                    <tr><td>22</td><td>ventidue</td><td>one word</td></tr>
+                    <tr><td>23</td><td>ventitré</td><td>⚠ accent on é</td></tr>
+                    <tr><td>24</td><td>ventiquattro</td><td></td></tr>
+                    <tr><td>25</td><td>venticinque</td><td></td></tr>
+                    <tr><td>26</td><td>ventisei</td><td></td></tr>
+                    <tr><td>27</td><td>ventisette</td><td></td></tr>
+                    <tr><td>28</td><td>ventotto</td><td>⚠ elision: venti + otto → ventotto</td></tr>
+                    <tr><td>29</td><td>ventinove</td><td></td></tr>
+                </table>
 
                 <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Tens (30–90)</h3>
                 <table class="ref-table" style="font-size: 0.78rem;">
                     <tr><td>30 trenta</td><td>40 quaranta</td><td>50 cinquanta</td><td>60 sessanta</td><td>70 settanta</td><td>80 ottanta</td><td>90 novanta</td></tr>
                 </table>
-                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">Compound: <em>ventidue</em> (22), <em>trentatré</em> (33), <em>quarantotto</em> (48), <em>novantanove</em> (99) — all one word.</p>
-
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Boundary rules (21, 23, 28, 33, 38)</h3>
-                <table class="ref-table" style="font-size: 0.78rem;">
-                    <tr><th>Num</th><th>Word</th><th>Rule</th></tr>
-                    <tr><td>21</td><td>ventuno</td><td>venti drops -i before uno</td></tr>
-                    <tr><td>23</td><td>ventitré</td><td>venti keeps -i; tré has accent</td></tr>
-                    <tr><td>28</td><td>ventotto</td><td>venti drops -i before otto</td></tr>
-                    <tr><td>33</td><td>trentatré</td><td>trenta keeps -a before tré</td></tr>
-                    <tr><td>38</td><td>trentotto</td><td>trenta drops -a before otto</td></tr>
-                </table>
-                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">
-                    Pattern: drop final vowel before uno/otto; keep it before tré.
-                </p>
+                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">Composite (one word): <em>trentatré</em> (33, accent), <em>quarantadue</em> (42), <em>cinquantacinque</em> (55), <em>novantasette</em> (97).</p>
 
                 <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Hundreds (100–900)</h3>
                 <table class="ref-table" style="font-size: 0.78rem;">
-                    <tr><th>Num</th><th>Word</th><th>Num</th><th>Word</th></tr>
-                    <tr><td>100</td><td>cento</td><td>600</td><td>seicento</td></tr>
-                    <tr><td>101</td><td>centouno</td><td>700</td><td>settecento</td></tr>
-                    <tr><td>108</td><td>centotto</td><td>800</td><td>ottocento</td></tr>
-                    <tr><td>180</td><td>centottanta</td><td>900</td><td>novecento</td></tr>
-                    <tr><td>200</td><td>duecento</td><td>1,000</td><td>mille</td></tr>
-                    <tr><td>500</td><td>cinquecento</td><td>2,000</td><td>duemila</td></tr>
+                    <tr><th>Num</th><th>Word</th><th>Notes</th></tr>
+                    <tr><td>100</td><td>cento</td><td></td></tr>
+                    <tr><td>101</td><td>centouno</td><td>one word</td></tr>
+                    <tr><td>103</td><td>centotré</td><td>⚠ accent on é</td></tr>
+                    <tr><td>108</td><td>centootto</td><td>one word</td></tr>
+                    <tr><td>200</td><td>duecento</td><td></td></tr>
+                    <tr><td>300</td><td>trecento</td><td></td></tr>
+                    <tr><td>400</td><td>quattrocento</td><td></td></tr>
+                    <tr><td>500</td><td>cinquecento</td><td>regular — no Spanish-style irregular</td></tr>
+                    <tr><td>600</td><td>seicento</td><td></td></tr>
+                    <tr><td>700</td><td>settecento</td><td>regular</td></tr>
+                    <tr><td>800</td><td>ottocento</td><td></td></tr>
+                    <tr><td>900</td><td>novecento</td><td>regular</td></tr>
                 </table>
-                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">
-                    <strong>Note:</strong> cento drops final -o before otto/ottanta. 101 can be <em>centouno</em> or <em>centuno</em>; modern practice prefers centouno.
-                </p>
 
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Thousands</h3>
+                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Thousands &amp; higher</h3>
                 <table class="ref-table" style="font-size: 0.78rem;">
                     <tr><th>Num</th><th>Word</th><th>Notes</th></tr>
                     <tr><td>1,000</td><td>mille</td><td>not "un mille"</td></tr>
-                    <tr><td>1,001</td><td>milleuno</td><td>joined</td></tr>
-                    <tr><td>2,000</td><td>duemila</td><td>-mila suffix joined</td></tr>
+                    <tr><td>1,200</td><td>milleduecento</td><td>one word</td></tr>
+                    <tr><td>2,000</td><td>duemila</td><td>⚠ mila (elided plural)</td></tr>
+                    <tr><td>3,000</td><td>tremila</td><td></td></tr>
                     <tr><td>5,000</td><td>cinquemila</td><td></td></tr>
                     <tr><td>10,000</td><td>diecimila</td><td></td></tr>
-                    <tr><td>21,000</td><td>ventunomila</td><td>o retained in joining</td></tr>
-                    <tr><td>100,000</td><td>centomila</td><td></td></tr>
-                    <tr><td>1,234</td><td>milleduecentotrentaquattro</td><td>all one word</td></tr>
-                    <tr><td>2,555</td><td>duemilacinquecentocinquantacinque</td><td>all one word</td></tr>
-                </table>
-
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Millions and above</h3>
-                <table class="ref-table" style="font-size: 0.78rem;">
-                    <tr><th>Num</th><th>Word</th><th>Notes</th></tr>
-                    <tr><td>1,000,000</td><td>un milione</td><td>"un", not "uno"</td></tr>
+                    <tr><td>15,000</td><td>quindicimila</td><td></td></tr>
+                    <tr><td>20,000</td><td>ventimila</td><td></td></tr>
+                    <tr><td>21,000</td><td>ventunomila</td><td>⚠ one word</td></tr>
+                    <tr><td>50,000</td><td>cinquantamila</td><td></td></tr>
+                    <tr><td>100,000</td><td>centomila</td><td>⚠ one word</td></tr>
+                    <tr><td>101,000</td><td>centounomila</td><td>⚠ one word</td></tr>
+                    <tr><td>500,000</td><td>cinquecentomila</td><td></td></tr>
+                    <tr><td>1,000,000</td><td>un milione</td><td>un, not uno</td></tr>
                     <tr><td>2,000,000</td><td>due milioni</td><td>plural</td></tr>
-                    <tr><td>21,000,000</td><td>ventun milioni</td><td>ventuno truncates to ventun</td></tr>
-                    <tr><td>23,000,000</td><td>ventitré milioni</td><td>tré doesn't truncate</td></tr>
-                    <tr><td>1,000,000,000</td><td>un miliardo</td><td>10⁹</td></tr>
+                    <tr><td>21,000,000</td><td>ventun milioni</td><td>truncation: ventuno → ventun</td></tr>
+                    <tr><td>100,000,000</td><td>cento milioni</td><td></td></tr>
+                    <tr><td>1,000,000,000</td><td>un miliardo</td><td>⚠ long scale</td></tr>
+                    <tr><td>2,000,000,000</td><td>due miliardi</td><td>plural</td></tr>
                 </table>
 
                 <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">The Traps</h3>
                 <div class="trap-callout">
-                    <strong>ventuno, not ventiuno.</strong> Drop final -i before uno.<br>
-                    <strong>ventotto, not ventiotto.</strong> Drop final -i before otto.<br>
-                    <strong>ventitré, with accent.</strong> tré keeps the accent in all compounds.<br>
-                    <strong>trentatré, not trentré.</strong> The -a of trenta is retained before tré.<br>
-                    <strong>centotto, not centootto.</strong> cento drops -o before otto.<br>
-                    <strong>mille, not un mille.</strong> No "un" before 1000.<br>
-                    <strong>duemila, not duemille.</strong> Mille becomes -mila in compounds.<br>
-                    <strong>un milione, not uno milione.</strong> uno truncates to un before milione.<br>
-                    <strong>ventun milioni, not ventuno milioni.</strong> uno truncates before milioni.<br>
-                    <strong>diciassette / diciotto / diciannove.</strong> dici- prefix, not dieci-.
+                    <strong>ventuno, not ventiuno.</strong> Elision before <em>uno</em>.<br>
+                    <strong>ventotto, not ventiotto.</strong> Elision before <em>otto</em>.<br>
+                    <strong>ventitré, trentatré, centotré.</strong> Accent on the final é.<br>
+                    <strong>31–99 composites are one word.</strong> <em>trentadue</em>, not "trenta due".<br>
+                    <strong>cento is invariant.</strong> No cien/ciento switch — always <em>cento</em>.<br>
+                    <strong>mille, not un mille.</strong> 1,000 is just <em>mille</em>.<br>
+                    <strong>duemila, not due mila.</strong> <em>mille</em> → <em>mila</em> in compounds.<br>
+                    <strong>centomila, one word.</strong> 100,000 is fused.<br>
+                    <strong>un milione, un miliardo.</strong> Truncations: uno → un.<br>
+                    <strong>un miliardo = 10⁹</strong> (long scale). Not "mille milioni".
                 </div>
 
                 <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Context-Dependent Forms</h3>
                 <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">
-                    <strong>uno → un</strong> before masc. sg. noun (<em>un libro</em>); <strong>uno → una</strong> before fem. sg. noun (<em>una sedia</em>).<br>
+                    <strong>uno → un</strong> before masc. sg. noun (<em>un libro</em>); <strong>uno → una</strong> before fem. sg. noun (<em>una mesa</em>).<br>
+                    <strong>ventuno → ventun / ventuna</strong> before noun (<em>ventun anni</em>, <em>ventuna sedie</em>).<br>
                     These are not drilled — this app drills the standalone forms.
                 </p>
             </div>
@@ -553,6 +606,8 @@
         <div class="review-actions">
             <button id="drill-bucket-btn" onclick="drillActiveBucket()">🎯 Drill</button>
             <button id="clear-bucket-btn" onclick="clearActiveBucket()">🗑️ Clear</button>
+            <button id="clear-bucket-known-btn" onclick="clearPinnedToKnown()" style="display: none;">✅ Clear → Known</button>
+            <button id="copy-pinned-btn" onclick="copyPinnedToClipboard()" style="display: none;">📋 Copy</button>
         </div>
     </div>
 
@@ -568,12 +623,13 @@
     var accentMode = "lenient";
     var autoSpeakSetting = true;
     var productionMethod = "type";
-    var comprehensionShowWritten = false;
     var comprehensionMethod = "type";
+    var comprehensionShowWritten = false;
     var comprehensionAudio = true;
     var currentCardRevealed = false;
     var autoPinThreshold = 3;
     var knownMode = "adaptive";
+    var pinnedInRotation = true;
     var playMode = false;
     var currentCard = null;
     var currentQuizDirection = "production";
@@ -586,7 +642,6 @@
     var activeCardIndex = 0;
     var coreDeckOriginalCount = 0;
     var userActionHistory = [];
-    var pendingSpeakTimer = null;
     var emptyReason = null;
     var totalFilteredCount = 0;
 
@@ -604,83 +659,96 @@
     var sessionComplete = false;
 
     // ============================================================
-    // NUMBER-TO-WORDS ENGINE (Italian)
+    // ITALIAN NUMBER-TO-WORDS ENGINE
+    // Orthography: ventuno, ventotto (elision), ventitré (accent),
+    // cento invariant, mila plural, un milione, un miliardo (long scale)
     // ============================================================
-    var base20 = ["", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci",
-                  "undici", "dodici", "tredici", "quattordici", "quindici", "sedici", "diciassette",
-                  "diciotto", "diciannove"];
-    var tensWords = ["", "", "venti", "trenta", "quaranta", "cinquanta", "sessanta", "settanta", "ottanta", "novanta"];
-
-    function underCento(n) {
-        if (n < 20) return base20[n];
-        var t = Math.floor(n / 10);
-        var u = n % 10;
-        var tensWord = tensWords[t];
-        if (u === 0) return tensWord;
-        if (u === 1 || u === 8) {
-            return tensWord.slice(0, -1) + base20[u];
-        }
-        if (u === 3) {
-            return tensWord + "tré";
-        }
-        return tensWord + base20[u];
-    }
-
-    function underMille(n) {
-        if (n < 100) return underCento(n);
-        var h = Math.floor(n / 100);
-        var r = n % 100;
-        var prefix = (h === 1) ? "cento" : (base20[h] + "cento");
-        if (r === 0) return prefix;
-        if (r >= 80 && r < 90) {
-            prefix = (h === 1) ? "cent" : (base20[h] + "cent");
-        } else if (r === 8) {
-            prefix = (h === 1) ? "cent" : (base20[h] + "cent");
-        }
-        return prefix + underCento(r);
-    }
-
-    function underMillion(n) {
-        if (n < 1000) return underMille(n);
-        var t = Math.floor(n / 1000);
-        var r = n % 1000;
-        var prefix = (t === 1) ? "mille" : (underMille(t) + "mila");
-        if (r === 0) return prefix;
-        return prefix + underMille(r);
-    }
-
-    function truncateBeforeMi(n) {
-        var w = underMille(n);
-        if (w.endsWith("uno")) return w.slice(0, -1);
-        return w;
-    }
-
+    // ============================================================
+    // ITALIAN NUMBER-TO-WORDS ENGINE
+    // Orthography notes:
+    //   - cento drops -o before otto (108 = centotto) and ottanta (180 = centottanta)
+    //   - tens drop final vowel before uno (21 = ventuno) and otto (28 = ventotto)
+    //   - tens keep final vowel before tré (23 = ventitré); tré only accented in compound tens
+    //   - 3 standalone = tre (no accent); 3 as unit of tens = tré
+    //   - 1000 = mille; 2000+ = <multiplier> + mila (duemila, tremila, ...)
+    //   - 10^6 = un milione; 10^9 = un miliardo (long scale)
+    // ============================================================
     function numberToItalian(n) {
         if (n === 0) return "zero";
         if (n < 0) return "meno " + numberToItalian(-n);
-        if (n < 1000000) return underMillion(n);
+
         var parts = [];
+
         if (n >= 1000000000) {
             var b = Math.floor(n / 1000000000);
             n = n % 1000000000;
             if (b === 1) parts.push("un miliardo");
-            else parts.push(truncateBeforeMi(b) + " miliardi");
+            else parts.push(truncateBeforeMillions(numberToItalian(b)) + " miliardi");
         }
+
         if (n >= 1000000) {
             var m = Math.floor(n / 1000000);
             n = n % 1000000;
             if (m === 1) parts.push("un milione");
-            else parts.push(truncateBeforeMi(m) + " milioni");
+            else parts.push(truncateBeforeMillions(numberToItalian(m)) + " milioni");
         }
-        if (n > 0) parts.push(underMillion(n));
+
+        if (n > 0) parts.push(underMillionItalian(n));
+
         return parts.join(" ");
     }
 
+    function truncateBeforeMillions(words) {
+        // ventuno → ventun, trentuno → trentun, centouno → centoun (rare), etc.
+        // Only truncate final -uno, not -tré (ventitré milioni stays).
+        return words.replace(/uno$/, "un");
+    }
+
+    function underMillionItalian(n) {
+        if (n < 1000) return underMilleItalian(n);
+        var t = Math.floor(n / 1000);
+        var r = n % 1000;
+        var prefix = (t === 1) ? "mille" : (underMilleItalian(t) + "mila");
+        if (r === 0) return prefix;
+        return prefix + underMilleItalian(r);
+    }
+
+    function underMilleItalian(n) {
+        if (n < 100) return underCentoItalian(n);
+        var h = Math.floor(n / 100);
+        var r = n % 100;
+        var hundredsBase = (h === 1) ? "cento" : (BASE_UNITS[h] + "cento");
+        if (r === 0) return hundredsBase;
+        // cento drops -o before otto / ottanta / ottant...
+        if (r === 8 || (r >= 80 && r < 90)) {
+            hundredsBase = (h === 1) ? "cent" : (BASE_UNITS[h] + "cent");
+        }
+        return hundredsBase + underCentoItalian(r);
+    }
+
+    function underCentoItalian(n) {
+        if (n < 20) return BASE_20[n];
+        var t = Math.floor(n / 10);
+        var u = n % 10;
+        var tensWord = BASE_TENS[t];
+        if (u === 0) return tensWord;
+        // Drop final vowel before uno and otto
+        if (u === 1 || u === 8) return tensWord.slice(0, -1) + BASE_20[u];
+        // Compound tens + tre → -tré (accent); never accented for standalone 3 (handled by n<20 branch)
+        if (u === 3) return tensWord + "tré";
+        return tensWord + BASE_20[u];
+    }
+
+    var BASE_20 = ["", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove",
+                   "dieci", "undici", "dodici", "tredici", "quattordici", "quindici", "sedici",
+                   "diciassette", "diciotto", "diciannove"];
+    var BASE_TENS = ["", "", "venti", "trenta", "quaranta", "cinquanta", "sessanta", "settanta", "ottanta", "novanta"];
+    var BASE_UNITS = ["", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"];
     // ============================================================
-    // THE DECK
+    // THE DECK — 108 cards (2000 consolidated: single card with tricky+year flags)
     // ============================================================
     var masterDeck = [
-        // 0–20
+        // 0–20 base (21)
         { n: 0 }, { n: 1 }, { n: 2 }, { n: 3 }, { n: 4 }, { n: 5 }, { n: 6 }, { n: 7 }, { n: 8 }, { n: 9 },
         { n: 10 }, { n: 11 }, { n: 12 }, { n: 13 }, { n: 14 }, { n: 15 }, { n: 16 },
         { n: 17, tricky: true, note: "diciassette — dici- prefix, not dieci-" },
@@ -688,18 +756,15 @@
         { n: 19, tricky: true, note: "diciannove — dici- prefix" },
         { n: 20 },
 
-        // 21–29 (boundary rules, all tricky)
+        // 21–29 venti-family — all tricky
         { n: 21, tricky: true, note: "ventuno — venti drops -i before uno" },
         { n: 22, tricky: true, note: "ventidue — one word, no space" },
         { n: 23, tricky: true, note: "ventitré — accent on final é; venti keeps -i" },
-        { n: 24, tricky: true },
-        { n: 25, tricky: true },
-        { n: 26, tricky: true },
-        { n: 27, tricky: true },
+        { n: 24, tricky: true }, { n: 25, tricky: true }, { n: 26, tricky: true }, { n: 27, tricky: true },
         { n: 28, tricky: true, note: "ventotto — venti drops -i before otto" },
         { n: 29, tricky: true },
 
-        // Round tens
+        // Round tens (7)
         { n: 30 }, { n: 40 }, { n: 50 }, { n: 60 }, { n: 70 }, { n: 80 }, { n: 90 },
 
         // Tens composites — pattern-breakers
@@ -707,38 +772,33 @@
         { n: 38, tricky: true, note: "trentotto — trenta drops -a before otto" },
         { n: 48, tricky: true },
         { n: 68, tricky: true },
-        { n: 71, tricky: true },
-        { n: 88, tricky: true },
+        { n: 71, tricky: true, note: "settantuno — settanta drops -a before uno" },
+        { n: 88, tricky: true, note: "ottantotto — ottanta drops -a before otto" },
         { n: 99 },
 
         // Hundred boundary traps
         { n: 100, tricky: true, note: "cento standalone — not 'un cento'" },
-        { n: 101, tricky: true, note: "centouno (or centuno) — both accepted lenient" },
+        { n: 101, tricky: true, note: "centouno" },
         { n: 108, tricky: true, note: "centotto — cento drops -o before otto" },
         { n: 180, tricky: true, note: "centottanta — cento drops -o before ottanta" },
 
-        // Hundreds (regular in Italian)
+        // Hundreds (all regular)
         { n: 200 }, { n: 300 }, { n: 400 }, { n: 500 }, { n: 600 }, { n: 700 }, { n: 800 }, { n: 900 },
 
         // Hundreds composites
         { n: 111 }, { n: 155 }, { n: 199 }, { n: 222 }, { n: 333 },
         { n: 456 }, { n: 555 }, { n: 666 }, { n: 777 }, { n: 888 }, { n: 999 },
 
-        // Thousands
+        // Thousands (2000 removed — consolidated with year group below)
         { n: 1000, tricky: true, note: "mille — not 'un mille'" },
-        { n: 1001 },
-        { n: 1100 },
-        { n: 2000, tricky: true, note: "duemila — mille becomes -mila in compounds" },
-        { n: 3000 },
-        { n: 5000 },
-        { n: 10000 },
-        { n: 21000, tricky: true, note: "ventunomila — joined, o retained" },
+        { n: 1001 }, { n: 1100 }, { n: 3000 }, { n: 5000 }, { n: 10000 },
+        { n: 21000, tricky: true, note: "ventunomila — joined, -o retained" },
         { n: 50000 },
-        { n: 100000, tricky: true, note: "centomila — cien-style join" },
+        { n: 100000, tricky: true, note: "centomila — one word" },
         { n: 101000 },
 
-        // Composite thousands (single word)
-        { n: 1234 }, { n: 1555 }, { n: 1721 }, { n: 1844 }, { n: 2024 },
+        // Composite thousands (all one word)
+        { n: 1234 }, { n: 1555 }, { n: 1721 }, { n: 1844 }, { n: 2023 },
         { n: 3567 }, { n: 5124 }, { n: 7743 }, { n: 9876 },
 
         // Millions and billions
@@ -747,9 +807,9 @@
         { n: 21000000, tricky: true, note: "ventun milioni — 'ventuno' → 'ventun'" },
         { n: 23000000, tricky: true, note: "ventitré milioni — tré doesn't truncate" },
         { n: 100000000, tricky: true, note: "cento milioni — 'cento' not 'cent'" },
-        { n: 1000000000, tricky: true, note: "un miliardo — 10⁹, Italian-style" },
+        { n: 1000000000, tricky: true, note: "un miliardo — 10⁹, long scale" },
 
-        // Years (with trivia)
+        // Years — includes 2000 as combined tricky+year card (avoids duplication)
         { n: 1066, year: true, trivia: "Norman conquest of England" },
         { n: 1215, year: true, trivia: "Magna Carta signed" },
         { n: 1492, year: true, trivia: "Columbus reaches the Americas" },
@@ -764,7 +824,7 @@
         { n: 1945, year: true, trivia: "World War II ends" },
         { n: 1969, year: true, trivia: "Moon landing" },
         { n: 1989, year: true, trivia: "Fall of the Berlin Wall" },
-        { n: 2000, year: true, trivia: "Millennium" },
+        { n: 2000, tricky: true, year: true, trivia: "Millennium — also 'duemila' trap" },
         { n: 2024, year: true, trivia: "Paris Olympics" }
     ];
 
@@ -791,7 +851,7 @@
 
     function normaliseWord(str) {
         var s = str.toLowerCase().trim();
-        s = s.replace(/\s+/g, "");
+        s = s.replace(/\s+/g, "");  // strip all whitespace — matches original, more lenient for milione/miliardo
         if (accentMode === 'lenient') {
             s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         }
@@ -818,7 +878,71 @@
     }
 
     // ============================================================
-    // LOG UPDATE
+    // CHARACTER AUDIT
+    // ============================================================
+    function auditCharacters() {
+        var SAFE = new Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789àèéìòùÀÈÉÌÒÙ .,;:!?'\"-_/()");
+        var warnings = [];
+        masterDeck.forEach(function(card) {
+            var toCheck = [wordForm(card), numberForm(card)];
+            if (card.note) toCheck.push(card.note);
+            if (card.trivia) toCheck.push(card.trivia);
+            toCheck.forEach(function(str) {
+                if (!str || typeof str !== 'string') return;
+                for (var i = 0; i < str.length; i++) {
+                    var ch = str[i];
+                    if (!SAFE.has(ch)) {
+                        warnings.push({ n: card.n, char: ch, code: 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'), context: str });
+                    }
+                }
+            });
+        });
+        if (warnings.length > 0) {
+            console.warn('⚠️ Character audit: ' + warnings.length + ' issue(s) found');
+            warnings.forEach(function(w) {
+                console.warn('  n=' + w.n + ': "' + w.char + '" (' + w.code + ') in "' + w.context + '"');
+            });
+        } else {
+            console.log('✓ Character audit clean (' + masterDeck.length + ' cards)');
+        }
+        return warnings;
+    }
+
+    // ============================================================
+    // LOG MIGRATION (#6) — preserves active entries, backfills fields
+    // ============================================================
+    function migrateLog() {
+        if (!Array.isArray(mistakeLog)) { mistakeLog = []; return; }
+        var migrated = [];
+        var seen = {};
+        for (var i = 0; i < mistakeLog.length; i++) {
+            var e = mistakeLog[i];
+            if (!e || typeof e.n !== 'number') continue;
+            var key = e.key || ("num_" + e.n);
+            if (seen[key]) {
+                var existing = seen[key];
+                existing.failCount = (existing.failCount || 1) + (e.failCount || 1) - 1;
+                if (e.lastSeen && (!existing.lastSeen || e.lastSeen > existing.lastSeen)) existing.lastSeen = e.lastSeen;
+                if (e.yours) existing.yours = e.yours;
+                continue;
+            }
+            if (typeof e.failCount !== 'number') e.failCount = 1;
+            if (!e.firstSeen) e.firstSeen = Date.now();
+            if (!e.lastSeen) e.lastSeen = Date.now();
+            if (e.status === "redeemed") e.status = "active";
+            if (!e.status) e.status = "pending";
+            if (!e.key) e.key = key;
+            if (!e.prompt) e.prompt = e.n.toLocaleString();
+            if (!e.correct) e.correct = numberToItalian(e.n);
+            if (typeof e.yours !== 'string') e.yours = "";
+            seen[key] = e;
+            migrated.push(e);
+        }
+        mistakeLog = migrated;
+    }
+
+    // ============================================================
+    // LOG UPDATE — F1 threshold-1 branches included
     // ============================================================
     function makeLogEntry(card, yours) {
         return {
@@ -848,27 +972,43 @@
             if (isKnown) { result.mode = 'still-known'; }
             else if (entry) {
                 if (entry.status === "pinned") { entry.lastSeen = Date.now(); result.mode = 'still-pinned'; }
-                else if (entry.status === "pending") { entry.status = "active"; entry.lastSeen = Date.now(); sessionRecoveredCount++; result.mode = 'pending-to-active'; }
-                else if (entry.status === "active") { graduateToKnown(key); sessionKnownCount++; removeLogEntry(key); result.mode = 'active-to-known'; }
-            } else { graduateToKnown(key); sessionKnownCount++; result.mode = 'fresh-to-known'; }
+                else if (entry.status === "pending") {
+                    entry.status = "active"; entry.lastSeen = Date.now();
+                    sessionRecoveredCount++; result.mode = 'pending-to-active';
+                } else if (entry.status === "active") {
+                    graduateToKnown(key); sessionKnownCount++;
+                    removeLogEntry(key); result.mode = 'active-to-known';
+                }
+            } else {
+                graduateToKnown(key); sessionKnownCount++; result.mode = 'fresh-to-known';
+            }
         } else {
             if (isKnown) {
                 delete knownCards[key];
-                mistakeLog.push(makeLogEntry(card, userInput));
-                result.mode = 'known-to-pending';
+                var knEntry = makeLogEntry(card, userInput);
+                if (autoPinThreshold === 1) { knEntry.status = "pinned"; result.mode = 'known-to-pinned'; }
+                else { result.mode = 'known-to-pending'; }
+                mistakeLog.push(knEntry);
             } else if (entry) {
                 entry.failCount = (entry.failCount || 1) + 1;
                 entry.yours = userInput;
                 entry.lastSeen = Date.now();
-                if (entry.status === "pinned") { result.mode = 'still-pinned-wrong'; result.failCount = entry.failCount; }
-                else {
+                if (entry.status === "pinned") {
+                    result.mode = 'still-pinned-wrong';
+                    result.failCount = entry.failCount;
+                } else {
                     entry.status = "pending";
-                    if (autoPinThreshold > 0 && entry.failCount >= autoPinThreshold) { entry.status = "pinned"; result.mode = 'auto-pinned'; result.failCount = entry.failCount; }
-                    else { result.mode = 'pending-wrong'; result.failCount = entry.failCount; }
+                    if (autoPinThreshold > 0 && entry.failCount >= autoPinThreshold) {
+                        entry.status = "pinned"; result.mode = 'auto-pinned'; result.failCount = entry.failCount;
+                    } else {
+                        result.mode = 'pending-wrong'; result.failCount = entry.failCount;
+                    }
                 }
             } else {
-                mistakeLog.push(makeLogEntry(card, userInput));
-                result.mode = 'fresh-to-pending';
+                var freshEntry = makeLogEntry(card, userInput);
+                if (autoPinThreshold === 1) { freshEntry.status = "pinned"; result.mode = 'fresh-to-pinned'; }
+                else { result.mode = 'fresh-to-pending'; }
+                mistakeLog.push(freshEntry);
             }
         }
         updateLogBadges();
@@ -883,14 +1023,97 @@
             case 'active-to-known': return '<br><small style="color:#4ade80;">✨ Graduated to Known</small>';
             case 'fresh-to-known': return '<br><small style="color:#4ade80;">✨ Added to Known deck</small>';
             case 'known-to-pending': return '<br><small style="color:#fbbf24;">↪️ Demoted to Pending (was Known)</small>';
+            case 'known-to-pinned': return '<br><small style="color:#ef4444;">↪️ Demoted to Pinned (was Known)</small>';
             case 'auto-pinned': return '<br><small style="color:#ef4444;">🔴 Auto-pinned (fail #' + result.failCount + ')</small>';
             case 'fresh-to-pending': return '<br><small style="color:#fbbf24;">🟡 Added to Pending</small>';
+            case 'fresh-to-pinned': return '<br><small style="color:#ef4444;">🔴 Pinned immediately</small>';
             case 'still-pinned-wrong': return '<br><small style="color:#ef4444;">📌 Still pinned (fail #' + result.failCount + ')</small>';
+            case 'still-known': return '<br><small style="color:#4ade80;">💚 Stays Known</small>';
+            case 'still-pinned': return '<br><small style="color:#ef4444;">📌 Stays Pinned (still on watchlist)</small>';
+            case 'pending-wrong': return '<br><small style="color:#fbbf24;">🟡 Still Pending (fail #' + result.failCount + ')</small>';
+            case 'no-change': return '<br><small style="color:var(--text-muted);">— no state change</small>';
+            case 'not-first-attempt': return '<br><small style="color:var(--text-muted);">Already answered this session — pile unchanged</small>';
             case 'play': return '<br><small style="color:#d8b4fe;">🎮 Play mode — progress not recorded</small>';
             default: return '';
         }
     }
 
+    // ============================================================
+    // F8 INLINE UNPIN
+    // ============================================================
+    function resultLeavesPinned(result) {
+        if (!result) return false;
+        return ['still-pinned','still-pinned-wrong','auto-pinned','fresh-to-pinned','known-to-pinned'].indexOf(result.mode) !== -1;
+    }
+
+    function buildInlineUnpinHtml() {
+        return ' <span id="inline-unpin-btn" onclick="inlineUnpinFromCard();" style="cursor:pointer; color:#ef4444; font-size:0.85rem; text-decoration:underline; margin-left:0.5rem;" title="Remove from Pinned">📌 Unpin?</span>';
+    }
+
+    function inlineUnpinFromCard() {
+        if (!currentCard) return;
+        var key = cardKey(currentCard);
+        var entry = findLogEntry(key);
+        if (entry && entry.status === "pinned") {
+            removeLogEntry(key);
+            saveState();
+            updateLogBadges();
+            updateScoreboard();
+        }
+        var el = document.getElementById('inline-unpin-btn');
+        if (el) {
+            el.textContent = "✅ Unpinned!";
+            el.style.color = "#4ade80";
+            el.style.textDecoration = "none";
+            el.style.cursor = "default";
+            el.onclick = null;
+        }
+    }
+
+    // ============================================================
+    // F9 COPY PINNED
+    // ============================================================
+    function copyPinnedToClipboard() {
+        var pinned = mistakeLog.filter(function(e) { return e.status === "pinned"; });
+        if (pinned.length === 0) return;
+        var lines = ["Number\tWord\tLast wrong\tFails"];
+        for (var i = 0; i < pinned.length; i++) {
+            var e = pinned[i];
+            var fails = e.failCount > 1 ? "×" + e.failCount : "";
+            lines.push([e.prompt || "", e.correct || "", e.yours || "", fails].join("\t"));
+        }
+        var text = lines.join("\n");
+        var done = function() {
+            var btn = document.getElementById('copy-pinned-btn');
+            if (!btn) return;
+            var orig = btn.textContent;
+            btn.textContent = "📋 Copied!";
+            setTimeout(function() { btn.textContent = orig; }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function() { fallbackCopy(text, done); });
+        } else {
+            fallbackCopy(text, done);
+        }
+    }
+
+    function fallbackCopy(text, done) {
+        try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+        } catch (e) {}
+    }
+
+    // ============================================================
+    // COUNTS / BADGES
+    // ============================================================
     function computeCounts() {
         var counts = { known: 0, active: 0, pending: 0, pinned: 0, total: 0 };
         for (var i = 0; i < masterDeck.length; i++) {
@@ -924,11 +1147,13 @@
 
     function updateLogBadges() {
         var counts = computeCounts();
-        document.getElementById('review-count').innerText = counts.pending;
+        // #13 — review-count = pending + pinned
+        document.getElementById('review-count').innerText = counts.pending + counts.pinned;
         document.getElementById('count-known').innerText = counts.known;
         document.getElementById('count-active').innerText = counts.active;
         document.getElementById('count-pending').innerText = counts.pending;
         document.getElementById('count-pinned').innerText = counts.pinned;
+
         var dall = document.getElementById('drill-all-btn');
         if (dall) {
             var drillable = counts.pending + counts.pinned;
@@ -942,24 +1167,41 @@
         if (pill) pill.style.display = playMode ? "inline-block" : "none";
     }
 
+    // F7 — filter status line with pinned-excluded suffix
     function updateFilterStatusLine() {
         var counts = computeCounts();
         var el = document.getElementById('filter-status-line');
         if (el) {
-            var remaining = counts.active + counts.pending + counts.pinned;
-            el.innerText = counts.total + " cards under current filters · " + counts.known + " mastered · " + remaining + " remaining";
+            var remaining = counts.active + counts.pending;
+            var suffix = "";
+            if (!pinnedInRotation && counts.pinned > 0) {
+                suffix = " · " + counts.pinned + " pinned (excluded)";
+            } else {
+                remaining += counts.pinned;
+            }
+            el.innerText = counts.total + " cards under current filters · " + counts.known + " mastered · " + remaining + " remaining" + suffix;
+        }
+    }
+
+    // F7 — auto-pin warning hint
+    function updateAutoPinHint() {
+        var el = document.getElementById('auto-pin-hint');
+        if (!el) return;
+        if (!pinnedInRotation && autoPinThreshold > 0) {
+            el.style.display = "block";
+        } else {
+            el.style.display = "none";
         }
     }
 
     // ============================================================
-    // SAVE / LOAD
+    // STATE — #10 no dataVersion, #4 universe computed
     // ============================================================
     function saveState() {
         try {
             var sizeSel = document.getElementById('deck-size-selector');
             var setSel = document.getElementById('card-set-selector');
             var state = {
-                dataVersion: 2,
                 direction: currentQuizDirection,
                 cardSet: setSel ? setSel.value : "all",
                 deckSize: sizeSel ? sizeSel.value : "10",
@@ -971,12 +1213,13 @@
                 comprehensionAudio: comprehensionAudio,
                 knownMode: knownMode,
                 autoPinThreshold: autoPinThreshold,
+                pinnedInRotation: pinnedInRotation,
                 playMode: playMode,
                 reviewTab: reviewTab,
                 guideTab: guideTab,
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
-                cardUniverseTotal: computeCounts().total,
+                cardUniverseTotal: masterDeck.length,
                 mistakes: mistakeLog
             };
             localStorage.setItem('ita_numbers_state', JSON.stringify(state));
@@ -1049,6 +1292,13 @@
                 var aps = document.getElementById('auto-pin-selector');
                 if (aps) aps.value = String(autoPinThreshold);
             }
+            if (typeof state.pinnedInRotation !== 'undefined') {
+                pinnedInRotation = state.pinnedInRotation;
+                var chkPin = document.getElementById('chk-opt-pinned-in-rotation');
+                var lblPin = document.getElementById('lbl-opt-pinned-in-rotation');
+                if (chkPin) chkPin.checked = pinnedInRotation;
+                if (lblPin) { if (pinnedInRotation) lblPin.classList.add('selected'); else lblPin.classList.remove('selected'); }
+            }
             if (typeof state.playMode !== 'undefined') {
                 playMode = state.playMode;
                 document.getElementById('chk-opt-play-mode').checked = playMode;
@@ -1065,16 +1315,17 @@
                 totalQuestions = state.stats.total || 0;
                 currentStreak = state.stats.streak || 0;
             }
-            if (Array.isArray(state.mistakes)) mistakeLog = state.mistakes;
+            if (Array.isArray(state.mistakes)) { mistakeLog = state.mistakes; migrateLog(); }
 
             updateScoreboard();
             updateLogBadges();
             updatePlayModePill();
+            updateAutoPinHint();
         } catch (e) {}
     }
 
     // ============================================================
-    // FILTERS / DRAWER
+    // FILTERS / OPTIONS HANDLERS
     // ============================================================
     function updateKnownMode(mode) {
         knownMode = mode;
@@ -1097,6 +1348,7 @@
     function setAutoPinThreshold(val) {
         autoPinThreshold = parseInt(val, 10) || 0;
         saveState();
+        updateAutoPinHint();
     }
 
     function updateAccentMode(mode) {
@@ -1152,6 +1404,18 @@
         initSessionDeck();
     }
 
+    // F7 — pinned-in-rotation toggle handler
+    function updatePinnedInRotation() {
+        var chk = document.getElementById('chk-opt-pinned-in-rotation');
+        var lbl = document.getElementById('lbl-opt-pinned-in-rotation');
+        if (!chk) return;
+        pinnedInRotation = chk.checked;
+        if (lbl) { if (pinnedInRotation) lbl.classList.add('selected'); else lbl.classList.remove('selected'); }
+        saveState();
+        updateAutoPinHint();
+        initSessionDeck();
+    }
+
     function revealWrittenHint() {
         if (currentQuizDirection !== 'comprehension' || !currentCard) return;
         currentCardRevealed = true;
@@ -1162,6 +1426,9 @@
         if (hintBtn) hintBtn.style.display = "none";
     }
 
+    // ============================================================
+    // RESET
+    // ============================================================
     function resetAllProgress() {
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
         try { localStorage.removeItem('ita_numbers_state'); } catch (e) {}
@@ -1169,8 +1436,10 @@
         mistakeLog = []; knownCards = {};
         reviewTab = "pending"; guideTab = "user";
         knownMode = "adaptive"; playMode = false; autoPinThreshold = 3;
+        pinnedInRotation = true;
         accentMode = "lenient"; autoSpeakSetting = true;
-        productionMethod = "type"; comprehensionMethod = "type"; comprehensionShowWritten = false; comprehensionAudio = true; currentCardRevealed = false;
+        productionMethod = "type"; comprehensionMethod = "type";
+        comprehensionShowWritten = false; comprehensionAudio = true; currentCardRevealed = false;
 
         document.getElementById('chk-known-adaptive').checked = true;
         document.getElementById('chk-known-sweep').checked = false;
@@ -1197,6 +1466,8 @@
         document.getElementById('lbl-comp-written').classList.remove('selected');
         document.getElementById('chk-comp-audio').checked = true;
         document.getElementById('lbl-comp-audio').classList.add('selected');
+        document.getElementById('chk-opt-pinned-in-rotation').checked = true;
+        document.getElementById('lbl-opt-pinned-in-rotation').classList.add('selected');
         document.getElementById('card-set-selector').value = "all";
         document.getElementById('deck-size-selector').value = "10";
         currentQuizDirection = "production";
@@ -1208,9 +1479,12 @@
         var btn = document.getElementById('drawer-toggle-btn');
         if (drawer) drawer.style.display = "none";
         if (btn) btn.innerText = "⚙️ Options & Filters ▾";
-        updateScoreboard(); updateLogBadges(); updatePlayModePill(); initSessionDeck();
+        updateScoreboard(); updateLogBadges(); updatePlayModePill(); updateAutoPinHint(); initSessionDeck();
     }
 
+    // ============================================================
+    // VIEW HANDLERS
+    // ============================================================
     function switchView(target) {
         document.getElementById('view-quiz').style.display = target === 'quiz' ? 'block' : 'none';
         document.getElementById('view-guide').style.display = target === 'guide' ? 'block' : 'none';
@@ -1267,17 +1541,14 @@
         var btn = document.getElementById('drawer-toggle-btn');
         if (drawer) drawer.style.display = "block";
         if (btn) btn.innerText = "Close Options ▴";
-
         setTimeout(function() {
-            var drawer = document.getElementById('settings-drawer');
-            if (drawer) {
-                drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
+            var d = document.getElementById('settings-drawer');
+            if (d) d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 100);
     }
 
     // ============================================================
-    // SESSION
+    // SESSION LIFECYCLE
     // ============================================================
     function resetSessionCounters() {
         sessionFirstAttempts = {};
@@ -1301,8 +1572,10 @@
     function showStartScreen() {
         sessionStarted = false;
         sessionComplete = false;
+
         var prompt = document.getElementById('num-prompt-display');
         var sub = document.getElementById('num-sub-display');
+
         document.getElementById('trivia-badge').style.display = "none";
         document.getElementById('warning-badge').style.display = "none";
         document.getElementById('speak-btn').style.display = "none";
@@ -1312,7 +1585,6 @@
         document.getElementById('feedback-container').style.display = "none";
         document.getElementById('deck-progress').innerText = "0";
 
-        // Restore input panels
         var restoreIds = ['panel-read-mode', 'panel-write-mode', 'honour-system-controls', 'btn-reveal-container', 'hint-btn'];
         restoreIds.forEach(function(id) {
             var el = document.getElementById(id);
@@ -1324,15 +1596,21 @@
             prompt.style.fontSize = "1.6rem";
             prompt.style.color = "var(--accent)";
             prompt.style.fontFamily = "-apple-system, sans-serif";
+
             if (emptyReason === "all-known") {
                 prompt.innerHTML = "🌟 All Known!";
                 prompt.style.color = "var(--success)";
                 sub.innerHTML = "All " + totalFilteredCount + " cards under these filters are known.<br><small>Switch to <strong>Full Sweep</strong> mode to review them, or change the card set.</small>";
+            } else if (emptyReason === "all-deferred") {
+                prompt.innerHTML = "📌 Pinned Deferred";
+                prompt.style.color = "var(--warning)";
+                sub.innerHTML = "All remaining cards are Pinned and pinned rotation is off.<br><small>Re-enable <strong>Pinned cards in rotation</strong> in Options, or drill them from Reviews.</small>";
             } else {
                 prompt.innerHTML = "No Cards";
                 prompt.style.color = "var(--accent)";
                 sub.innerText = "No cards in this set.";
             }
+
             updateDrillPill();
             return;
         }
@@ -1395,13 +1673,24 @@
             if (!cardMatchesSet(card)) continue;
             totalFilteredCount++;
             var key = cardKey(card);
-            if (knownMode === "adaptive" && knownCards[key]) continue;
+            if (knownMode === "adaptive") {
+                if (knownCards[key]) continue;
+                // F7 — skip pinned when toggle is off
+                if (!pinnedInRotation) {
+                    var pEntry = findLogEntry(key);
+                    if (pEntry && pEntry.status === "pinned") continue;
+                }
+            }
             currentSessionDeck.push(card);
         }
 
         if (currentSessionDeck.length === 0) {
             if (totalFilteredCount === 0) emptyReason = "no-match";
-            else if (knownMode === "adaptive") emptyReason = "all-known";
+            else if (knownMode === "adaptive") {
+                var _counts = computeCounts();
+                if (_counts.pinned > 0 && !pinnedInRotation) emptyReason = "all-deferred";
+                else emptyReason = "all-known";
+            }
             else emptyReason = "unknown";
         }
 
@@ -1415,6 +1704,10 @@
         if (currentSessionDeck.length > maxDeckSize) currentSessionDeck = currentSessionDeck.slice(0, maxDeckSize);
         coreDeckOriginalCount = currentSessionDeck.length;
         document.getElementById('deck-total').innerText = coreDeckOriginalCount;
+
+        // F4 — dynamic full-deck label
+        var fullOpt = document.getElementById('deck-size-full-option');
+        if (fullOpt) fullOpt.textContent = "All selected cards (" + totalFilteredCount + ")";
 
         var pBox = document.getElementById('progress-box');
         if (pBox) pBox.className = "score-item";
@@ -1436,6 +1729,7 @@
         return null;
     }
 
+    // #11 — Google Italian voice lookup, lowercased name & lang
     function speakLogEntry(entryIndex) {
         var entry = mistakeLog[entryIndex];
         if (!entry) return;
@@ -1444,6 +1738,11 @@
         var utterance = new SpeechSynthesisUtterance(wordForm(card));
         utterance.lang = "it-IT";
         utterance.rate = 0.85;
+        var voices = window.speechSynthesis.getVoices();
+        var googleIt = voices.find(function(v) {
+            return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('it');
+        });
+        if (googleIt) utterance.voice = googleIt;
         window.speechSynthesis.speak(utterance);
     }
 
@@ -1495,7 +1794,7 @@
     function exitDrillToReview() { switchView('review'); }
 
     // ============================================================
-    // QUESTION
+    // QUESTION GENERATION
     // ============================================================
     function generateQuestion() {
         document.getElementById('user-input').value = "";
@@ -1507,7 +1806,6 @@
         document.getElementById('trivia-badge').style.display = "none";
         currentCardRevealed = false;
 
-        // Restore input panels
         var restoreIds = ['panel-read-mode', 'panel-write-mode', 'honour-system-controls', 'btn-reveal-container', 'hint-btn'];
         restoreIds.forEach(function(id) {
             var el = document.getElementById(id);
@@ -1590,22 +1888,17 @@
         }
 
         applyPanelVisibility();
-        cancelPendingSpeak();
 
         if (currentQuizDirection === 'comprehension' && comprehensionAudio) {
             setTimeout(speakAnswer, 300);
         }
 
-        // Auto-scroll to the active input/reveal area so the user doesn't have to hunt for it
         setTimeout(function() {
             var useType = (currentQuizDirection === 'production' && productionMethod === 'type')
                        || (currentQuizDirection === 'comprehension' && comprehensionMethod === 'type');
             if (useType) {
                 var inputField = document.getElementById('user-input');
-                if (inputField) {
-                    inputField.focus();
-                    inputField.select();
-                }
+                if (inputField) { inputField.focus(); inputField.select(); }
             } else {
                 var actionBtn = document.getElementById('btn-reveal-container');
                 if (actionBtn && actionBtn.style.display !== 'none') {
@@ -1615,26 +1908,34 @@
         }, 50);
     }
 
-
-    function cancelPendingSpeak() {
-        if (pendingSpeakTimer) { clearTimeout(pendingSpeakTimer); pendingSpeakTimer = null; }
-    }
-
+    // #11 — Google Italian voice lookup, lowercased name & lang
     function speakCurrentAnswer() {
         if (!currentCard) return;
         window.speechSynthesis.cancel();
         var utterance = new SpeechSynthesisUtterance(wordForm(currentCard));
         utterance.lang = "it-IT";
         utterance.rate = 0.85;
+        var voices = window.speechSynthesis.getVoices();
+        var googleIt = voices.find(function(v) {
+            return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('it');
+        });
+        if (googleIt) utterance.voice = googleIt;
         window.speechSynthesis.speak(utterance);
     }
-    function speakAnswer() { speakCurrentAnswer(); }
+
+    function speakAnswer() {
+        speakCurrentAnswer();
+    }
+
+    function collapseHeaderShutter() {
+        var shutter = document.getElementById('shutter-header-area');
+        if (shutter && !shutter.classList.contains('collapsed')) shutter.classList.add('collapsed');
+    }
 
     // ============================================================
     // ANSWER CHECKING
     // ============================================================
     function checkAnswer() {
-        cancelPendingSpeak();
         var inputField = document.getElementById('user-input');
         var userInput = inputField.value.trim();
         if (userInput === "") return;
@@ -1671,6 +1972,8 @@
         }
 
         var logResult = handleLogUpdate(currentCard, isCorrect, userInput);
+        // F8 — inline unpin
+        var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
 
         var answerLine = currentQuizDirection === 'production'
             ? "Answer: <strong>" + numberForm(currentCard) + "</strong> = <strong>" + wordForm(currentCard) + "</strong>"
@@ -1687,10 +1990,10 @@
 
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Corretto!</strong> 🎉<br>" + answerLine + extra + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br>" + answerLine + extra + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Sbagliato.</strong><br>" + answerLine + youTypedLine + extra + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>" + answerLine + youTypedLine + extra + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(currentCard);
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
@@ -1711,22 +2014,14 @@
 
         setTimeout(function() {
             var nextBtn = document.getElementById('next-btn');
-            if (nextBtn) {
-                nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
+            if (nextBtn) nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 100);
 
         updateDrillPill();
         saveState();
     }
 
-    function collapseHeaderShutter() {
-        var shutter = document.getElementById('shutter-header-area');
-        if (shutter && !shutter.classList.contains('collapsed')) shutter.classList.add('collapsed');
-    }
-
-    function revealVerbAnswer() {
-        cancelPendingSpeak();
+    function revealNumberAnswer() {
         collapseHeaderShutter();
         document.getElementById('btn-reveal-container').style.display = "none";
         document.getElementById('honour-system-controls').style.display = "flex";
@@ -1769,7 +2064,10 @@
             currentStreak = 0; sessionCurrentStreak = 0;
         }
 
-        var logResult = handleLogUpdate(currentCard, isCorrect, isCorrect ? "" : "[Honour System Miss]");
+        var yoursLabel = "[Honour System Miss]";
+        var logResult = handleLogUpdate(currentCard, isCorrect, isCorrect ? "" : yoursLabel);
+        // F8 — inline unpin in honour path
+        var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
 
         var extra = "";
         if (currentCard.note) extra += "<br><small style='color:var(--warning);'>💡 " + currentCard.note + "</small>";
@@ -1777,15 +2075,13 @@
 
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍<br>" + numberForm(currentCard) + " = <strong>" + wordForm(currentCard) + "</strong>." + extra + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍<br>" + numberForm(currentCard) + " = <strong>" + wordForm(currentCard) + "</strong>." + extra + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚<br>" + numberForm(currentCard) + " = <strong>" + wordForm(currentCard) + "</strong>." + extra + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚<br>" + numberForm(currentCard) + " = <strong>" + wordForm(currentCard) + "</strong>." + extra + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(currentCard);
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
-
-        if (autoSpeakSetting) setTimeout(speakAnswer, 200);
 
         activeCardIndex++;
         document.getElementById('deck-progress').innerText = activeCardIndex;
@@ -1800,15 +2096,14 @@
 
         setTimeout(function() {
             var nextBtn = document.getElementById('next-btn');
-            if (nextBtn) {
-                nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
+            if (nextBtn) nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 100);
 
         updateDrillPill();
         saveState();
     }
 
+    // #12 — updatePlayModePill() removed from updateScoreboard
     function updateScoreboard() {
         document.getElementById('score-correct').innerText = totalCorrect;
         document.getElementById('score-total').innerText = totalQuestions;
@@ -1818,12 +2113,33 @@
         document.getElementById('score-known-total').innerText = counts.total;
         document.getElementById('score-filtered').innerText = counts.total;
         updateStreakEmoji();
-        updatePlayModePill();
         updateFilterStatusLine();
     }
 
+    function updateStreakEmoji() {
+        var el = document.getElementById('streak-emoji');
+        if (!el) return;
+        if (currentStreak >= 15) el.innerHTML = "👑";
+        else if (currentStreak >= 10) el.innerHTML = "🥷";
+        else if (currentStreak >= 6) el.innerHTML = "🔥";
+        else if (currentStreak >= 3) el.innerHTML = "⚡";
+        else el.innerHTML = "🐣";
+    }
+
+    // #1 — completion tear-down
     function executeUndoAction() {
         if (userActionHistory.length === 0) return;
+        if (sessionComplete) {
+            sessionComplete = false;
+            sessionStarted = true;
+            var fbEl = document.getElementById('feedback-container');
+            var bar = fbEl ? fbEl.querySelector('.completion-actions') : null;
+            if (bar) bar.remove();
+            var nextBtnEl = document.getElementById('next-btn');
+            if (nextBtnEl) nextBtnEl.style.display = "";
+            var shutterEl = document.getElementById('shutter-header-area');
+            if (shutterEl) shutterEl.classList.remove('collapsed');
+        }
         var prev = userActionHistory.pop();
         currentStreak = prev.streakBefore;
         totalCorrect = prev.correctBefore;
@@ -1833,25 +2149,28 @@
             currentSessionDeck.pop();
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
-        updateScoreboard(); generateQuestion(); saveState();
+        updateScoreboard();
+        generateQuestion();
+        saveState();
     }
 
     // ============================================================
-    // COMPLETION
+    // COMPLETION — F13 perfect-deck branch
     // ============================================================
     function triggerCompletionState() {
         sessionComplete = true;
         sessionStarted = false;
+
         var accuracy = sessionTotal > 0 ? Math.round(sessionCorrect / sessionTotal * 100) : 0;
         var remainingPending = mistakeLog.filter(function(e) { return e.status === "pending"; }).length;
 
+        // F13 — universe from masterDeck.length
+        var universeTotal = masterDeck.length;
+        var knownCount = Object.keys(knownCards).length;
+        var isPerfect = (knownCount === universeTotal) && mistakeLog.length === 0;
+
         var prompt = document.getElementById('num-prompt-display');
         var sub = document.getElementById('num-sub-display');
-        prompt.innerHTML = "🎉 Perfetto!";
-        prompt.style.color = "var(--success)";
-        prompt.style.fontSize = "2rem";
-        prompt.style.fontFamily = "-apple-system, sans-serif";
-        sub.innerText = "";
 
         document.getElementById('trivia-badge').style.display = "none";
         document.getElementById('warning-badge').style.display = "none";
@@ -1863,6 +2182,47 @@
         var feedbackContainer = document.getElementById('feedback-container');
         var feedbackMessage = document.getElementById('feedback-message');
         feedbackMessage.className = "feedback correct-box";
+
+        if (isPerfect) {
+            prompt.innerHTML = "👑 PADRONANZA TOTALE! 💪";
+            prompt.style.color = "var(--success)";
+            prompt.style.fontSize = "1.6rem";
+            prompt.style.fontFamily = "-apple-system, sans-serif";
+            sub.innerText = "";
+
+            feedbackMessage.innerHTML =
+                '<div style="text-align:center;">' +
+                    '<div style="font-size:2.5rem; margin:0.5rem 0;">🥋👑💪</div>' +
+                    '<div style="font-size:1rem; color:var(--text-main); margin:0.75rem 0;">Every card is Known. Nothing pending, nothing pinned, nothing left to drill.</div>' +
+                    '<div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;">All ' + universeTotal + ' cards mastered.</div>' +
+                    '<div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem;">Consider a fresh challenge — the hub has more trainers in the series.</div>' +
+                    '<div class="completion-stats">' +
+                        '<div><span class="completion-stat-label">Accuracy</span><span class="completion-stat-value">' + accuracy + '%</span></div>' +
+                        '<div><span class="completion-stat-label">Best Streak</span><span class="completion-stat-value">🔥 ' + sessionBestStreak + '</span></div>' +
+                    '</div>' +
+                '</div>';
+
+            var nextBtnP = document.getElementById('next-btn');
+            if (nextBtnP) nextBtnP.style.display = "none";
+
+            var actionsHtmlP = '<div class="completion-actions">';
+            actionsHtmlP += '<button class="completion-btn" onclick="resetAllProgress()">🔄 Reset progress</button>';
+            actionsHtmlP += '<button class="completion-btn primary" onclick="window.location.href=\'index.html\'">🌐 Return to Hub</button>';
+            actionsHtmlP += '</div>';
+            var existingBarP = feedbackContainer.querySelector('.completion-actions');
+            if (existingBarP) existingBarP.remove();
+            feedbackContainer.insertAdjacentHTML('beforeend', actionsHtmlP);
+            feedbackContainer.style.display = "block";
+            updateDrillPill();
+            setTimeout(function() { if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 450);
+            return;
+        }
+
+        prompt.innerHTML = "🎉 Perfetto!";
+        prompt.style.color = "var(--success)";
+        prompt.style.fontSize = "2rem";
+        prompt.style.fontFamily = "-apple-system, sans-serif";
+        sub.innerText = "";
 
         var counts = computeCounts();
         var knownStat = sessionKnownCount > 0
@@ -1891,7 +2251,7 @@
         actionsHtml += '<button class="completion-btn primary" onclick="startNewSessionFromComplete()">🔄 New Session</button>';
         actionsHtml += '<button class="completion-btn" onclick="exitDrillToReview()">📝 Reviews</button>';
         if (sessionMode === "drill" && remainingPending > 0) {
-            actionsHtml += '<button class="completion-btn" style="background-color:var(--warning); color:#0d0c10;" onclick="drillFromLog(\'pending\')">🎯 Drill ' + remainingPending + ' Pending</button>';
+            actionsHtml += '<button class="completion-btn" style="background-color:var(--warning); color:#071a0f;" onclick="drillFromLog(\'pending\')">🎯 Drill ' + remainingPending + ' Pending</button>';
         }
         actionsHtml += '</div>';
 
@@ -1920,17 +2280,6 @@
         generateQuestion();
     }
 
-
-    function updateStreakEmoji() {
-        var el = document.getElementById('streak-emoji');
-        if (!el) return;
-        if (currentStreak >= 15) el.innerHTML = "👑";
-        else if (currentStreak >= 10) el.innerHTML = "🥷";
-        else if (currentStreak >= 6) el.innerHTML = "🔥";
-        else if (currentStreak >= 3) el.innerHTML = "⚡";
-        else el.innerHTML = "🐣";
-    }
-
     // ============================================================
     // REVIEWS
     // ============================================================
@@ -1950,13 +2299,13 @@
         if (reviewTab === "known") {
             if (counts.known === 0) {
                 headerEl.className = "review-empty";
-                headerEl.innerHTML = "💚 <strong>No known cards yet.</strong><br>Answer cards correctly to graduate them here.";
+                headerEl.innerHTML = "💚 <strong>No known cards yet.</strong><br>Answer cards correctly to graduate them here. They won't reappear in Adaptive sessions.";
                 container.innerHTML = "";
                 updateReviewActions(0);
                 return;
             }
             headerEl.className = "review-header";
-            headerEl.innerHTML = "💚 <strong>" + counts.known + " of " + counts.total + " numbers mastered</strong> under current filters.<br>These are skipped in Adaptive mode. Use <em>Forget Filtered Known</em> below to reset them to active. To forget <em>every</em> known number regardless of filter, clear the filters first.";
+            headerEl.innerHTML = "💚 <strong>" + counts.known + " of " + counts.total + " numbers mastered</strong> under current filters.<br>These are skipped in Adaptive mode. Use <em>Forget Filtered Known</em> below to reset them to active — they'll resurface in future sessions. To forget <em>every</em> known number regardless of filter, clear the filters first.";
             container.innerHTML = "";
             updateReviewActions(counts.known);
             return;
@@ -1972,7 +2321,7 @@
             }
             var pct = counts.total > 0 ? Math.round((counts.known / counts.total) * 100) : 0;
             headerEl.className = "review-header";
-            headerEl.innerHTML = "⚪ <strong>" + counts.active + " cards still learning</strong> under current filters.";
+            headerEl.innerHTML = "⚪ <strong>" + counts.active + " cards still learning</strong> under current filters.<br>These appear in your general rotation. Pass one on first attempt to graduate it to Known.";
             container.innerHTML =
                 '<div class="big-stat">' + counts.active + '</div>' +
                 '<div style="text-align:center; color:var(--text-muted); font-size:0.75rem;">' + counts.known + ' / ' + counts.total + ' mastered (' + pct + '%)</div>' +
@@ -1991,7 +2340,7 @@
                 return;
             }
             headerEl.className = "review-header";
-            headerEl.innerHTML = "🟡 <strong>" + pendingEntries.length + " numbers you've recently missed.</strong><br>Correct one on first attempt to return it to Active. Miss the same number " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(never auto-pin)") + " and it auto-pins.";
+            headerEl.innerHTML = "🟡 <strong>" + pendingEntries.length + " numbers you've recently missed.</strong><br>Correct one on first attempt to return it to Active. Miss the same card " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(never auto-pin)") + " and it auto-pins.<br><em>⚠️ Use <strong>Drill Pending</strong> below to focus on them.</em>";
             renderLogTable(container, pendingEntries, 'pending');
             updateReviewActions(pendingEntries.length);
             return;
@@ -2007,13 +2356,14 @@
                 return;
             }
             headerEl.className = "review-header";
-            headerEl.innerHTML = "🔴 <strong>" + pinnedEntries.length + " numbers in your watchlist.</strong><br>These stay in rotation indefinitely and require manual unpin to retire.";
+            headerEl.innerHTML = "🔴 <strong>" + pinnedEntries.length + " numbers in your watchlist.</strong><br>These stay in rotation indefinitely. Retire them one by one with <strong>📤</strong> (→ Active) or <strong>✅</strong> (→ Known), or use the bulk buttons below.<br><em>⚠️ Use <strong>Drill Pinned</strong> below to focus on them. <strong>📋 Copy</strong> dumps the list to your clipboard for offline study.</em>";
             renderLogTable(container, pinnedEntries, 'pinned');
             updateReviewActions(pinnedEntries.length);
             return;
         }
     }
 
+    // F6 — two-action rows for pinned cards (📤 / ✅), one-action for pending (📍 / ✖)
     function renderLogTable(container, entries, bucket) {
         var actionHeader = "";
         if (bucket === 'pending' && entries.length > 1) {
@@ -2024,8 +2374,6 @@
             var item = entries[i];
             var entryIndex = mistakeLog.indexOf(item);
             var isPinned = item.status === "pinned";
-            var pinIcon = isPinned ? "📌" : "📍";
-            var pinTitle = isPinned ? "Unpin (→ Active)" : "Pin (permanent drill)";
             html += "<tr>";
             html += "<td class='prompt-cell'>" + item.prompt + "</td>";
             html += "<td class='correct-cell'>" + item.correct + "</td>";
@@ -2033,37 +2381,58 @@
             html += "<td class='fail-cell'>" + (item.failCount > 1 ? "×" + item.failCount : "") + "</td>";
             html += "<td class='actions-cell'>";
             html += "<button onclick='speakLogEntry(" + entryIndex + ")' title='Hear answer'>🔊</button>";
-            html += "<button onclick='togglePin(" + entryIndex + ")' title='" + pinTitle + "'>" + pinIcon + "</button>";
-            html += "<button onclick='deleteEntry(" + entryIndex + ")' title='Clear'>✖</button>";
-            html += "</td>";
-            html += "</tr>";
+            if (isPinned) {
+                html += "<button onclick='unpinToActive(" + entryIndex + ")' title='Unpin → Active'>📤</button>";
+                html += "<button onclick='unpinToKnown(" + entryIndex + ")' title='Unpin & Mark Known'>✅</button>";
+            } else {
+                html += "<button onclick='togglePin(" + entryIndex + ")' title='Pin (permanent drill)'>📍</button>";
+                html += "<button onclick='deleteEntry(" + entryIndex + ")' title='Clear (→ Active)'>✖</button>";
+            }
+            html += "</td></tr>";
         }
         html += "</table>";
         container.innerHTML = html;
     }
 
+    // F6/F9 — button visibility and labels per bucket
     function updateReviewActions(count) {
         var drillBtn = document.getElementById('drill-bucket-btn');
         var clearBtn = document.getElementById('clear-bucket-btn');
+        var knownClearBtn = document.getElementById('clear-bucket-known-btn');
+        var copyBtn = document.getElementById('copy-pinned-btn');
+
+        if (knownClearBtn) knownClearBtn.style.display = (reviewTab === "pinned") ? "inline-block" : "none";
+        if (copyBtn) {
+            copyBtn.style.display = (reviewTab === "pinned") ? "inline-block" : "none";
+            if (reviewTab === "pinned") { copyBtn.innerText = "📋 Copy (" + count + ")"; copyBtn.disabled = count === 0; }
+        }
+
         if (reviewTab === "active") {
             if (drillBtn) { drillBtn.innerText = "🎯 Drill"; drillBtn.disabled = true; }
             if (clearBtn) { clearBtn.innerText = "🗑️ Clear"; clearBtn.disabled = true; }
             return;
         }
+
         if (reviewTab === "known") {
             if (drillBtn) { drillBtn.innerText = "🎯 Drill"; drillBtn.disabled = true; }
             if (clearBtn) { clearBtn.innerText = "🗑️ Forget Filtered Known (" + count + ")"; clearBtn.disabled = count === 0; }
             return;
         }
+
         var bucketLabels = { pending: "Pending", pinned: "Pinned" };
         if (drillBtn) { drillBtn.innerText = "🎯 Drill " + bucketLabels[reviewTab] + " (" + count + ")"; drillBtn.disabled = count === 0; }
-        if (clearBtn) { clearBtn.innerText = "🗑️ Clear " + bucketLabels[reviewTab] + " (" + count + ")"; clearBtn.disabled = count === 0; }
+        if (clearBtn) {
+            if (reviewTab === "pinned") clearBtn.innerText = "📤 Clear → Active (" + count + ")";
+            else clearBtn.innerText = "🗑️ Clear " + bucketLabels[reviewTab] + " (" + count + ")";
+            clearBtn.disabled = count === 0;
+        }
+        if (knownClearBtn && reviewTab === "pinned") { knownClearBtn.innerText = "✅ Clear → Known (" + count + ")"; knownClearBtn.disabled = count === 0; }
     }
 
     function pinAllPending() {
         var pendingEntries = mistakeLog.filter(function(e) { return e.status === "pending"; });
         if (pendingEntries.length === 0) return;
-        if (!confirm("Move all " + pendingEntries.length + " pending numbers to Pinned?")) return;
+        if (!confirm("Move all " + pendingEntries.length + " pending numbers to Pinned? You can unpin them individually from the Pinned tab.")) return;
         for (var i = 0; i < pendingEntries.length; i++) pendingEntries[i].status = "pinned";
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
@@ -2076,17 +2445,49 @@
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
 
+    // F6 — unpin to Active
+    function unpinToActive(entryIndex) {
+        var e = mistakeLog[entryIndex];
+        if (!e || e.status !== "pinned") return;
+        mistakeLog.splice(entryIndex, 1);
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+
+    // F6 — unpin and mark Known
+    function unpinToKnown(entryIndex) {
+        var e = mistakeLog[entryIndex];
+        if (!e || e.status !== "pinned") return;
+        graduateToKnown(entryKey(e));
+        mistakeLog.splice(entryIndex, 1);
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+
+    // F6 — bulk: all pinned → Known
+    function clearPinnedToKnown() {
+        var pinnedEntries = mistakeLog.filter(function(e) { return e.status === "pinned"; });
+        if (pinnedEntries.length === 0) return;
+        if (!confirm("Mark all " + pinnedEntries.length + " pinned cards as Known? They'll leave the watchlist and graduate to Known.")) return;
+        for (var i = 0; i < pinnedEntries.length; i++) {
+            var e = pinnedEntries[i];
+            graduateToKnown(entryKey(e));
+            var idx = mistakeLog.indexOf(e);
+            if (idx >= 0) mistakeLog.splice(idx, 1);
+        }
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+
     function deleteEntry(entryIndex) {
         if (entryIndex < 0 || entryIndex >= mistakeLog.length) return;
         mistakeLog.splice(entryIndex, 1);
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
 
+    // Forget-known uses getFilteredKnownKeys (respects current filter set)
     function clearActiveBucket() {
         if (reviewTab === "known") {
             var filteredKeys = getFilteredKnownKeys();
             if (filteredKeys.length === 0) return;
-            if (!confirm("Forget " + filteredKeys.length + " known numbers under current filters? They'll return to Active.")) return;
+            if (!confirm("Forget " + filteredKeys.length + " known numbers under current filters? They'll return to Active and resurface in future sessions.")) return;
             for (var i = 0; i < filteredKeys.length; i++) {
                 delete knownCards[filteredKeys[i]];
             }
@@ -2097,7 +2498,7 @@
         var filtered = mistakeLog.filter(function(e) { return e.status === reviewTab; });
         if (filtered.length === 0) return;
         var label = reviewTab.charAt(0).toUpperCase() + reviewTab.slice(1);
-        if (!confirm("Clear all " + filtered.length + " " + label + " entries?")) return;
+        if (!confirm("Clear all " + filtered.length + " " + label + " entries? They'll return to Active and resurface in future sessions.")) return;
         for (var i = 0; i < filtered.length; i++) {
             var idx = mistakeLog.indexOf(filtered[i]);
             if (idx >= 0) mistakeLog.splice(idx, 1);
@@ -2119,6 +2520,7 @@
             executeUndoAction();
             return;
         }
+
         if (!isQuizView) return;
 
         if (!sessionStarted && !sessionComplete) {
@@ -2128,6 +2530,7 @@
             }
             return;
         }
+
         if (sessionComplete) {
             if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
                 event.preventDefault();
@@ -2144,7 +2547,7 @@
                          || (currentQuizDirection === 'comprehension' && comprehensionMethod === 'honour');
             if (useHonour) {
                 if (isHonourOpen) { assessHonour(true); return; }
-                revealVerbAnswer(); return;
+                revealNumberAnswer(); return;
             }
             checkAnswer();
             return;
@@ -2156,7 +2559,9 @@
         }
     });
 
-    // --- SWIPE GESTURE SUPPORT ---
+    // ============================================================
+    // SWIPE (#2 — single touchstart / touchend)
+    // ============================================================
     var touchStartX = 0;
     var touchStartY = 0;
 
@@ -2168,30 +2573,22 @@
     document.addEventListener('touchend', function(e) {
         var touchEndX = e.changedTouches[0].screenX;
         var touchEndY = e.changedTouches[0].screenY;
-        
-        // Calculate distance (positive = swiped right, negative = swiped left)
         var xDiff = touchEndX - touchStartX;
         var yDiff = touchEndY - touchStartY;
 
-        // Ensure it's a horizontal swipe (not a vertical scroll)
         if (Math.abs(xDiff) > 70 && Math.abs(xDiff) > Math.abs(yDiff)) {
-            
             var isFeedbackOpen = document.getElementById('feedback-container').style.display === 'block';
             var isHonourOpen = document.getElementById('honour-system-controls').style.display === 'flex';
             var isTyping = (document.activeElement && document.activeElement.tagName === "INPUT");
 
-            // SWIPE RIGHT (Forward action)
             if (xDiff > 0) {
-                if (!sessionStarted && !sessionComplete) {
-                    startSession(); // Start the session with a swipe!
-                    return;
-                }
+                if (!sessionStarted && !sessionComplete) { startSession(); return; }
                 if (sessionComplete) {
                     var compBtn = document.querySelector('.completion-btn.primary');
                     if (compBtn) compBtn.click();
                     return;
                 }
-                if (isTyping && !isFeedbackOpen) return; // Don't skip typing
+                if (isTyping && !isFeedbackOpen) return;
 
                 var useType = (currentQuizDirection === 'production' && productionMethod === 'type')
                            || (currentQuizDirection === 'comprehension' && comprehensionMethod === 'type');
@@ -2200,37 +2597,38 @@
                 } else if (useType) {
                     checkAnswer();
                 } else if (!isHonourOpen) {
-                    revealVerbAnswer();
+                    revealNumberAnswer();
                 } else if (isHonourOpen) {
                     assessHonour(true);
                 }
-            } 
-            // SWIPE LEFT (Backward action)
-            else {
+            } else {
                 if (!sessionStarted || sessionComplete) return;
-                
+
                 if (isTyping && !isFeedbackOpen) {
-                    // Swipe left to clear input
                     document.getElementById('user-input').value = "";
                     return;
                 }
-                
+
                 if (isFeedbackOpen) {
-                    executeUndoAction(); // Undo the last action
+                    executeUndoAction();
                 } else if (isHonourOpen) {
-                    assessHonour(false); // Mark incorrect
+                    assessHonour(false);
                 }
             }
         }
     }, { passive: true });
 
-
+    // ============================================================
+    // INIT
+    // ============================================================
     window.onload = function() {
+        auditCharacters();
         loadState();
         initSessionDeck();
         updateLogBadges();
         updateScoreboard();
         updatePlayModePill();
+        updateAutoPinHint();
     };
 </script>
 <!-- polyglot-copyright -->
