@@ -86,12 +86,19 @@
         }
         .drawer-toggle:hover { color: var(--text-main); }
         .settings-drawer { background-color: rgba(0, 0, 0, 0.2); border: 1px dashed var(--border); border-radius: 0.5rem; padding: 1rem; margin-bottom: 1.5rem; display: none; }
-        .grid-header-label { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; margin-top: 0.5rem; }
+        .settings-section-header {
+            font-size: 0.7rem; color: var(--accent); text-transform: uppercase;
+            letter-spacing: 1.5px; font-weight: bold;
+            margin: 1.25rem 0 0.5rem 0; padding-bottom: 0.35rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .settings-section-header:first-child { margin-top: 0; }
+        .grid-header-label { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; margin-top: 0.6rem; }
         .row-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-top: 0.3rem; margin-bottom: 0.8rem; }
         .row-label { display: flex; align-items: center; justify-content: center; background-color: rgba(255,255,255,0.01); border: 1px solid var(--border); border-radius: 0.35rem; padding: 0.45rem; font-size: 0.8rem; cursor: pointer; text-align: center; user-select: none; }
         .row-label input { display: none; }
         .row-label.selected { background-color: rgba(6, 182, 212, 0.15); border-color: var(--accent); color: var(--text-main); font-weight: bold; }
-        .toggle-switch-container { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.25rem; }
+        .mode-hint { font-size: 0.7rem; color: var(--text-muted); margin: 0.25rem 0 0.5rem 0; line-height: 1.4; }
         .question-box {
             background-color: rgba(0,0,0,0.3);
             padding: 2rem 1.5rem;
@@ -135,6 +142,42 @@
         .completion-stats { display: flex; justify-content: center; gap: 1.5rem; margin: 1rem 0 0.5rem 0; flex-wrap: wrap; }
         .completion-stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; }
         .completion-stat-value { font-size: 1.6rem; font-weight: bold; color: var(--text-main); }
+
+        /* Four-pile SRS UI */
+        .drill-pill { font-size: 0.75rem; background-color: rgba(245, 158, 11, 0.18); border: 1px solid var(--warning); color: var(--warning); padding: 0.25rem 0.6rem; border-radius: 1rem; font-weight: bold; }
+        .drill-pill a { color: var(--warning); text-decoration: underline; margin-left: 0.35rem; }
+        .play-pill { background-color: rgba(168, 85, 247, 0.18) !important; border-color: #a855f7 !important; color: #d8b4fe !important; }
+        .drill-all-btn { width: 100%; margin-bottom: 1rem; padding: 0.6rem; background-color: var(--accent); color: #0f172a; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
+        .drill-all-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .review-tabs { display: flex; justify-content: center; gap: 0.4rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
+        .review-tab { background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 0.5rem 0.75rem; border-radius: 0.35rem; cursor: pointer; font-size: 0.8rem; transition: all 0.15s; }
+        .review-tab.active { background-color: var(--border); color: var(--text-main); font-weight: bold; }
+        .review-tab[data-bucket="known"].active { color: #86efac; }
+        .review-tab[data-bucket="active"].active { color: #cbd5e1; }
+        .review-tab[data-bucket="pending"].active { color: #fbbf24; }
+        .review-tab[data-bucket="pinned"].active { color: #ef4444; }
+        .review-header { color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; padding: 0.5rem 0; margin-bottom: 0.5rem; text-align: left; }
+        .review-empty { color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 2rem 0; }
+        .review-table .prompt-cell { font-weight: bold; color: var(--warning); text-align: left; }
+        .review-table .correct-cell { color: var(--success); font-weight: bold; }
+        .review-table .wrong-cell { color: var(--error); font-style: italic; }
+        .review-table .fail-cell { color: var(--text-muted); font-size: 0.75rem; text-align: center; }
+        .review-table .actions-cell { white-space: nowrap; }
+        .review-table .actions-cell button { background: none; border: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem; padding: 0.2rem 0.4rem; border-radius: 0.25rem; cursor: pointer; margin: 0 0.1rem; }
+        .review-table .actions-cell button:hover { color: var(--text-main); border-color: var(--text-muted); }
+        .review-table th .pin-all-btn { margin: 0; padding: 0.15rem 0.4rem; font-size: 0.7rem; background-color: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.5); border-radius: 0.25rem; cursor: pointer; font-weight: bold; white-space: nowrap; transition: all 0.15s; }
+        .review-table th .pin-all-btn:hover { background-color: rgba(239, 68, 68, 0.35); color: #fca5a5; border-color: #ef4444; }
+        .review-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .review-actions button { flex: 1 1 120px; padding: 0.6rem; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+        #drill-bucket-btn { background-color: var(--accent); color: #0f172a; }
+        #clear-bucket-btn { background-color: var(--border); color: var(--text-main); }
+        #clear-bucket-known-btn { background-color: var(--success); color: #0f172a; }
+        #copy-pinned-btn { background-color: var(--border); color: var(--text-main); }
+        .review-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .progress-bar-container { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin: 1rem 0 0.5rem 0; }
+        .progress-bar-fill { height: 100%; background: var(--success); transition: width 0.3s ease; }
+        .big-stat { font-size: 2.4rem; font-weight: bold; color: var(--text-main); margin: 0.5rem 0; text-align: center; }
+        .warning-badge { background-color: rgba(245, 158, 11, 0.15); border: 1px dashed var(--warning); color: #fbbf24; font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 0.25rem; font-weight: bold; margin-top: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px; max-width: 95%; line-height: 1.35; }
 
         .hidden-during-feedback { display: none !important; }
 
@@ -186,6 +229,9 @@
             <div class="score-item">Correct: <span id="score-correct">0</span></div>
             <div class="score-item">Checked: <span id="score-total">0</span></div>
             <div class="score-item">Streak: <span id="score-streak">0</span> <span id="streak-emoji">🐣</span></div>
+            <div class="score-item">Known: <span id="score-known">0</span> / <span id="score-known-total">0</span></div>
+            <div class="drill-pill play-pill" id="play-mode-pill" style="display: none;">🎮 Play Mode</div>
+            <div class="drill-pill" id="drill-pill" style="display: none;">🎯 Drilling <span id="drill-count">0</span> · <a href="#" onclick="exitDrillToReview(); return false;">Exit</a></div>
         </div>
         <div class="score-board-progress-row">
             <div class="score-item" id="progress-box">Progress: <span id="deck-progress">0</span> / <span id="deck-total">--</span><span id="review-status-label"></span></div>
@@ -234,13 +280,11 @@
         </div>
 
         <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();">⚙️ Options & Filters ▾</button>
+        <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
 
         <div class="settings-drawer" id="settings-drawer">
-            <div class="grid-header-label">Read Mode Input Method:</div>
-            <div class="row-grid">
-                <label class="row-label selected" id="lbl-method-type"><input type="radio" name="rad-method" id="chk-method-type" checked onchange="updateProductionMethod('type')">Type Answer</label>
-                <label class="row-label" id="lbl-method-honour"><input type="radio" name="rad-method" id="chk-method-honour" onchange="updateProductionMethod('honour')">Self-Assess</label>
-            </div>
+
+            <div class="settings-section-header">Deck Content</div>
 
             <div class="grid-header-label">Minute Drilling Scale:</div>
             <div class="row-grid">
@@ -248,7 +292,9 @@
                 <label class="row-label selected" id="lbl-opt-fivemin"><input type="checkbox" id="chk-opt-fivemin" checked onchange="updateIntervalSelection('fivemin')">5-Min Intervals</label>
                 <label class="row-label" id="lbl-opt-precise"><input type="checkbox" id="chk-opt-precise" onchange="updateIntervalSelection('precise')">Precise (All)</label>
                 <label class="row-label selected" id="lbl-opt-ampm"><input type="checkbox" id="chk-opt-ampm" checked onchange="updateIntervalSelection('ampm')">Include AM/PM</label>
+                <label class="row-label" id="lbl-opt-random1hour"><input type="checkbox" id="chk-opt-random1hour" onchange="updateIntervalSelection('random1hour')">Random 1 per hour</label>
             </div>
+            <p class="mode-hint"><strong>Random 1 per hour:</strong> generates exactly <strong>12 cards</strong> — one timestamp per hour, with a randomly-chosen minute (and AM/PM if enabled). An efficient way to hit all 12 hour forms each session. Overrides the other scale options.</p>
 
             <div class="grid-header-label">Text Style (Write Mode):</div>
             <div class="row-grid">
@@ -256,27 +302,89 @@
                 <label class="row-label" id="lbl-style-romaji"><input type="radio" name="rad-style" id="chk-style-romaji" onchange="updateStyleSelection('romaji')">Rōmaji</label>
             </div>
 
+            <div class="settings-section-header">Answering</div>
+
+            <div class="grid-header-label">Read Mode Input Method:</div>
+            <div class="row-grid">
+                <label class="row-label selected" id="lbl-method-type"><input type="radio" name="rad-method" id="chk-method-type" checked onchange="updateProductionMethod('type')">Type Answer</label>
+                <label class="row-label" id="lbl-method-honour"><input type="radio" name="rad-method" id="chk-method-honour" onchange="updateProductionMethod('honour')">Self-Assess</label>
+            </div>
+
+            <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+                <label class="row-label selected" id="lbl-opt-auto-speak"><input type="checkbox" id="chk-opt-auto-speak" checked onchange="updateAutoSpeak()">Auto-speak answers</label>
+            </div>
+
+            <div class="settings-section-header">Session Piles</div>
+
+            <div class="grid-header-label">Known Cards Mode:</div>
+            <div class="row-grid">
+                <label class="row-label selected" id="lbl-known-adaptive"><input type="radio" name="rad-known-mode" id="chk-known-adaptive" checked onchange="updateKnownMode('adaptive')">Adaptive</label>
+                <label class="row-label" id="lbl-known-sweep"><input type="radio" name="rad-known-mode" id="chk-known-sweep" onchange="updateKnownMode('sweep')">Full Sweep</label>
+            </div>
+            <p class="mode-hint"><strong>Adaptive:</strong> skips known cards. <strong>Sweep:</strong> every card in the filter set, including known.</p>
+
             <div class="grid-header-label">Session Deck Size:</div>
             <select id="deck-size-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
                 <option value="15" selected>15 cards (short drill)</option>
                 <option value="25">25 cards</option>
                 <option value="50">50 cards</option>
                 <option value="100">100 cards</option>
-                <option value="9999">Full set (no cap)</option>
+                <option value="9999" id="deck-size-full-option">All selected cards</option>
             </select>
 
-            <div class="toggle-switch-container">
-                <div>Endless Loop Mode</div>
-                <button id="endless-toggle-btn" style="font-size: 0.75rem; padding: 0.3rem 0.6rem; background-color: var(--border); color: var(--text-muted); border:none; border-radius:0.25rem; cursor:pointer;" onclick="toggleEndlessMode();">OFF ⏸</button>
+            <div class="row-grid">
+                <label class="row-label" id="lbl-opt-play-mode"><input type="checkbox" id="chk-opt-play-mode" onchange="updatePlayMode()">🎮 Play mode</label>
+                <label class="row-label" id="lbl-endless"><input type="checkbox" id="chk-endless" onchange="updateEndlessMode()">Endless Loop</label>
             </div>
 
-            <div class="grid-header-label" style="margin-top: 0.75rem;">Progress:</div>
+            <div class="grid-header-label">Auto-pin after fails:</div>
+            <select id="auto-pin-selector" onchange="setAutoPinThreshold(this.value)" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-bottom: 0.4rem;">
+                <option value="0">Off</option>
+                <option value="1">1 fail (immediate)</option>
+                <option value="2">2 fails</option>
+                <option value="3" selected>3 fails</option>
+                <option value="5">5 fails</option>
+            </select>
+            <p class="mode-hint" id="auto-pin-hint" style="display:none; color:var(--warning);">⚠️ Pinned rotation is off — auto-pinned cards won't reappear in sessions.</p>
+
+            <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+                <label class="row-label selected" id="lbl-opt-pinned-in-rotation"><input type="checkbox" id="chk-opt-pinned-in-rotation" checked onchange="updatePinnedInRotation()">Pinned cards in rotation</label>
+            </div>
+            <p class="mode-hint"><strong>Pinned cards in rotation:</strong> when off, pinned cards are excluded from Adaptive sessions. Explicit drills still work. Full Sweep includes everything.</p>
+
+            <div class="settings-section-header">Progress</div>
+
             <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(244, 63, 94, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
         </div>
     </div>
 
     <div id="view-guide" style="display: none; max-height: 60vh; overflow-y: auto; padding-right: 0.5rem;">
-        <h3 style="color: var(--accent); margin-top: 0; text-align: center;">Hours Suffix Reference (時 ji)</h3>
+        <h3 style="color: var(--accent); margin-top: 0; text-align: center;">How to Use This App</h3>
+        <p style="font-size: 0.85rem; line-height: 1.6;">A drill for telling the time in Japanese — from single-hour (:00) through 5-minute and precise intervals. Two directions: <strong>Listen</strong> (hear the Japanese, type the digital time) and <strong>Write</strong> (see the digital time, produce the Japanese).</p>
+
+        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">The four piles</div>
+        <p style="font-size: 0.85rem; line-height: 1.6;">Each (hour × minute × period) combination is one card, tracked through the same four-pile system as the rest of the suite:</p>
+        <p style="font-size: 0.85rem; line-height: 1.6;"><strong>⚪ Active</strong> — still learning. Appears in every drill. <strong>🟡 Pending</strong> — recently missed. <strong>🔴 Pinned</strong> — watchlist, stays indefinitely. <strong>💚 Known</strong> — mastered, skipped in Adaptive mode.</p>
+        <p style="font-size: 0.85rem; line-height: 1.6;">In <strong>Adaptive</strong> mode, known cards are skipped — you drill the ones you haven't mastered. In <strong>Full Sweep</strong> mode, every card in your filter set is fair game. Failing a known card in Sweep demotes it back to Pending.</p>
+
+        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">The "Random 1 per hour" mode</div>
+        <p style="font-size: 0.85rem; line-height: 1.6;">An efficient way to cover all 12 hour forms without grinding through the full grid. When enabled:</p>
+        <ul style="margin: 0.5rem 0 0.75rem 0; padding-left: 1.2rem; font-size: 0.85rem; line-height: 1.6;">
+            <li>Exactly <strong>12 cards</strong> per session — one timestamp per hour.</li>
+            <li>Each card has a <strong>randomly-chosen minute</strong> (0–59), so you never know which minute form you'll get.</li>
+            <li>Each card has a <strong>randomly-chosen AM/PM</strong> if the "Include AM/PM" box is checked (or none if not).</li>
+            <li>The 12 hours always all appear — no skipping — so you're guaranteed to drill every hour form each session.</li>
+        </ul>
+        <p style="font-size: 0.85rem; line-height: 1.6;">This mode is <em>mutually exclusive</em> with the other scale options — ticking it unchecks Hour Only / 5-Min / Precise. Ticking any of those unchecks Random 1 per hour.</p>
+        <p style="font-size: 0.85rem; line-height: 1.6;">Sessions regenerate on every setting change and on page reload, so each new session gives you a fresh random sample.</p>
+
+        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Recovery codes (supplementary)</div>
+        <p style="font-size: 0.85rem; line-height: 1.6;">The Review tab has an export/import box. The current mistake log encodes to a compact string like <em>3-15-PM;7-00-AM</em>. Paste a code and press <strong>Load Code 📥</strong> to drill exactly that set. With the four-pile SRS now in place, recovery codes are supplementary — the pile system does the day-to-day tracking automatically.</p>
+
+        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Hotkeys</div>
+        <p style="font-size: 0.85rem; line-height: 1.6;"><strong>Space</strong> / <strong>Enter</strong> — start, submit, advance. <strong>1</strong> / <strong>X</strong> — mark wrong in self-assess mode. <strong>2</strong> — mark correct. <strong>Ctrl+Z</strong> — undo.</p>
+
+        <h3 style="color: var(--accent); margin-top: 2rem; text-align: center;">Hours Suffix Reference (時 ji)</h3>
         <table class="ref-table">
             <tr><th>Hour</th><th>Japanese</th><th>Rōmaji</th><th>Notes</th></tr>
             <tr><td>1:00</td><td>一時</td><td>ichiji</td><td>Standard</td></tr>
@@ -306,31 +414,47 @@
     </div>
 
     <div id="view-review" style="display: none;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-            <h3 style="color: var(--accent); margin: 0;">Timestamps to Review</h3>
-            <button onclick="clearReviewLog();" style="background-color: var(--border); color: var(--text-main); font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 0.25rem; border: none; cursor: pointer;">Clear 🗑️</button>
+        <button id="drill-all-btn" class="drill-all-btn" onclick="drillFromLog('all')">🎯 Drill All Reviews (Pending &amp; Pinned) (0)</button>
+
+        <div class="review-tabs">
+            <button class="review-tab" data-bucket="known" id="tab-known" onclick="setReviewTab('known')">💚 Known (<span id="count-known">0</span>)</button>
+            <button class="review-tab" data-bucket="active" id="tab-active" onclick="setReviewTab('active')">⚪ Active (<span id="count-active">0</span>)</button>
+            <button class="review-tab active" data-bucket="pending" id="tab-pending" onclick="setReviewTab('pending')">🟡 Pending (<span id="count-pending">0</span>)</button>
+            <button class="review-tab" data-bucket="pinned" id="tab-pinned" onclick="setReviewTab('pinned')">🔴 Pinned (<span id="count-pinned">0</span>)</button>
         </div>
-        <button class="drawer-toggle" id="review-drawer-toggle-btn" style="margin-top: 0; margin-bottom: 1.5rem;" onclick="toggleReviewDrawer();">Export or Paste Recovery Codes ▾</button>
-        <div style="background-color: rgba(0,0,0,0.2); border: 1px dashed var(--border); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; display: none;" id="review-code-drawer">
+
+        <div id="review-header" class="review-header"></div>
+        <div id="review-list-container" style="max-height: 40vh; overflow-y: auto;"></div>
+
+        <div class="review-actions">
+            <button id="drill-bucket-btn" onclick="drillActiveBucket()">🎯 Drill</button>
+            <button id="clear-bucket-btn" onclick="clearActiveBucket()">🗑️ Clear</button>
+            <button id="clear-bucket-known-btn" onclick="clearPinnedToKnown()" style="display: none;">✅ Clear → Known</button>
+            <button id="copy-pinned-btn" onclick="copyPinnedToClipboard()" style="display: none;">📋 Copy</button>
+        </div>
+
+        <button class="drawer-toggle" id="review-drawer-toggle-btn" style="margin-top: 1.5rem; margin-bottom: 0.5rem;" onclick="toggleReviewDrawer();">Export or Paste Recovery Codes ▾</button>
+
+        <div style="background-color: rgba(0,0,0,0.2); border: 1px dashed var(--border); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; display: none;" id="review-code-drawer">
             <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: bold; margin-bottom: 0.5rem;">Session Recovery Code:</div>
             <div style="display: flex; gap: 0.5rem;">
-                <input type="text" id="session-code-io" placeholder="Finish cards to export codes or paste here..." style="flex: 1; font-size: 0.85rem; padding: 0.5rem; text-align: left;" autocomplete="off">
+                <input type="text" id="session-code-io" placeholder="e.g. 3-15-PM;7-00-AM" style="flex: 1; font-size: 0.85rem; padding: 0.5rem; text-align: left;" autocomplete="off">
                 <button onclick="loadCustomSessionCode()" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Load Code 📥</button>
             </div>
             <div id="code-feedback-alert" style="font-size: 0.75rem; margin-top: 0.4rem; font-weight: bold; display: none;"></div>
         </div>
-        <button id="drill-mistakes-btn" style="width: 100%; background-color: var(--warning); color: #0f172a; margin-bottom: 1.5rem; display: none;" onclick="drillMistakesOnly()">🎯 Drill These Saved Errors</button>
-        <div id="review-placeholder" style="color: var(--text-muted); text-align: center; padding: 2rem 0;">🌟 <strong>No errors logged.</strong> Keep drilling!</div>
-        <div id="review-list-container" style="max-height: 40vh; overflow-y: auto;"></div>
     </div>
 </div>
 
 <div class="portal-shortcut-bar">
     <a href="index.html">Return to Hub</a>
-    <div class="terminal-label">J-App 03</div>
+    <div class="terminal-label">J-App 05</div>
 </div>
 
 <script>
+    // ============================================================
+    // GLOBALS
+    // ============================================================
     var sessionStarted = false;
     var currentClockObj = null;
     var currentQuizDirection = "read";
@@ -339,19 +463,34 @@
     var totalQuestions = 0;
     var currentStreak = 0;
     var mistakeLog = [];
+    var knownCards = {};
+    var sessionFirstAttempts = {};
     var currentSessionDeck = [];
     var activeCardIndex = 0;
     var isEndlessMode = false;
     var coreDeckOriginalCount = 0;
     var userActionHistory = [];
+    var totalFilteredCount = 0;
+    var emptyReason = null;
 
     var sessionCorrect = 0;
     var sessionTotal = 0;
     var sessionBestStreak = 0;
     var sessionCurrentStreak = 0;
+    var sessionRecoveredCount = 0;
+    var sessionKnownCount = 0;
     var sessionComplete = false;
+    var sessionMode = "normal";
 
-    var selectedIntervals = { hours: false, fivemin: true, precise: false, ampm: true };
+    var playMode = false;
+    var knownMode = "adaptive";
+    var pinnedInRotation = true;
+    var autoPinThreshold = 3;
+    var autoSpeakSetting = true;
+    var reviewTab = "pending";
+    var pendingSpeakTimer = null;
+
+    var selectedIntervals = { hours: false, fivemin: true, precise: false, ampm: true, random1hour: false };
     var currentStylePreference = "mixed";
 
     var hoursDataMap = {
@@ -403,6 +542,519 @@
         59: { kanji: "五十九分", romaji: "gojūkyūfun" }
     };
 
+    // ============================================================
+    // CARD BUILDERS / HELPERS
+    // ============================================================
+    function cancelPendingSpeak() {
+        if (pendingSpeakTimer) { clearTimeout(pendingSpeakTimer); pendingSpeakTimer = null; }
+    }
+
+    function getEffectiveMinuteSet() {
+        var set = {};
+        if (selectedIntervals.hours) set[0] = true;
+        if (selectedIntervals.fivemin) { for (var m = 5; m < 60; m += 5) set[m] = true; }
+        if (selectedIntervals.precise) { for (var m2 = 0; m2 < 60; m2++) set[m2] = true; }
+        var arr = [];
+        for (var k in set) if (set.hasOwnProperty(k)) arr.push(parseInt(k, 10));
+        arr.sort(function(a, b) { return a - b; });
+        return arr;
+    }
+
+    function getUniverseSize() {
+        var periods = selectedIntervals.ampm ? 2 : 1;
+        if (selectedIntervals.random1hour) return 12 * periods;
+        return 12 * getEffectiveMinuteSet().length * periods;
+    }
+
+    function buildTimeCard(h, m, p) {
+        var jaString = "";
+        var romajiString = "";
+        if (p === "AM") { jaString += "午前"; romajiString += "gozen "; }
+        if (p === "PM") { jaString += "午後"; romajiString += "gogo "; }
+        jaString += hoursDataMap[h].kanji;
+        romajiString += hoursDataMap[h].romaji + " ";
+        if (m === 30 && currentStylePreference === "mixed") {
+            jaString += "半";
+            romajiString += "han";
+        } else if (m > 0) {
+            jaString += minutesDataMap[m].kanji;
+            romajiString += minutesDataMap[m].romaji;
+        }
+        var digital = h + ":" + String(m).padStart(2, '0') + (p ? " " + p : "");
+        var key;
+        if (selectedIntervals.random1hour) {
+            key = h + "_" + p;
+        } else {
+            key = h + "-" + m + "-" + (p || "NONE");
+        }
+        return {
+            hour: h, minute: m, period: p,
+            digital: digital,
+            ja: jaString, romaji: romajiString.trim(),
+            targetText: currentStylePreference === "mixed" ? jaString : romajiString.trim(),
+            key: key
+        };
+    }
+
+    function cardKey(card) { return card.key; }
+    function entryKey(e) { return e.key || (e.card && e.card.key) || ""; }
+
+    function findLogEntry(key) {
+        for (var i = 0; i < mistakeLog.length; i++) {
+            if (entryKey(mistakeLog[i]) === key) return mistakeLog[i];
+        }
+        return null;
+    }
+    function removeLogEntry(key) {
+        for (var i = 0; i < mistakeLog.length; i++) {
+            if (entryKey(mistakeLog[i]) === key) { mistakeLog.splice(i, 1); return; }
+        }
+    }
+    function graduateToKnown(key) {
+        if (!knownCards[key]) knownCards[key] = { firstKnownAt: Date.now() };
+    }
+
+    function makeLogEntry(card, yours) {
+        return {
+            key: card.key,
+            prompt: card.digital,
+            correct: card.targetText,
+            yours: yours || "",
+            status: "pending",
+            failCount: 1,
+            firstSeen: Date.now(),
+            lastSeen: Date.now(),
+            card: card
+        };
+    }
+
+    // ============================================================
+    // MIGRATION
+    // ============================================================
+    function normalizeEntry(e) {
+        if (!e) return null;
+        var card = e.card || null;
+        if (!card || typeof card.hour !== "number") return null;
+
+        if (!card.digital) {
+            card.digital = card.hour + ":" + String(card.minute).padStart(2, '0') + (card.period ? " " + card.period : "");
+        }
+        if (!card.ja || !card.romaji) {
+            var rebuilt = buildTimeCard(card.hour, card.minute, card.period || "");
+            if (!card.ja) card.ja = rebuilt.ja;
+            if (!card.romaji) card.romaji = rebuilt.romaji;
+            if (!card.targetText) card.targetText = rebuilt.targetText;
+        }
+        if (!card.key) {
+            card.key = card.hour + "-" + card.minute + "-" + (card.period || "NONE");
+        }
+
+        var status = "pending";
+        if (e.status === "pinned") status = "pinned";
+        else if (e.status === "active") status = "active";
+        else if (e.status === "pending") status = "pending";
+
+        return {
+            key: card.key,
+            prompt: e.prompt || card.digital,
+            correct: e.correct || card.targetText || "",
+            yours: typeof e.yours === "string" ? e.yours : "",
+            status: status,
+            failCount: typeof e.failCount === "number" ? e.failCount : 1,
+            firstSeen: typeof e.firstSeen === "number" ? e.firstSeen : Date.now(),
+            lastSeen: typeof e.lastSeen === "number" ? e.lastSeen : Date.now(),
+            card: card
+        };
+    }
+
+    function migrateLog() {
+        var migrated = [];
+        var seen = {};
+        for (var i = 0; i < mistakeLog.length; i++) {
+            var norm = normalizeEntry(mistakeLog[i]);
+            if (!norm) continue;
+            if (seen[norm.key]) {
+                seen[norm.key].failCount += norm.failCount;
+                if (norm.yours) seen[norm.key].yours = norm.yours;
+                if (norm.lastSeen > seen[norm.key].lastSeen) seen[norm.key].lastSeen = norm.lastSeen;
+                if (norm.status === "pinned") seen[norm.key].status = "pinned";
+                continue;
+            }
+            seen[norm.key] = norm;
+            migrated.push(norm);
+        }
+        mistakeLog = migrated;
+    }
+
+    // ============================================================
+    // SRS UPDATE
+    // ============================================================
+    function handleLogUpdate(card, isCorrect, userInput) {
+        if (playMode) return { mode: 'play' };
+        var key = card.key;
+        var entry = findLogEntry(key);
+        var isKnown = !!knownCards[key];
+        var isFirstAttempt = !(key in sessionFirstAttempts);
+        if (!isFirstAttempt) return { mode: 'not-first-attempt' };
+        sessionFirstAttempts[key] = isCorrect;
+
+        var result = { mode: 'no-change' };
+
+        if (isCorrect) {
+            if (isKnown) {
+                result.mode = 'still-known';
+            } else if (entry) {
+                if (entry.status === "pinned") {
+                    entry.lastSeen = Date.now();
+                    result.mode = 'still-pinned';
+                } else if (entry.status === "pending") {
+                    entry.status = "active";
+                    entry.lastSeen = Date.now();
+                    sessionRecoveredCount++;
+                    result.mode = 'pending-to-active';
+                } else if (entry.status === "active") {
+                    graduateToKnown(key);
+                    sessionKnownCount++;
+                    removeLogEntry(key);
+                    result.mode = 'active-to-known';
+                }
+            } else {
+                graduateToKnown(key);
+                sessionKnownCount++;
+                result.mode = 'fresh-to-known';
+            }
+        } else {
+            if (isKnown) {
+                delete knownCards[key];
+                var knEntry = makeLogEntry(card, userInput);
+                if (autoPinThreshold === 1) {
+                    knEntry.status = "pinned";
+                    result.mode = 'known-to-pinned';
+                } else {
+                    result.mode = 'known-to-pending';
+                }
+                mistakeLog.push(knEntry);
+            } else if (entry) {
+                entry.failCount = (entry.failCount || 1) + 1;
+                entry.yours = userInput;
+                entry.lastSeen = Date.now();
+                if (entry.status === "pinned") {
+                    result.mode = 'still-pinned-wrong';
+                    result.failCount = entry.failCount;
+                } else {
+                    entry.status = "pending";
+                    if (autoPinThreshold > 0 && entry.failCount >= autoPinThreshold) {
+                        entry.status = "pinned";
+                        result.mode = 'auto-pinned';
+                        result.failCount = entry.failCount;
+                    } else {
+                        result.mode = 'pending-wrong';
+                        result.failCount = entry.failCount;
+                    }
+                }
+            } else {
+                var freshEntry = makeLogEntry(card, userInput);
+                if (autoPinThreshold === 1) {
+                    freshEntry.status = "pinned";
+                    result.mode = 'fresh-to-pinned';
+                } else {
+                    result.mode = 'fresh-to-pending';
+                }
+                mistakeLog.push(freshEntry);
+            }
+        }
+        updateLogBadges();
+        updateScoreboard();
+        return result;
+    }
+
+    function logUpdateMessage(result) {
+        if (!result) return '';
+        switch (result.mode) {
+            case 'pending-to-active': return '<br><small style="color:#fbbf24;">↩️ Moved back to Active deck</small>';
+            case 'active-to-known':   return '<br><small style="color:#4ade80;">✨ Graduated to Known</small>';
+            case 'fresh-to-known':    return '<br><small style="color:#4ade80;">✨ Added to Known deck</small>';
+            case 'known-to-pending':  return '<br><small style="color:#fbbf24;">↪️ Demoted to Pending (was Known)</small>';
+            case 'known-to-pinned':   return '<br><small style="color:#ef4444;">↪️ Demoted to Pinned (was Known)</small>';
+            case 'auto-pinned':       return '<br><small style="color:#ef4444;">🔴 Auto-pinned (fail #' + result.failCount + ')</small>';
+            case 'fresh-to-pending':  return '<br><small style="color:#fbbf24;">🟡 Added to Pending</small>';
+            case 'fresh-to-pinned':   return '<br><small style="color:#ef4444;">🔴 Pinned immediately</small>';
+            case 'still-pinned-wrong':return '<br><small style="color:#ef4444;">📌 Still pinned (fail #' + result.failCount + ')</small>';
+            case 'still-known':       return '<br><small style="color:#4ade80;">💚 Stays Known</small>';
+            case 'still-pinned':      return '<br><small style="color:#ef4444;">📌 Stays Pinned (still on watchlist)</small>';
+            case 'pending-wrong':     return '<br><small style="color:#fbbf24;">🟡 Still Pending (fail #' + result.failCount + ')</small>';
+            case 'no-change':         return '<br><small style="color:var(--text-muted);">— no state change</small>';
+            case 'not-first-attempt': return '<br><small style="color:var(--text-muted);">Already answered this session — pile unchanged</small>';
+            case 'play':              return '<br><small style="color:#d8b4fe;">🎮 Play mode — progress not recorded</small>';
+            default: return '';
+        }
+    }
+
+    function resultLeavesPinned(result) {
+        if (!result) return false;
+        return ['still-pinned','still-pinned-wrong','auto-pinned','fresh-to-pinned','known-to-pinned'].indexOf(result.mode) !== -1;
+    }
+
+    function buildInlineUnpinHtml() {
+        return ' <span id="inline-unpin-btn" onclick="inlineUnpinFromCard();" style="cursor:pointer; color:#ef4444; font-size:0.85rem; text-decoration:underline; margin-left:0.5rem;" title="Remove from Pinned">📌 Unpin?</span>';
+    }
+
+    function inlineUnpinFromCard() {
+        if (!currentClockObj) return;
+        var key = currentClockObj.key;
+        var entry = findLogEntry(key);
+        if (entry && entry.status === "pinned") {
+            removeLogEntry(key);
+            saveState();
+            updateLogBadges();
+            updateScoreboard();
+        }
+        var el = document.getElementById('inline-unpin-btn');
+        if (el) {
+            el.textContent = "✅ Unpinned!";
+            el.style.color = "#4ade80";
+            el.style.textDecoration = "none";
+            el.style.cursor = "default";
+            el.onclick = null;
+        }
+    }
+
+    function copyPinnedToClipboard() {
+        var pinned = mistakeLog.filter(function(e) { return e.status === "pinned"; });
+        if (pinned.length === 0) return;
+        var lines = ["Digital\tJapanese\tRōmaji\tFails"];
+        for (var i = 0; i < pinned.length; i++) {
+            var e = pinned[i];
+            var fails = e.failCount > 1 ? "×" + e.failCount : "";
+            lines.push([e.prompt, (e.card && e.card.ja) || "", (e.card && e.card.romaji) || "", fails].join("\t"));
+        }
+        var text = lines.join("\n");
+        var done = function() {
+            var btn = document.getElementById('copy-pinned-btn');
+            if (!btn) return;
+            var orig = btn.textContent;
+            btn.textContent = "📋 Copied!";
+            setTimeout(function() { btn.textContent = orig; }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function() { fallbackCopy(text, done); });
+        } else {
+            fallbackCopy(text, done);
+        }
+    }
+
+    function fallbackCopy(text, done) {
+        try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+        } catch (e) {}
+    }
+
+    // ============================================================
+    // COUNTS
+    // ============================================================
+    function computeCounts() {
+        var counts = { known: 0, active: 0, pending: 0, pinned: 0, total: 0 };
+        var periods = selectedIntervals.ampm ? ["AM", "PM"] : [""];
+
+        if (selectedIntervals.random1hour) {
+            for (var h = 1; h <= 12; h++) {
+                for (var pi = 0; pi < periods.length; pi++) {
+                    var p = periods[pi];
+                    counts.total++;
+                    var key = h + "_" + p;
+                    if (knownCards[key]) { counts.known++; continue; }
+                    var entry = findLogEntry(key);
+                    if (entry) {
+                        if (entry.status === "pinned") counts.pinned++;
+                        else if (entry.status === "pending") counts.pending++;
+                        else counts.active++;
+                    } else {
+                        counts.active++;
+                    }
+                }
+            }
+        } else {
+            var minuteSet = getEffectiveMinuteSet();
+            for (var h2 = 1; h2 <= 12; h2++) {
+                for (var mi = 0; mi < minuteSet.length; mi++) {
+                    var m = minuteSet[mi];
+                    for (var pi2 = 0; pi2 < periods.length; pi2++) {
+                        var p2 = periods[pi2];
+                        counts.total++;
+                        var key2 = h2 + "-" + m + "-" + (p2 || "NONE");
+                        if (knownCards[key2]) { counts.known++; continue; }
+                        var entry2 = findLogEntry(key2);
+                        if (entry2) {
+                            if (entry2.status === "pinned") counts.pinned++;
+                            else if (entry2.status === "pending") counts.pending++;
+                            else counts.active++;
+                        } else {
+                            counts.active++;
+                        }
+                    }
+                }
+            }
+        }
+        return counts;
+    }
+
+    function getFilteredKnownKeys() {
+        var keys = [];
+        var periods = selectedIntervals.ampm ? ["AM", "PM"] : [""];
+
+        if (selectedIntervals.random1hour) {
+            for (var h = 1; h <= 12; h++) {
+                for (var pi = 0; pi < periods.length; pi++) {
+                    var key = h + "_" + periods[pi];
+                    if (knownCards[key]) keys.push(key);
+                }
+            }
+        } else {
+            var minuteSet = getEffectiveMinuteSet();
+            for (var h2 = 1; h2 <= 12; h2++) {
+                for (var mi = 0; mi < minuteSet.length; mi++) {
+                    for (var pi2 = 0; pi2 < periods.length; pi2++) {
+                        var key2 = h2 + "-" + minuteSet[mi] + "-" + (periods[pi2] || "NONE");
+                        if (knownCards[key2]) keys.push(key2);
+                    }
+                }
+            }
+        }
+        return keys;
+    }
+
+    // ============================================================
+    // UI UPDATES
+    // ============================================================
+    function updateLogBadges() {
+        var counts = computeCounts();
+        var e;
+        e = document.getElementById('review-count'); if (e) e.innerText = counts.pending + counts.pinned;
+        e = document.getElementById('count-known'); if (e) e.innerText = counts.known;
+        e = document.getElementById('count-active'); if (e) e.innerText = counts.active;
+        e = document.getElementById('count-pending'); if (e) e.innerText = counts.pending;
+        e = document.getElementById('count-pinned'); if (e) e.innerText = counts.pinned;
+        var dall = document.getElementById('drill-all-btn');
+        if (dall) {
+            var drillable = counts.pending + counts.pinned;
+            dall.innerText = "🎯 Drill All Reviews (Pending & Pinned) (" + drillable + ")";
+            dall.disabled = drillable === 0;
+        }
+    }
+
+    function updateFilterStatusLine() {
+        var el = document.getElementById('filter-status-line');
+        if (!el) return;
+        var counts = computeCounts();
+        var remaining = counts.active + counts.pending;
+        var suffix = "";
+        if (!pinnedInRotation && counts.pinned > 0) {
+            suffix = " · " + counts.pinned + " pinned (excluded)";
+        } else {
+            remaining += counts.pinned;
+        }
+        var modeLabel;
+        if (selectedIntervals.random1hour) modeLabel = "Random 1/hr";
+        else if (selectedIntervals.precise) modeLabel = "Precise";
+        else if (selectedIntervals.fivemin && selectedIntervals.hours) modeLabel = "5-min + hours";
+        else if (selectedIntervals.fivemin) modeLabel = "5-min";
+        else modeLabel = "Hour only";
+        el.innerText = modeLabel + " · " + counts.total + " cards · " + counts.known + " mastered · " + remaining + " remaining" + suffix;
+    }
+
+    function updateScoreboard() {
+        var e;
+        e = document.getElementById('score-correct'); if (e) e.innerText = totalCorrect;
+        e = document.getElementById('score-total'); if (e) e.innerText = totalQuestions;
+        e = document.getElementById('score-streak'); if (e) e.innerText = currentStreak;
+        var counts = computeCounts();
+        e = document.getElementById('score-known'); if (e) e.innerText = counts.known;
+        e = document.getElementById('score-known-total'); if (e) e.innerText = counts.total;
+        updateStreakEmoji();
+        updateFilterStatusLine();
+    }
+
+    function updateDrillPill() {
+        var pill = document.getElementById('drill-pill');
+        if (!pill) return;
+        if (sessionMode === "drill" && sessionStarted) {
+            pill.style.display = "inline-block";
+            var dc = document.getElementById('drill-count');
+            if (dc) dc.innerText = currentSessionDeck.length - activeCardIndex;
+        } else {
+            pill.style.display = "none";
+        }
+    }
+
+    function updatePlayModePill() {
+        var pill = document.getElementById('play-mode-pill');
+        if (pill) pill.style.display = playMode ? "inline-block" : "none";
+    }
+
+    function updateAutoPinHint() {
+        var el = document.getElementById('auto-pin-hint');
+        if (!el) return;
+        if (!pinnedInRotation && autoPinThreshold > 0) {
+            el.style.display = "block";
+        } else {
+            el.style.display = "none";
+        }
+    }
+
+    function updateStreakEmoji() {
+        var emojiSpan = document.getElementById('streak-emoji');
+        if (emojiSpan) {
+            if (currentStreak >= 15) emojiSpan.innerHTML = "👑";
+            else if (currentStreak >= 10) emojiSpan.innerHTML = "🥷";
+            else if (currentStreak >= 6) emojiSpan.innerHTML = "🔥";
+            else if (currentStreak >= 3) emojiSpan.innerHTML = "⚡";
+            else emojiSpan.innerHTML = "🐣";
+        }
+    }
+
+    // ============================================================
+    // VOICE
+    // ============================================================
+    function speakClockText() {
+        if (!currentClockObj || !currentClockObj.ja) return;
+        window.speechSynthesis.cancel();
+        var utterance = new SpeechSynthesisUtterance(currentClockObj.ja);
+        utterance.lang = "ja-JP";
+        utterance.rate = 0.85;
+        var voices = window.speechSynthesis.getVoices();
+        var googleJa = voices.find(function(v) {
+            return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('ja');
+        });
+        if (googleJa) utterance.voice = googleJa;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function speakLogEntry(entryIndex) {
+        var entry = mistakeLog[entryIndex];
+        if (!entry || !entry.card || !entry.card.ja) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(entry.card.ja);
+        u.lang = "ja-JP";
+        u.rate = 0.85;
+        var voices = window.speechSynthesis.getVoices();
+        var googleJa = voices.find(function(v) {
+            return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('ja');
+        });
+        if (googleJa) u.voice = googleJa;
+        window.speechSynthesis.speak(u);
+    }
+
+    // ============================================================
+    // VIEW SWITCHING
+    // ============================================================
     function switchView(target) {
         document.getElementById('view-quiz').style.display = target === 'quiz' ? 'block' : 'none';
         document.getElementById('view-guide').style.display = target === 'guide' ? 'block' : 'none';
@@ -424,6 +1076,7 @@
         document.getElementById('dir-r').classList.remove('active');
         document.getElementById('dir-w').classList.remove('active');
         document.getElementById('dir-' + (dir === 'read' ? 'r' : 'w')).classList.add('active');
+        saveState();
         initSessionDeck();
     }
 
@@ -472,6 +1125,25 @@
         }
     }
 
+    function hideInputsForFeedback() {
+        var ids = ['panel-read-mode', 'panel-write-mode', 'btn-reveal-container', 'honour-system-controls'];
+        ids.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.add('hidden-during-feedback');
+        });
+    }
+
+    function restoreInputsFromFeedback() {
+        var ids = ['panel-read-mode', 'panel-write-mode', 'btn-reveal-container', 'honour-system-controls'];
+        ids.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.remove('hidden-during-feedback');
+        });
+    }
+
+    // ============================================================
+    // SETTINGS HANDLERS
+    // ============================================================
     function updateProductionMethod(method) {
         readProductionMethod = method;
         var lblType = document.getElementById('lbl-method-type');
@@ -499,58 +1171,14 @@
         saveState();
     }
 
-    function hideInputsForFeedback() {
-        var ids = ['panel-read-mode', 'panel-write-mode', 'btn-reveal-container', 'honour-system-controls'];
-        ids.forEach(function(id) {
-            var el = document.getElementById(id);
-            if (el) el.classList.add('hidden-during-feedback');
-        });
-    }
-
-    function restoreInputsFromFeedback() {
-        var ids = ['panel-read-mode', 'panel-write-mode', 'btn-reveal-container', 'honour-system-controls'];
-        ids.forEach(function(id) {
-            var el = document.getElementById(id);
-            if (el) el.classList.remove('hidden-during-feedback');
-        });
-    }
-
-    function showStartScreen() {
-        sessionStarted = false;
-        sessionComplete = false;
-        var timeDisplay = document.getElementById('clock-time-display');
-        var contextDisplay = document.getElementById('clock-context-display');
-        var trackBadge = document.getElementById('clock-track-badge');
-        timeDisplay.innerText = "Ready?";
-        timeDisplay.style.fontSize = "2rem";
-        timeDisplay.style.color = "var(--accent)";
-        contextDisplay.innerText = "Click Start to begin";
-        trackBadge.style.display = "none";
-        document.getElementById('speak-btn').style.display = "none";
-        document.getElementById('reveal-text-btn').style.display = "none";
-        document.getElementById('panel-read-mode').style.display = "none";
-        document.getElementById('panel-write-mode').style.display = "none";
-        document.getElementById('feedback-container').style.display = "none";
-        document.getElementById('start-btn-container').style.display = "block";
-        restoreInputsFromFeedback();
-        applyPanelVisibility();
-        document.getElementById('deck-progress').innerText = "0";
-    }
-
-    function startSession() {
-        if (sessionStarted) return;
-        sessionStarted = true;
-        document.getElementById('start-btn-container').style.display = "none";
-        applyPanelVisibility();
-        generateQuestion();
-    }
-
     function verifyAndReloadDeck() {
-        var intChecked = selectedIntervals.hours || selectedIntervals.fivemin || selectedIntervals.precise;
+        var intChecked = selectedIntervals.random1hour || selectedIntervals.hours || selectedIntervals.fivemin || selectedIntervals.precise;
         if (!intChecked) {
-            document.getElementById('chk-opt-fivemin').checked = true;
-            document.getElementById('lbl-opt-fivemin').classList.add('selected');
             selectedIntervals.fivemin = true;
+            var c = document.getElementById('chk-opt-fivemin');
+            var l = document.getElementById('lbl-opt-fivemin');
+            if (c) c.checked = true;
+            if (l) l.classList.add('selected');
         }
         initSessionDeck();
     }
@@ -558,10 +1186,33 @@
     function updateIntervalSelection(optKey) {
         var chk = document.getElementById('chk-opt-' + optKey);
         var lbl = document.getElementById('lbl-opt-' + optKey);
-        if (chk) {
+        if (!chk) return;
+
+        if (optKey === 'random1hour') {
+            if (chk.checked) {
+                ['hours', 'fivemin', 'precise'].forEach(function(k) {
+                    selectedIntervals[k] = false;
+                    var c = document.getElementById('chk-opt-' + k);
+                    var l = document.getElementById('lbl-opt-' + k);
+                    if (c) c.checked = false;
+                    if (l) l.classList.remove('selected');
+                });
+            }
             selectedIntervals[optKey] = chk.checked;
-            if (chk.checked) lbl.classList.add('selected');
-            else lbl.classList.remove('selected');
+            lbl.classList.toggle('selected', chk.checked);
+        } else if (optKey === 'ampm') {
+            selectedIntervals[optKey] = chk.checked;
+            lbl.classList.toggle('selected', chk.checked);
+        } else {
+            if (chk.checked && selectedIntervals.random1hour) {
+                selectedIntervals.random1hour = false;
+                var rc = document.getElementById('chk-opt-random1hour');
+                var rl = document.getElementById('lbl-opt-random1hour');
+                if (rc) rc.checked = false;
+                if (rl) rl.classList.remove('selected');
+            }
+            selectedIntervals[optKey] = chk.checked;
+            lbl.classList.toggle('selected', chk.checked);
         }
         verifyAndReloadDeck();
     }
@@ -571,77 +1222,135 @@
         document.getElementById('lbl-style-mixed').classList.remove('selected');
         document.getElementById('lbl-style-romaji').classList.remove('selected');
         document.getElementById('lbl-style-' + styleKey).classList.add('selected');
+        saveState();
         initSessionDeck();
     }
 
-    function toggleEndlessMode() {
-        var btn = document.getElementById('endless-toggle-btn');
-        isEndlessMode = !isEndlessMode;
-        if (isEndlessMode) {
-            btn.innerText = "ON 🔄";
-            btn.style.color = "var(--accent)";
-            btn.style.fontWeight = "bold";
-        } else {
-            btn.innerText = "OFF ⏸";
-            btn.style.color = "var(--text-muted)";
-            btn.style.fontWeight = "normal";
-        }
+    function updateEndlessMode() {
+        var chk = document.getElementById('chk-endless');
+        var lbl = document.getElementById('lbl-endless');
+        isEndlessMode = chk ? chk.checked : false;
+        if (lbl) lbl.classList.toggle('selected', isEndlessMode);
+        saveState();
         initSessionDeck();
+    }
+
+    function updateKnownMode(mode) {
+        knownMode = mode;
+        var kA = document.getElementById('lbl-known-adaptive');
+        var kS = document.getElementById('lbl-known-sweep');
+        if (kA) kA.classList.toggle('selected', mode === 'adaptive');
+        if (kS) kS.classList.toggle('selected', mode === 'sweep');
+        saveState();
+        initSessionDeck();
+    }
+
+    function updatePlayMode() {
+        var chk = document.getElementById('chk-opt-play-mode');
+        var lbl = document.getElementById('lbl-opt-play-mode');
+        playMode = chk ? chk.checked : false;
+        if (lbl) lbl.classList.toggle('selected', playMode);
+        updatePlayModePill();
+        saveState();
+    }
+
+    function setAutoPinThreshold(val) {
+        autoPinThreshold = parseInt(val, 10) || 0;
+        saveState();
+        updateAutoPinHint();
+    }
+
+    function updatePinnedInRotation() {
+        var chk = document.getElementById('chk-opt-pinned-in-rotation');
+        var lbl = document.getElementById('lbl-opt-pinned-in-rotation');
+        if (!chk) return;
+        pinnedInRotation = chk.checked;
+        if (lbl) lbl.classList.toggle('selected', pinnedInRotation);
+        saveState();
+        updateAutoPinHint();
+        initSessionDeck();
+    }
+
+    function updateAutoSpeak() {
+        var chk = document.getElementById('chk-opt-auto-speak');
+        var lbl = document.getElementById('lbl-opt-auto-speak');
+        autoSpeakSetting = chk ? chk.checked : true;
+        if (lbl) lbl.classList.toggle('selected', autoSpeakSetting);
+        saveState();
+    }
+
+    function applyFilterCheckboxes() {
+        var keys = Object.keys(selectedIntervals);
+        for (var i = 0; i < keys.length; i++) {
+            var key = keys[i];
+            var chk = document.getElementById('chk-opt-' + key);
+            var lbl = document.getElementById('lbl-opt-' + key);
+            if (chk) chk.checked = selectedIntervals[key];
+            if (lbl) lbl.classList.toggle('selected', !!selectedIntervals[key]);
+        }
+    }
+
+    // ============================================================
+    // SESSION LIFECYCLE
+    // ============================================================
+    function resetSessionCounters() {
+        sessionFirstAttempts = {};
+        sessionCorrect = 0;
+        sessionTotal = 0;
+        sessionBestStreak = 0;
+        sessionCurrentStreak = 0;
+        sessionRecoveredCount = 0;
+        sessionKnownCount = 0;
+        sessionComplete = false;
     }
 
     function initSessionDeck() {
         currentSessionDeck = [];
         activeCardIndex = 0;
         userActionHistory = [];
-        sessionCorrect = 0;
-        sessionTotal = 0;
-        sessionBestStreak = 0;
-        sessionCurrentStreak = 0;
-        sessionComplete = false;
-        var generatedTimesMap = {};
+        sessionMode = "normal";
+        emptyReason = null;
+        totalFilteredCount = 0;
+        resetSessionCounters();
 
-        for (var h = 1; h <= 12; h++) {
-            var minutePool = [];
-            if (selectedIntervals.hours) minutePool.push(0);
-            if (selectedIntervals.fivemin) {
-                for (var m = 5; m < 60; m += 5) minutePool.push(m);
-            }
-            if (selectedIntervals.precise) {
-                for (var m2 = 0; m2 < 60; m2++) {
-                    var found = false;
-                    for (var x = 0; x < minutePool.length; x++) { if (minutePool[x] === m2) found = true; }
-                    if (!found) minutePool.push(m2);
+        if (selectedIntervals.random1hour) {
+            var periods = selectedIntervals.ampm ? ["AM", "PM"] : [""];
+            for (var h = 1; h <= 12; h++) {
+                for (var pi = 0; pi < periods.length; pi++) {
+                    var p = periods[pi];
+                    totalFilteredCount++;
+                    var hkey = h + "_" + p;
+                    var hKnown = !!knownCards[hkey];
+                    if (knownMode === "adaptive") {
+                        if (hKnown) continue;
+                        if (!pinnedInRotation) {
+                            var pEntry = findLogEntry(hkey);
+                            if (pEntry && pEntry.status === "pinned") continue;
+                        }
+                    }
+                    var mRand = Math.floor(Math.random() * 60);
+                    currentSessionDeck.push(buildTimeCard(h, mRand, p));
                 }
             }
-
-            var periodPool = selectedIntervals.ampm ? ["AM", "PM"] : [""];
-
-            for (var mi = 0; mi < minutePool.length; mi++) {
-                var m = minutePool[mi];
-                for (var pi = 0; pi < periodPool.length; pi++) {
-                    var p = periodPool[pi];
-                    var timestampKey = h + ":" + String(m).padStart(2, '0') + " " + p;
-                    if (!generatedTimesMap[timestampKey]) {
-                        generatedTimesMap[timestampKey] = true;
-                        var jaString = "";
-                        var romajiString = "";
-                        if (p === "AM") { jaString += "午前"; romajiString += "gozen "; }
-                        if (p === "PM") { jaString += "午後"; romajiString += "gogo "; }
-                        jaString += hoursDataMap[h].kanji;
-                        romajiString += hoursDataMap[h].romaji + " ";
-                        if (m === 30 && currentStylePreference === "mixed") {
-                            jaString += "半";
-                            romajiString += "han";
-                        } else if (m > 0) {
-                            jaString += minutesDataMap[m].kanji;
-                            romajiString += minutesDataMap[m].romaji;
+        } else {
+            var minuteSet = getEffectiveMinuteSet();
+            var periods2 = selectedIntervals.ampm ? ["AM", "PM"] : [""];
+            for (var h2 = 1; h2 <= 12; h2++) {
+                for (var mi = 0; mi < minuteSet.length; mi++) {
+                    var m = minuteSet[mi];
+                    for (var pi2 = 0; pi2 < periods2.length; pi2++) {
+                        var p2 = periods2[pi2];
+                        totalFilteredCount++;
+                        var card = buildTimeCard(h2, m, p2);
+                        var isKnown = !!knownCards[card.key];
+                        if (knownMode === "adaptive") {
+                            if (isKnown) continue;
+                            if (!pinnedInRotation) {
+                                var pEntry2 = findLogEntry(card.key);
+                                if (pEntry2 && pEntry2.status === "pinned") continue;
+                            }
                         }
-                        currentSessionDeck.push({
-                            hour: h, minute: m, period: p,
-                            digital: h + ":" + String(m).padStart(2, '0') + (p ? " " + p : ""),
-                            ja: jaString, romaji: romajiString.trim(),
-                            targetText: currentStylePreference === "mixed" ? jaString : romajiString.trim()
-                        });
+                        currentSessionDeck.push(card);
                     }
                 }
             }
@@ -654,21 +1363,114 @@
             currentSessionDeck[j] = temp;
         }
 
-        var sizeSel = document.getElementById('deck-size-selector');
-        var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 15;
-        if (currentSessionDeck.length > maxDeckSize) currentSessionDeck = currentSessionDeck.slice(0, maxDeckSize);
+        // In random1hour mode, preserve the one-per-hour guarantee — no deck cap.
+        if (!selectedIntervals.random1hour) {
+            var sizeSel = document.getElementById('deck-size-selector');
+            var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 15;
+            if (currentSessionDeck.length > maxDeckSize) currentSessionDeck = currentSessionDeck.slice(0, maxDeckSize);
+        }
+
+        if (currentSessionDeck.length === 0) {
+            if (totalFilteredCount === 0) emptyReason = "no-match";
+            else if (knownMode === "adaptive") {
+                var _counts = computeCounts();
+                if (_counts.pinned > 0 && !pinnedInRotation) emptyReason = "all-deferred";
+                else emptyReason = "all-known";
+            }
+        }
+
         coreDeckOriginalCount = currentSessionDeck.length;
         document.getElementById('deck-total').innerText = coreDeckOriginalCount;
+
+        var fullOpt = document.getElementById('deck-size-full-option');
+        if (fullOpt) fullOpt.textContent = "All selected cards (" + totalFilteredCount + ")";
+
         var pBox = document.getElementById('progress-box');
         if (pBox) pBox.className = "score-item";
         document.getElementById('review-status-label').innerText = "";
+
         var shutter = document.getElementById('shutter-header-area');
         if (shutter) shutter.classList.remove('collapsed');
+
+        updateScoreboard();
+        updateLogBadges();
         saveState();
         showStartScreen();
+        updateDrillPill();
+        updateFilterStatusLine();
     }
 
+    function showStartScreen() {
+        sessionStarted = false;
+        sessionComplete = false;
+
+        var timeDisplay = document.getElementById('clock-time-display');
+        var contextDisplay = document.getElementById('clock-context-display');
+        var trackBadge = document.getElementById('clock-track-badge');
+
+        document.getElementById('speak-btn').style.display = "none";
+        document.getElementById('reveal-text-btn').style.display = "none";
+        document.getElementById('panel-read-mode').style.display = "none";
+        document.getElementById('panel-write-mode').style.display = "none";
+        document.getElementById('feedback-container').style.display = "none";
+
+        if (currentSessionDeck.length === 0) {
+            document.getElementById('start-btn-container').style.display = "none";
+            timeDisplay.style.fontSize = "1.6rem";
+            timeDisplay.style.color = "var(--accent)";
+            trackBadge.style.display = "none";
+            if (emptyReason === "all-known") {
+                timeDisplay.innerText = "🌟 All Known!";
+                timeDisplay.style.color = "var(--success)";
+                contextDisplay.innerText = "All cards under these filters are known. Switch to Full Sweep or expand your filters.";
+            } else if (emptyReason === "all-deferred") {
+                timeDisplay.innerText = "📌 Pinned Deferred";
+                timeDisplay.style.color = "var(--warning)";
+                contextDisplay.innerText = "All remaining cards are Pinned and pinned rotation is off. Re-enable in Options, or drill them from Reviews.";
+            } else {
+                timeDisplay.innerText = "No Cards";
+                timeDisplay.style.color = "var(--accent)";
+                contextDisplay.innerText = "No cards match the current filter combination.";
+            }
+            document.getElementById('deck-progress').innerText = "0";
+            updateDrillPill();
+            return;
+        }
+
+        timeDisplay.innerText = "Ready?";
+        timeDisplay.style.fontSize = "2rem";
+        timeDisplay.style.color = "var(--accent)";
+        contextDisplay.innerText = "Click Start to begin";
+        trackBadge.style.display = "none";
+        document.getElementById('start-btn-container').style.display = "block";
+
+        var startBtn = document.getElementById('start-btn');
+        if (startBtn) {
+            startBtn.innerText = (sessionMode === "drill")
+                ? "▶ Start Drill (" + currentSessionDeck.length + " cards) →"
+                : "▶ Start Session →";
+        }
+
+        restoreInputsFromFeedback();
+        document.getElementById('deck-progress').innerText = "0";
+        updateDrillPill();
+    }
+
+    function startSession() {
+        if (sessionStarted) return;
+        if (currentSessionDeck.length === 0) return;
+        sessionStarted = true;
+        document.getElementById('start-btn-container').style.display = "none";
+        applyPanelVisibility();
+        updateDrillPill();
+        generateQuestion();
+    }
+
+    // ============================================================
+    // QUESTION GENERATION
+    // ============================================================
     function generateQuestion() {
+        cancelPendingSpeak();
         document.getElementById('user-input').value = "";
         document.getElementById('user-input').disabled = false;
         document.getElementById('feedback-container').style.display = "none";
@@ -678,6 +1480,7 @@
         document.getElementById('deck-progress').innerText = activeCardIndex;
         restoreInputsFromFeedback();
         applyPanelVisibility();
+        updateDrillPill();
 
         var pBox = document.getElementById('progress-box');
         if (activeCardIndex >= coreDeckOriginalCount && activeCardIndex < currentSessionDeck.length) {
@@ -717,7 +1520,10 @@
                 trackBadge.innerText = "Type digital clock time (e.g. 5:05 PM)";
                 revealTextBtn.style.display = "block";
             }
-            setTimeout(speakClockText, 300);
+            pendingSpeakTimer = setTimeout(function() {
+                pendingSpeakTimer = null;
+                speakClockText();
+            }, 300);
         } else {
             timeDisplay.innerText = currentClockObj.digital;
             timeDisplay.style.fontSize = "4rem";
@@ -760,15 +1566,6 @@
         }
     }
 
-    function speakClockText() {
-        if (!currentClockObj || !currentClockObj.ja) return;
-        window.speechSynthesis.cancel();
-        var utterance = new SpeechSynthesisUtterance(currentClockObj.ja);
-        utterance.lang = "ja-JP";
-        utterance.rate = 0.85;
-        window.speechSynthesis.speak(utterance);
-    }
-
     function cleanTimeStr(str) {
         var low = str.toLowerCase().replace(/\s+/g, "");
         var ampm = "";
@@ -782,6 +1579,9 @@
         return String(num) + ampm;
     }
 
+    // ============================================================
+    // ANSWER CHECKING
+    // ============================================================
     function checkAnswer() {
         if (currentQuizDirection !== 'read' || readProductionMethod !== 'type') return;
         var inputField = document.getElementById('user-input');
@@ -799,31 +1599,43 @@
 
         var cleanInput = cleanTimeStr(userInput);
         var cleanTarget = cleanTimeStr(currentClockObj.digital);
+        var isCorrect = (cleanInput === cleanTarget);
 
+        var srsSnapshot = {
+            mistakeLog: JSON.parse(JSON.stringify(mistakeLog)),
+            knownCards: JSON.parse(JSON.stringify(knownCards))
+        };
         userActionHistory.push({
-            streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
-            activeCardIndexBefore: activeCardIndex, wasMistakeLogged: (cleanInput !== cleanTarget),
-            wasCardPushed: (cleanInput !== cleanTarget), cardObjectSnapshot: Object.assign({}, currentClockObj)
+            streakBefore: currentStreak,
+            correctBefore: totalCorrect,
+            questionsBefore: totalQuestions - 1,
+            activeCardIndexBefore: activeCardIndex,
+            sessionCorrectBefore: sessionCorrect,
+            sessionCurrentStreakBefore: sessionCurrentStreak,
+            wasCardPushed: !isCorrect,
+            wasCorrect: isCorrect,
+            srsSnapshot: srsSnapshot,
+            clockSnapshot: Object.assign({}, currentClockObj)
         });
 
-        if (cleanInput === cleanTarget) {
+        if (isCorrect) {
             totalCorrect++; currentStreak++;
             sessionCorrect++; sessionCurrentStreak++;
             if (sessionCurrentStreak > sessionBestStreak) sessionBestStreak = sessionCurrentStreak;
-            feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br>The timestamp was <strong>" + currentClockObj.digital + "</strong>.";
         } else {
             currentStreak = 0;
             sessionCurrentStreak = 0;
+        }
+
+        var logResult = handleLogUpdate(currentClockObj, isCorrect, userInput);
+        var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
+
+        if (isCorrect) {
+            feedbackMessage.className = "feedback correct-box";
+            feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br>The timestamp was <strong>" + currentClockObj.digital + "</strong>." + logUpdateMessage(logResult) + unpinHtml;
+        } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>Target was <strong>" + currentClockObj.digital + "</strong>.<br>Japanese: <strong>" + currentClockObj.ja + "</strong> ('" + currentClockObj.romaji + "').";
-            mistakeLog.push({
-                prompt: currentClockObj.digital,
-                correct: currentClockObj.targetText,
-                yours: userInput,
-                card: Object.assign({}, currentClockObj)
-            });
-            document.getElementById('review-count').innerText = mistakeLog.length;
+            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>Target was <strong>" + currentClockObj.digital + "</strong>.<br>Japanese: <strong>" + currentClockObj.ja + "</strong> ('" + currentClockObj.romaji + "')." + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentClockObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
@@ -833,6 +1645,9 @@
         updateScoreboard();
         feedbackContainer.style.display = "block";
         hideInputsForFeedback();
+
+        if (autoSpeakSetting && isCorrect) setTimeout(speakClockText, 200);
+
         setTimeout(function() {
             var nb = document.getElementById('next-btn');
             if (nb) nb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -863,40 +1678,54 @@
         }
         trackBadge.style.display = "none";
         document.getElementById('speak-btn').style.display = "block";
-        setTimeout(speakClockText, 150);
+        if (autoSpeakSetting) setTimeout(speakClockText, 150);
     }
 
     function assessHonour(isCorrect) {
+        if (!currentClockObj) return;
         totalQuestions++;
         sessionTotal++;
+
         var feedbackContainer = document.getElementById('feedback-container');
         var feedbackMessage = document.getElementById('feedback-message');
         document.getElementById('honour-system-controls').style.display = "none";
 
+        var srsSnapshot = {
+            mistakeLog: JSON.parse(JSON.stringify(mistakeLog)),
+            knownCards: JSON.parse(JSON.stringify(knownCards))
+        };
         userActionHistory.push({
-            streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
-            activeCardIndexBefore: activeCardIndex, wasMistakeLogged: !isCorrect, wasCardPushed: !isCorrect,
-            cardObjectSnapshot: Object.assign({}, currentClockObj)
+            streakBefore: currentStreak,
+            correctBefore: totalCorrect,
+            questionsBefore: totalQuestions - 1,
+            activeCardIndexBefore: activeCardIndex,
+            sessionCorrectBefore: sessionCorrect,
+            sessionCurrentStreakBefore: sessionCurrentStreak,
+            wasCardPushed: !isCorrect,
+            wasCorrect: isCorrect,
+            srsSnapshot: srsSnapshot,
+            clockSnapshot: Object.assign({}, currentClockObj)
         });
 
         if (isCorrect) {
             totalCorrect++; currentStreak++;
             sessionCorrect++; sessionCurrentStreak++;
             if (sessionCurrentStreak > sessionBestStreak) sessionBestStreak = sessionCurrentStreak;
-            feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍<br><strong>" + currentClockObj.digital + "</strong> = <strong>" + currentClockObj.ja + "</strong>.";
         } else {
             currentStreak = 0;
             sessionCurrentStreak = 0;
+        }
+
+        var yoursLabel = isCorrect ? "" : "[Self-Assessed Miss]";
+        var logResult = handleLogUpdate(currentClockObj, isCorrect, yoursLabel);
+        var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
+
+        if (isCorrect) {
+            feedbackMessage.className = "feedback correct-box";
+            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍<br><strong>" + currentClockObj.digital + "</strong> = <strong>" + currentClockObj.ja + "</strong>." + logUpdateMessage(logResult) + unpinHtml;
+        } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚<br><strong>" + currentClockObj.digital + "</strong> = <strong>" + currentClockObj.ja + "</strong> ('" + currentClockObj.romaji + "').";
-            mistakeLog.push({
-                prompt: currentClockObj.digital,
-                correct: currentClockObj.targetText,
-                yours: "[Self-Assessed Miss]",
-                card: Object.assign({}, currentClockObj)
-            });
-            document.getElementById('review-count').innerText = mistakeLog.length;
+            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚<br><strong>" + currentClockObj.digital + "</strong> = <strong>" + currentClockObj.ja + "</strong> ('" + currentClockObj.romaji + "')." + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentClockObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
@@ -906,6 +1735,9 @@
         updateScoreboard();
         feedbackContainer.style.display = "block";
         hideInputsForFeedback();
+
+        if (autoSpeakSetting && isCorrect) setTimeout(speakClockText, 200);
+
         setTimeout(function() {
             var nb = document.getElementById('next-btn');
             if (nb) nb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -913,15 +1745,13 @@
         saveState();
     }
 
-    function updateScoreboard() {
-        document.getElementById('score-correct').innerText = totalCorrect;
-        document.getElementById('score-total').innerText = totalQuestions;
-        document.getElementById('score-streak').innerText = currentStreak;
-        updateStreakEmoji();
-    }
-
+    // ============================================================
+    // UNDO
+    // ============================================================
     function executeUndoAction() {
         if (userActionHistory.length === 0) return;
+        cancelPendingSpeak();
+
         if (sessionComplete) {
             sessionComplete = false;
             sessionStarted = true;
@@ -932,36 +1762,58 @@
             }
             var nextBtn = document.getElementById('next-btn');
             if (nextBtn && nextBtn.parentElement) nextBtn.parentElement.style.display = "";
+            var shutterEl = document.getElementById('shutter-header-area');
+            if (shutterEl) shutterEl.classList.remove('collapsed');
         }
+
         var previousState = userActionHistory.pop();
         currentStreak = previousState.streakBefore;
         totalCorrect = previousState.correctBefore;
         totalQuestions = previousState.questionsBefore;
         activeCardIndex = previousState.activeCardIndexBefore;
-        if (previousState.wasMistakeLogged) {
-            mistakeLog.pop();
-            document.getElementById('review-count').innerText = mistakeLog.length;
+        if (typeof previousState.sessionCorrectBefore === "number") sessionCorrect = previousState.sessionCorrectBefore;
+        if (typeof previousState.sessionCurrentStreakBefore === "number") sessionCurrentStreak = previousState.sessionCurrentStreakBefore;
+        if (previousState.srsSnapshot) {
+            mistakeLog = previousState.srsSnapshot.mistakeLog;
+            knownCards = previousState.srsSnapshot.knownCards;
         }
         if (previousState.wasCardPushed) {
             currentSessionDeck.pop();
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
+        if (previousState.clockSnapshot) currentClockObj = previousState.clockSnapshot;
+
         updateScoreboard();
         generateQuestion();
         saveState();
     }
 
+    function handleNextWorkflow() {
+        if (sessionComplete) {
+            var compBtn = document.querySelector('.completion-btn.primary');
+            if (compBtn) compBtn.click();
+            return;
+        }
+        if (activeCardIndex >= currentSessionDeck.length) {
+            triggerCompletionState();
+            return;
+        }
+        generateQuestion();
+    }
+
+    // ============================================================
+    // COMPLETION
+    // ============================================================
     function triggerCompletionState() {
         sessionComplete = true;
         sessionStarted = false;
         var accuracy = sessionTotal > 0 ? Math.round(sessionCorrect / sessionTotal * 100) : 0;
+        var counts = computeCounts();
+        var isPerfect = (counts.total > 0) && (counts.known === counts.total) && (counts.pending === 0) && (counts.pinned === 0);
+        var remainingPending = mistakeLog.filter(function(e) { return e.status === "pending"; }).length;
 
         var timeDisplay = document.getElementById('clock-time-display');
         var contextDisplay = document.getElementById('clock-context-display');
-        timeDisplay.innerHTML = "🎉 Done!";
-        timeDisplay.style.fontSize = "2.5rem";
-        timeDisplay.style.color = "var(--success)";
-        contextDisplay.innerText = "Session cleared.";
         document.getElementById('clock-track-badge').style.display = "none";
         document.getElementById('submit-btn').disabled = true;
         document.getElementById('user-input').disabled = true;
@@ -970,18 +1822,66 @@
         document.getElementById('speak-btn').style.display = "none";
         document.getElementById('reveal-text-btn').style.display = "none";
 
+        applyPanelVisibility();
+
         var feedbackContainer = document.getElementById('feedback-container');
         var feedbackMessage = document.getElementById('feedback-message');
         feedbackMessage.className = "feedback correct-box";
+
+        if (isPerfect) {
+            timeDisplay.innerHTML = "👑 全制覇!";
+            timeDisplay.style.fontSize = "1.8rem";
+            timeDisplay.style.color = "var(--success)";
+            contextDisplay.innerText = "";
+            feedbackMessage.innerHTML =
+                '<div style="text-align:center;">' +
+                    '<div style="font-size:2.5rem; margin:0.5rem 0;">🕐👑💪</div>' +
+                    '<div style="font-size:1rem; color:var(--text-main); margin:0.75rem 0;">Every card is Known. Nothing pending, nothing pinned, nothing left to drill.</div>' +
+                    '<div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;">All ' + counts.total + ' clock cards mastered under current filters.</div>' +
+                    '<div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem;">Consider a fresh challenge — widen the filters, or try another trainer in the series.</div>' +
+                    '<div class="completion-stats">' +
+                        '<div><span class="completion-stat-label">Accuracy</span><span class="completion-stat-value">' + accuracy + '%</span></div>' +
+                        '<div><span class="completion-stat-label">Best Streak</span><span class="completion-stat-value">🔥 ' + sessionBestStreak + '</span></div>' +
+                    '</div>' +
+                '</div>';
+            var nextBtnP = document.getElementById('next-btn');
+            if (nextBtnP && nextBtnP.parentElement) nextBtnP.parentElement.style.display = "none";
+            var existingBarP = feedbackContainer.querySelector('.completion-actions');
+            if (existingBarP) existingBarP.remove();
+            var actionsHtmlP = '<div class="completion-actions">';
+            actionsHtmlP += '<button class="completion-btn" onclick="resetAllProgress()">🔄 Reset progress</button>';
+            actionsHtmlP += '<button class="completion-btn primary" onclick="window.location.href=\'index.html\'">🌐 Return to Hub</button>';
+            actionsHtmlP += '</div>';
+            feedbackContainer.insertAdjacentHTML('beforeend', actionsHtmlP);
+            feedbackContainer.style.display = "block";
+            updateDrillPill();
+            setTimeout(function() { if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 450);
+            return;
+        }
+
+        timeDisplay.innerHTML = "🎉 Done!";
+        timeDisplay.style.fontSize = "2.5rem";
+        timeDisplay.style.color = "var(--success)";
+        contextDisplay.innerText = "Session cleared.";
+
+        var knownStat = sessionKnownCount > 0
+            ? '<div><span class="completion-stat-label">Newly Known</span><span class="completion-stat-value" style="color:#4ade80;">+' + sessionKnownCount + '</span></div>'
+            : '';
+        var recoveredStat = sessionRecoveredCount > 0
+            ? '<div><span class="completion-stat-label">Recovered</span><span class="completion-stat-value" style="color:#fbbf24;">' + sessionRecoveredCount + '</span></div>'
+            : '';
+
         feedbackMessage.innerHTML =
             '<div style="text-align:center;">' +
                 '<div class="completion-stats">' +
                     '<div><span class="completion-stat-label">Accuracy</span><span class="completion-stat-value">' + accuracy + '%</span></div>' +
                     '<div><span class="completion-stat-label">Best Streak</span><span class="completion-stat-value">🔥 ' + sessionBestStreak + '</span></div>' +
-                    '<div><span class="completion-stat-label">Checked</span><span class="completion-stat-value">' + sessionTotal + '</span></div>' +
+                    recoveredStat +
+                    knownStat +
                 '</div>' +
-                '<div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.5rem;">' + sessionCorrect + ' / ' + sessionTotal + ' correct this run</div>' +
-                '<div style="font-size:0.75rem; color:var(--text-muted);">' + coreDeckOriginalCount + ' cards in deck</div>' +
+                '<div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.25rem;">' + sessionCorrect + ' / ' + sessionTotal + ' correct this run</div>' +
+                '<div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem;">' + counts.known + ' / ' + counts.total + ' known under current filters</div>' +
+                (playMode ? '<div style="font-size:0.75rem; color:#d8b4fe; margin-bottom:0.5rem;">🎮 Play mode active — progress not recorded</div>' : '') +
             '</div>';
 
         var nextBtn = document.getElementById('next-btn');
@@ -993,9 +1893,13 @@
         var actionsHtml = '<div class="completion-actions">';
         actionsHtml += '<button class="completion-btn primary" onclick="startNewSessionFromComplete()">🔄 New Session</button>';
         actionsHtml += '<button class="completion-btn" onclick="switchView(\'review\')">📝 Reviews</button>';
+        if (sessionMode === "drill" && remainingPending > 0) {
+            actionsHtml += '<button class="completion-btn" style="background-color:var(--warning); color:#0f172a;" onclick="drillFromLog(\'pending\')">🎯 Drill ' + remainingPending + ' Pending</button>';
+        }
         actionsHtml += '</div>';
         feedbackContainer.insertAdjacentHTML('beforeend', actionsHtml);
         feedbackContainer.style.display = "block";
+        updateDrillPill();
         setTimeout(function() {
             if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 450);
@@ -1011,29 +1915,272 @@
         initSessionDeck();
     }
 
-    function handleNextWorkflow() {
-        if (sessionComplete) {
-                    var compBtn = document.querySelector('.completion-btn.primary');
-                    if (compBtn) compBtn.click();
-                    return;
-                }
-        if (activeCardIndex >= currentSessionDeck.length) {
-            triggerCompletionState();
-            return;
-        }
-        generateQuestion();
+    // ============================================================
+    // REVIEWS
+    // ============================================================
+    function setReviewTab(bucket) {
+        reviewTab = bucket;
+        document.querySelectorAll('.review-tab').forEach(function(b) { b.classList.toggle('active', b.dataset.bucket === bucket); });
+        saveState();
+        renderReviewList();
     }
 
-    function updateStreakEmoji() {
-        var emojiSpan = document.getElementById('streak-emoji');
-        if (emojiSpan) {
-            if (currentStreak >= 15) emojiSpan.innerHTML = "👑";
-            else if (currentStreak >= 10) emojiSpan.innerHTML = "🥷";
-            else if (currentStreak >= 6) emojiSpan.innerHTML = "🔥";
-            else if (currentStreak >= 3) emojiSpan.innerHTML = "⚡";
-            else emojiSpan.innerHTML = "🐣";
+    function renderReviewList() {
+        var container = document.getElementById('review-list-container');
+        var headerEl = document.getElementById('review-header');
+        updateLogBadges();
+        var counts = computeCounts();
+
+        if (reviewTab === "known") {
+            if (counts.known === 0) {
+                headerEl.className = "review-empty";
+                headerEl.innerHTML = "💚 <strong>No known cards yet.</strong><br>Answer cards correctly to graduate them here.";
+                container.innerHTML = "";
+                updateReviewActions(0);
+                return;
+            }
+            headerEl.className = "review-header";
+            headerEl.innerHTML = "💚 <strong>" + counts.known + " of " + counts.total + " cards mastered</strong> under current filters.<br>These are skipped in Adaptive mode. Use <em>Forget Filtered Known</em> below to reset them to active.";
+            container.innerHTML = "";
+            updateReviewActions(counts.known);
+            return;
+        }
+        if (reviewTab === "active") {
+            if (counts.active === 0) {
+                headerEl.className = "review-empty";
+                headerEl.innerHTML = "⚪ <strong>No active cards under current filters.</strong><br>Every card is either known, pending, or pinned.";
+                container.innerHTML = "";
+                updateReviewActions(0);
+                return;
+            }
+            var pct = counts.total > 0 ? Math.round((counts.known / counts.total) * 100) : 0;
+            headerEl.className = "review-header";
+            headerEl.innerHTML = "⚪ <strong>" + counts.active + " cards still learning</strong> under current filters.<br>Pass one on first attempt to graduate it to Known.";
+            container.innerHTML =
+                '<div class="big-stat">' + counts.active + '</div>' +
+                '<div style="text-align:center; color:var(--text-muted); font-size:0.75rem;">' + counts.known + ' / ' + counts.total + ' mastered (' + pct + '%)</div>' +
+                '<div class="progress-bar-container"><div class="progress-bar-fill" style="width:' + pct + '%;"></div></div>';
+            updateReviewActions(counts.active);
+            return;
+        }
+        if (reviewTab === "pending") {
+            var pendingEntries = mistakeLog.filter(function(e) { return e.status === "pending"; });
+            if (pendingEntries.length === 0) {
+                headerEl.className = "review-empty";
+                headerEl.innerHTML = "🟡 <strong>Nothing pending.</strong><br>Every mistake has been corrected.";
+                container.innerHTML = "";
+                updateReviewActions(0);
+                return;
+            }
+            headerEl.className = "review-header";
+            headerEl.innerHTML = "🟡 <strong>" + pendingEntries.length + " cards you've recently missed.</strong><br>Correct one on first attempt to return it to Active. Miss the same card " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(never auto-pin)") + " and it auto-pins.<br><em>⚠️ Use <strong>Drill Pending</strong> to focus on them.</em>";
+            renderLogTable(container, pendingEntries, 'pending');
+            updateReviewActions(pendingEntries.length);
+            return;
+        }
+        if (reviewTab === "pinned") {
+            var pinnedEntries = mistakeLog.filter(function(e) { return e.status === "pinned"; });
+            if (pinnedEntries.length === 0) {
+                headerEl.className = "review-empty";
+                headerEl.innerHTML = "🔴 <strong>Nothing pinned.</strong><br>Miss a card " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(off)") + ", or click 📍 on any row, to add it to your watchlist.";
+                container.innerHTML = "";
+                updateReviewActions(0);
+                return;
+            }
+            headerEl.className = "review-header";
+            headerEl.innerHTML = "🔴 <strong>" + pinnedEntries.length + " cards in your watchlist.</strong><br>These stay in rotation indefinitely. Retire them one by one with <strong>📤</strong> (→ Active) or <strong>✅</strong> (→ Known), or use the bulk buttons below.<br><em>⚠️ Use <strong>Drill Pinned</strong> to focus on them. <strong>📋 Copy</strong> dumps the list to clipboard.</em>";
+            renderLogTable(container, pinnedEntries, 'pinned');
+            updateReviewActions(pinnedEntries.length);
+            return;
         }
     }
+
+    function renderLogTable(container, entries, bucket) {
+        var actionHeader = "";
+        if (bucket === 'pending' && entries.length > 1) {
+            actionHeader = "<button class='pin-all-btn' title='Move all pending to Pinned' onclick='pinAllPending()'>📌 All</button>";
+        }
+        var html = "<table class='ref-table review-table'><tr><th>Timestamp</th><th>Japanese</th><th>Rōmaji</th><th>Fails</th><th>" + actionHeader + "</th></tr>";
+        for (var i = 0; i < entries.length; i++) {
+            var item = entries[i];
+            var entryIndex = mistakeLog.indexOf(item);
+            var isPinned = item.status === "pinned";
+            html += "<tr>";
+            html += "<td class='prompt-cell'>" + (item.prompt || "") + "</td>";
+            html += "<td class='correct-cell'>" + ((item.card && item.card.ja) || "") + "</td>";
+            html += "<td class='correct-cell'>" + ((item.card && item.card.romaji) || "") + "</td>";
+            html += "<td class='fail-cell'>" + (item.failCount > 1 ? "×" + item.failCount : "") + "</td>";
+            html += "<td class='actions-cell'>";
+            html += "<button onclick='speakLogEntry(" + entryIndex + ")' title='Hear answer'>🔊</button>";
+            if (isPinned) {
+                html += "<button onclick='unpinToActive(" + entryIndex + ")' title='Unpin → Active'>📤</button>";
+                html += "<button onclick='unpinToKnown(" + entryIndex + ")' title='Unpin & Mark Known'>✅</button>";
+            } else {
+                html += "<button onclick='togglePin(" + entryIndex + ")' title='Pin (permanent drill)'>📍</button>";
+                html += "<button onclick='deleteEntry(" + entryIndex + ")' title='Clear (→ Active)'>✖</button>";
+            }
+            html += "</td></tr>";
+        }
+        html += "</table>";
+        container.innerHTML = html;
+    }
+
+    function updateReviewActions(count) {
+        var drillBtn = document.getElementById('drill-bucket-btn');
+        var clearBtn = document.getElementById('clear-bucket-btn');
+        var knownClearBtn = document.getElementById('clear-bucket-known-btn');
+        var copyBtn = document.getElementById('copy-pinned-btn');
+
+        if (knownClearBtn) knownClearBtn.style.display = (reviewTab === "pinned") ? "inline-block" : "none";
+        if (copyBtn) {
+            copyBtn.style.display = (reviewTab === "pinned") ? "inline-block" : "none";
+            if (reviewTab === "pinned") {
+                copyBtn.innerText = "📋 Copy (" + count + ")";
+                copyBtn.disabled = count === 0;
+            }
+        }
+        if (reviewTab === "active") {
+            if (drillBtn) { drillBtn.innerText = "🎯 Drill"; drillBtn.disabled = true; }
+            if (clearBtn) { clearBtn.innerText = "🗑️ Clear"; clearBtn.disabled = true; }
+            return;
+        }
+        if (reviewTab === "known") {
+            if (drillBtn) { drillBtn.innerText = "🎯 Drill"; drillBtn.disabled = true; }
+            if (clearBtn) { clearBtn.innerText = "🗑️ Forget Filtered Known (" + count + ")"; clearBtn.disabled = count === 0; }
+            return;
+        }
+        var bucketLabels = { pending: "Pending", pinned: "Pinned" };
+        if (drillBtn) {
+            drillBtn.innerText = "🎯 Drill " + bucketLabels[reviewTab] + " (" + count + ")";
+            drillBtn.disabled = count === 0;
+        }
+        if (clearBtn) {
+            if (reviewTab === "pinned") clearBtn.innerText = "📤 Clear → Active (" + count + ")";
+            else clearBtn.innerText = "🗑️ Clear " + bucketLabels[reviewTab] + " (" + count + ")";
+            clearBtn.disabled = count === 0;
+        }
+        if (knownClearBtn && reviewTab === "pinned") {
+            knownClearBtn.innerText = "✅ Clear → Known (" + count + ")";
+            knownClearBtn.disabled = count === 0;
+        }
+    }
+
+    function pinAllPending() {
+        var pendingEntries = mistakeLog.filter(function(e) { return e.status === "pending"; });
+        if (pendingEntries.length === 0) return;
+        if (!confirm("Move all " + pendingEntries.length + " pending cards to Pinned? You can unpin them individually from the Pinned tab.")) return;
+        for (var i = 0; i < pendingEntries.length; i++) pendingEntries[i].status = "pinned";
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+
+    function togglePin(entryIndex) {
+        var e = mistakeLog[entryIndex];
+        if (!e) return;
+        if (e.status === "pinned") mistakeLog.splice(entryIndex, 1);
+        else e.status = "pinned";
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+
+    function unpinToActive(entryIndex) {
+        var e = mistakeLog[entryIndex];
+        if (!e || e.status !== "pinned") return;
+        mistakeLog.splice(entryIndex, 1);
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+
+    function unpinToKnown(entryIndex) {
+        var e = mistakeLog[entryIndex];
+        if (!e || e.status !== "pinned") return;
+        graduateToKnown(entryKey(e));
+        mistakeLog.splice(entryIndex, 1);
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+
+    function clearPinnedToKnown() {
+        var pinnedEntries = mistakeLog.filter(function(e) { return e.status === "pinned"; });
+        if (pinnedEntries.length === 0) return;
+        if (!confirm("Mark all " + pinnedEntries.length + " pinned cards as Known?")) return;
+        for (var i = 0; i < pinnedEntries.length; i++) {
+            var e = pinnedEntries[i];
+            graduateToKnown(entryKey(e));
+            var idx = mistakeLog.indexOf(e);
+            if (idx >= 0) mistakeLog.splice(idx, 1);
+        }
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+
+    function deleteEntry(entryIndex) {
+        if (entryIndex < 0 || entryIndex >= mistakeLog.length) return;
+        mistakeLog.splice(entryIndex, 1);
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+
+    function clearActiveBucket() {
+        if (reviewTab === "known") {
+            var filteredKeys = getFilteredKnownKeys();
+            if (filteredKeys.length === 0) return;
+            if (!confirm("Forget " + filteredKeys.length + " known cards under current filters? They'll return to Active.")) return;
+            for (var i = 0; i < filteredKeys.length; i++) delete knownCards[filteredKeys[i]];
+            saveState(); updateScoreboard(); updateLogBadges(); renderReviewList();
+            return;
+        }
+        if (reviewTab === "active") return;
+        var filtered = mistakeLog.filter(function(e) { return e.status === reviewTab; });
+        if (filtered.length === 0) return;
+        var label = reviewTab.charAt(0).toUpperCase() + reviewTab.slice(1);
+        if (!confirm("Clear all " + filtered.length + " " + label + " entries? They'll return to Active.")) return;
+        for (var i = 0; i < filtered.length; i++) {
+            var idx = mistakeLog.indexOf(filtered[i]);
+            if (idx >= 0) mistakeLog.splice(idx, 1);
+        }
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+
+    function drillFromLog(bucket) {
+        var pool;
+        if (bucket === "pinned") pool = mistakeLog.filter(function(e) { return e.status === "pinned"; });
+        else if (bucket === "pending") pool = mistakeLog.filter(function(e) { return e.status === "pending"; });
+        else if (bucket === "all") pool = mistakeLog.filter(function(e) { return e.status === "pending" || e.status === "pinned"; });
+        else return;
+        if (pool.length === 0) return;
+
+        currentSessionDeck = [];
+        for (var i = 0; i < pool.length; i++) {
+            if (pool[i].card) currentSessionDeck.push(Object.assign({}, pool[i].card));
+        }
+        if (currentSessionDeck.length === 0) return;
+
+        for (var j = currentSessionDeck.length - 1; j > 0; j--) {
+            var k = Math.floor(Math.random() * (j + 1));
+            var t = currentSessionDeck[j]; currentSessionDeck[j] = currentSessionDeck[k]; currentSessionDeck[k] = t;
+        }
+
+        activeCardIndex = 0;
+        userActionHistory = [];
+        sessionMode = "drill";
+        resetSessionCounters();
+        emptyReason = null;
+        coreDeckOriginalCount = currentSessionDeck.length;
+        document.getElementById('deck-total').innerText = coreDeckOriginalCount;
+
+        var pBox = document.getElementById('progress-box');
+        if (pBox) pBox.className = "score-item";
+        document.getElementById('review-status-label').innerText = "";
+
+        var shutter = document.getElementById('shutter-header-area');
+        if (shutter) shutter.classList.remove('collapsed');
+
+        saveState();
+        switchView('quiz');
+        showStartScreen();
+        updateDrillPill();
+    }
+
+    function drillActiveBucket() {
+        if (reviewTab === "pending" || reviewTab === "pinned") drillFromLog(reviewTab);
+    }
+
+    function exitDrillToReview() { switchView('review'); }
 
     function toggleReviewDrawer() {
         var drawer = document.getElementById('review-code-drawer');
@@ -1047,77 +2194,6 @@
         }
     }
 
-    function renderReviewList() {
-        var container = document.getElementById('review-list-container');
-        var placeholder = document.getElementById('review-placeholder');
-        var drillBtn = document.getElementById('drill-mistakes-btn');
-        var inputCodeBox = document.getElementById('session-code-io');
-
-        if (mistakeLog.length === 0) {
-            if (placeholder) placeholder.style.display = "block";
-            if (container) container.innerHTML = "";
-            if (drillBtn) drillBtn.style.display = "none";
-            if (inputCodeBox) inputCodeBox.value = "";
-            return;
-        }
-        if (placeholder) placeholder.style.display = "none";
-        if (drillBtn) {
-            drillBtn.style.display = "block";
-            drillBtn.innerText = "🎯 Drill These " + mistakeLog.length + " Saved Errors";
-        }
-
-        var encodedParts = [];
-        for (var i = 0; i < mistakeLog.length; i++) {
-            var c = mistakeLog[i].card;
-            if (c && typeof c.hour === 'number' && typeof c.minute === 'number') {
-                encodedParts.push(c.hour + "-" + c.minute + "-" + (c.period || "NONE"));
-            }
-        }
-        if (inputCodeBox) inputCodeBox.value = encodedParts.join(";");
-
-        var html = "<table class='ref-table'><tr><th>Prompt</th><th>Correct</th><th>Your Input</th></tr>";
-        for (var i2 = 0; i2 < mistakeLog.length; i2++) {
-            html += "<tr><td>" + mistakeLog[i2].prompt + "</td><td style='font-size:1.05rem; font-weight:bold; color:var(--success);'>" + mistakeLog[i2].correct + "</td><td style='color:var(--error);'>" + mistakeLog[i2].yours + "</td></tr>";
-        }
-        html += "</table>";
-        if (container) container.innerHTML = html;
-    }
-
-    function clearReviewLog() {
-        mistakeLog = [];
-        document.getElementById('review-count').innerText = "0";
-        renderReviewList();
-        saveState();
-    }
-
-    function drillMistakesOnly() {
-        if (mistakeLog.length === 0) return;
-        var cards = [];
-        for (var i = 0; i < mistakeLog.length; i++) {
-            var c = mistakeLog[i].card;
-            if (c && typeof c.hour === 'number') cards.push(Object.assign({}, c));
-        }
-        if (cards.length === 0) return;
-        currentSessionDeck = cards;
-        activeCardIndex = 0;
-        userActionHistory = [];
-        sessionCorrect = 0;
-        sessionTotal = 0;
-        sessionBestStreak = 0;
-        sessionCurrentStreak = 0;
-        sessionComplete = false;
-        coreDeckOriginalCount = currentSessionDeck.length;
-        document.getElementById('deck-total').innerText = coreDeckOriginalCount;
-        var pBox = document.getElementById('progress-box');
-        if (pBox) pBox.className = "score-item";
-        document.getElementById('review-status-label').innerText = "";
-        var shutter = document.getElementById('shutter-header-area');
-        if (shutter) shutter.classList.remove('collapsed');
-        saveState();
-        switchView('quiz');
-        showStartScreen();
-    }
-
     function loadCustomSessionCode() {
         var codeField = document.getElementById('session-code-io');
         var alertBox = document.getElementById('code-feedback-alert');
@@ -1127,33 +2203,14 @@
         var importedDeck = [];
 
         for (var i = 0; i < tokens.length; i++) {
-            var parts = tokens[i].split("-");
+            var parts = tokens[i].trim().split("-");
             if (parts.length !== 3) continue;
             var h = parseInt(parts[0], 10);
             var m = parseInt(parts[1], 10);
             var pPart = parts[2];
             var p = pPart === "NONE" ? "" : pPart;
             if (!hoursDataMap[h] || m < 0 || m > 59) continue;
-
-            var jaString = ""; var romajiString = "";
-            if (p === "AM") { jaString += "午前"; romajiString += "gozen "; }
-            if (p === "PM") { jaString += "午後"; romajiString += "gogo "; }
-            jaString += hoursDataMap[h].kanji;
-            romajiString += hoursDataMap[h].romaji + " ";
-            if (m === 30 && currentStylePreference === "mixed") {
-                jaString += "半";
-                romajiString += "han";
-            } else if (m > 0) {
-                jaString += minutesDataMap[m].kanji;
-                romajiString += minutesDataMap[m].romaji;
-            }
-
-            importedDeck.push({
-                hour: h, minute: m, period: p,
-                digital: h + ":" + String(m).padStart(2, '0') + (p ? " " + p : ""),
-                ja: jaString, romaji: romajiString.trim(),
-                targetText: currentStylePreference === "mixed" ? jaString : romajiString.trim()
-            });
+            importedDeck.push(buildTimeCard(h, m, p));
         }
 
         if (importedDeck.length === 0) {
@@ -1166,11 +2223,9 @@
         currentSessionDeck = importedDeck;
         activeCardIndex = 0;
         userActionHistory = [];
-        sessionCorrect = 0;
-        sessionTotal = 0;
-        sessionBestStreak = 0;
-        sessionCurrentStreak = 0;
-        sessionComplete = false;
+        sessionMode = "drill";
+        resetSessionCounters();
+        emptyReason = null;
         coreDeckOriginalCount = currentSessionDeck.length;
         document.getElementById('deck-total').innerText = coreDeckOriginalCount;
 
@@ -1186,9 +2241,13 @@
             alertBox.style.display = "none";
             switchView('quiz');
             showStartScreen();
+            updateDrillPill();
         }, 1200);
     }
 
+    // ============================================================
+    // STATE
+    // ============================================================
     function saveState() {
         try {
             var sizeSel = document.getElementById('deck-size-selector');
@@ -1199,7 +2258,15 @@
                 readProductionMethod: readProductionMethod,
                 endless: isEndlessMode,
                 deckSize: sizeSel ? sizeSel.value : "15",
+                knownMode: knownMode,
+                playMode: playMode,
+                pinnedInRotation: pinnedInRotation,
+                autoPinThreshold: autoPinThreshold,
+                autoSpeak: autoSpeakSetting,
+                reviewTab: reviewTab,
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
+                knownCards: knownCards,
+                cardUniverseTotal: getUniverseSize(),
                 mistakes: mistakeLog
             };
             localStorage.setItem('jap_clock_state', JSON.stringify(state));
@@ -1208,6 +2275,9 @@
 
     function loadState() {
         try {
+            if (!localStorage.getItem('jap_clock_state') && localStorage.getItem('jpn_clock_state')) {
+                localStorage.setItem('jap_clock_state', localStorage.getItem('jpn_clock_state'));
+            }
             var raw = localStorage.getItem('jap_clock_state');
             if (!raw) return;
             var state = JSON.parse(raw);
@@ -1226,15 +2296,6 @@
                 document.getElementById('dir-r').classList.remove('active');
                 document.getElementById('dir-w').classList.remove('active');
                 document.getElementById('dir-' + (state.direction === 'read' ? 'r' : 'w')).classList.add('active');
-                var readPanel = document.getElementById('panel-read-mode');
-                var writePanel = document.getElementById('panel-write-mode');
-                if (state.direction === 'read') {
-                    if (readPanel) readPanel.style.display = 'block';
-                    if (writePanel) writePanel.style.display = 'none';
-                } else {
-                    if (readPanel) readPanel.style.display = 'none';
-                    if (writePanel) writePanel.style.display = 'block';
-                }
             }
 
             if (state.readProductionMethod) {
@@ -1262,18 +2323,10 @@
 
             if (typeof state.endless !== 'undefined') {
                 isEndlessMode = state.endless;
-                var btn = document.getElementById('endless-toggle-btn');
-                if (btn) {
-                    if (isEndlessMode) {
-                        btn.innerText = "ON 🔄";
-                        btn.style.color = "var(--accent)";
-                        btn.style.fontWeight = "bold";
-                    } else {
-                        btn.innerText = "OFF ⏸";
-                        btn.style.color = "var(--text-muted)";
-                        btn.style.fontWeight = "normal";
-                    }
-                }
+                var chkEndless = document.getElementById('chk-endless');
+                var lblEndless = document.getElementById('lbl-endless');
+                if (chkEndless) chkEndless.checked = isEndlessMode;
+                if (lblEndless) lblEndless.classList.toggle('selected', isEndlessMode);
             }
 
             if (state.deckSize) {
@@ -1281,47 +2334,98 @@
                 if (sizeSel) sizeSel.value = state.deckSize;
             }
 
+            if (state.knownMode === "adaptive" || state.knownMode === "sweep") {
+                knownMode = state.knownMode;
+                var kA = document.getElementById('chk-known-adaptive');
+                var kS = document.getElementById('chk-known-sweep');
+                var lA = document.getElementById('lbl-known-adaptive');
+                var lS = document.getElementById('lbl-known-sweep');
+                if (kA) kA.checked = knownMode === "adaptive";
+                if (kS) kS.checked = knownMode === "sweep";
+                if (lA) lA.classList.toggle('selected', knownMode === "adaptive");
+                if (lS) lS.classList.toggle('selected', knownMode === "sweep");
+            }
+
+            if (typeof state.playMode !== "undefined") {
+                playMode = state.playMode;
+                var pm = document.getElementById('chk-opt-play-mode');
+                var pml = document.getElementById('lbl-opt-play-mode');
+                if (pm) pm.checked = playMode;
+                if (pml) pml.classList.toggle('selected', playMode);
+            }
+
+            if (typeof state.pinnedInRotation !== "undefined") {
+                pinnedInRotation = state.pinnedInRotation;
+                var pinChk = document.getElementById('chk-opt-pinned-in-rotation');
+                var pinLbl = document.getElementById('lbl-opt-pinned-in-rotation');
+                if (pinChk) pinChk.checked = pinnedInRotation;
+                if (pinLbl) pinLbl.classList.toggle('selected', pinnedInRotation);
+            }
+
+            if (typeof state.autoPinThreshold === "number") {
+                autoPinThreshold = state.autoPinThreshold;
+                var aps = document.getElementById('auto-pin-selector');
+                if (aps) aps.value = String(autoPinThreshold);
+            }
+
+            if (typeof state.autoSpeak !== "undefined") {
+                autoSpeakSetting = state.autoSpeak;
+                var asb = document.getElementById('chk-opt-auto-speak');
+                var asl = document.getElementById('lbl-opt-auto-speak');
+                if (asb) asb.checked = autoSpeakSetting;
+                if (asl) asl.classList.toggle('selected', autoSpeakSetting);
+            }
+
+            if (state.reviewTab && ["known","active","pending","pinned"].indexOf(state.reviewTab) !== -1) {
+                reviewTab = state.reviewTab;
+                document.querySelectorAll('.review-tab').forEach(function(b) { b.classList.toggle('active', b.dataset.bucket === reviewTab); });
+            }
+
             if (state.stats) {
                 totalCorrect = state.stats.correct || 0;
                 totalQuestions = state.stats.total || 0;
                 currentStreak = state.stats.streak || 0;
-                updateScoreboard();
+            }
+
+            if (state.knownCards && typeof state.knownCards === "object") {
+                knownCards = state.knownCards;
             }
 
             if (Array.isArray(state.mistakes)) {
                 mistakeLog = state.mistakes;
-                document.getElementById('review-count').innerText = mistakeLog.length;
+                migrateLog();
             }
-        } catch (e) {}
-    }
 
-    function applyFilterCheckboxes() {
-        var keys = Object.keys(selectedIntervals);
-        for (var i = 0; i < keys.length; i++) {
-            var key = keys[i];
-            var chk = document.getElementById('chk-opt-' + key);
-            var lbl = document.getElementById('lbl-opt-' + key);
-            if (chk) chk.checked = selectedIntervals[key];
-            if (lbl) {
-                if (selectedIntervals[key]) lbl.classList.add('selected');
-                else lbl.classList.remove('selected');
-            }
-        }
+            updateScoreboard();
+            updateLogBadges();
+            updatePlayModePill();
+            updateAutoPinHint();
+        } catch (e) {}
     }
 
     function resetAllProgress() {
         if (!confirm("Clear all progress, scores, and review log?")) return;
-        try { localStorage.removeItem('jap_clock_state'); } catch (e) {}
+        try {
+            localStorage.removeItem('jap_clock_state');
+            localStorage.removeItem('jpn_clock_state');
+        } catch (e) {}
+
         totalCorrect = 0;
         totalQuestions = 0;
         currentStreak = 0;
         mistakeLog = [];
-        document.getElementById('review-count').innerText = "0";
+        knownCards = {};
+        sessionFirstAttempts = {};
+        sessionRecoveredCount = 0;
+        sessionKnownCount = 0;
+        reviewTab = "pending";
+        playMode = false;
+        knownMode = "adaptive";
+        pinnedInRotation = true;
+        autoPinThreshold = 3;
+        autoSpeakSetting = true;
 
-        var defaults = { hours: false, fivemin: true, precise: false, ampm: true };
-        for (var k in defaults) {
-            if (defaults.hasOwnProperty(k)) selectedIntervals[k] = defaults[k];
-        }
+        selectedIntervals = { hours: false, fivemin: true, precise: false, ampm: true, random1hour: false };
         applyFilterCheckboxes();
 
         readProductionMethod = "type";
@@ -1345,29 +2449,70 @@
         var sizeSel = document.getElementById('deck-size-selector');
         if (sizeSel) sizeSel.value = "15";
 
+        var chkEndless = document.getElementById('chk-endless');
+        var lblEndless = document.getElementById('lbl-endless');
         isEndlessMode = false;
-        var endlessBtn = document.getElementById('endless-toggle-btn');
-        if (endlessBtn) {
-            endlessBtn.innerText = "OFF ⏸";
-            endlessBtn.style.color = "var(--text-muted)";
-            endlessBtn.style.fontWeight = "normal";
-        }
+        if (chkEndless) chkEndless.checked = false;
+        if (lblEndless) lblEndless.classList.remove('selected');
+
+        var kA = document.getElementById('chk-known-adaptive'); if (kA) kA.checked = true;
+        var kS = document.getElementById('chk-known-sweep'); if (kS) kS.checked = false;
+        var lA = document.getElementById('lbl-known-adaptive'); if (lA) lA.classList.add('selected');
+        var lS = document.getElementById('lbl-known-sweep'); if (lS) lS.classList.remove('selected');
+        var pm = document.getElementById('chk-opt-play-mode'); if (pm) pm.checked = false;
+        var pml = document.getElementById('lbl-opt-play-mode'); if (pml) pml.classList.remove('selected');
+        var pinChk = document.getElementById('chk-opt-pinned-in-rotation'); if (pinChk) pinChk.checked = true;
+        var pinLbl = document.getElementById('lbl-opt-pinned-in-rotation'); if (pinLbl) pinLbl.classList.add('selected');
+        var asb = document.getElementById('chk-opt-auto-speak'); if (asb) asb.checked = true;
+        var asl = document.getElementById('lbl-opt-auto-speak'); if (asl) asl.classList.add('selected');
+        var aps = document.getElementById('auto-pin-selector'); if (aps) aps.value = "3";
+        document.querySelectorAll('.review-tab').forEach(function(b) { b.classList.toggle('active', b.dataset.bucket === "pending"); });
 
         currentQuizDirection = "read";
         document.getElementById('dir-r').classList.add('active');
         document.getElementById('dir-w').classList.remove('active');
-        document.getElementById('panel-read-mode').style.display = 'block';
-        document.getElementById('panel-write-mode').style.display = 'none';
 
         var drawer = document.getElementById('settings-drawer');
         var btn = document.getElementById('drawer-toggle-btn');
         if (drawer) drawer.style.display = "none";
         if (btn) btn.innerText = "⚙️ Options & Filters ▾";
 
+        userActionHistory = [];
         updateScoreboard();
+        updateLogBadges();
+        updatePlayModePill();
+        updateAutoPinHint();
         initSessionDeck();
     }
 
+    // ============================================================
+    // AUDIT
+    // ============================================================
+    function auditCharacters() {
+        var kanjiAllowed = /^[\u4E00-\u9FFF\u3005\u3006\u30FC]+$/;
+        var romajiAllowed = /^[a-zA-ZāīūēōĀĪŪĒŌ]+$/;
+        var issues = [];
+        for (var h = 1; h <= 12; h++) {
+            var hd = hoursDataMap[h];
+            if (!kanjiAllowed.test(hd.kanji)) issues.push("hour " + h + " kanji: " + hd.kanji);
+            if (!romajiAllowed.test(hd.romaji)) issues.push("hour " + h + " romaji: " + hd.romaji);
+        }
+        for (var m = 0; m < 60; m++) {
+            var md = minutesDataMap[m];
+            if (md.kanji && !kanjiAllowed.test(md.kanji)) issues.push("minute " + m + " kanji: " + md.kanji);
+            if (md.romaji && !romajiAllowed.test(md.romaji)) issues.push("minute " + m + " romaji: " + md.romaji);
+        }
+        if (issues.length > 0) {
+            console.warn('auditCharacters(): ' + issues.length + ' issue(s):', issues);
+        } else {
+            console.log('auditCharacters(): passed.');
+        }
+        return issues;
+    }
+
+    // ============================================================
+    // KEYBOARD
+    // ============================================================
     document.addEventListener('keydown', function(event) {
         var isFeedbackOpen = document.getElementById('feedback-container').style.display === 'block';
         var isHonourOpen = document.getElementById('honour-system-controls').style.display === 'flex';
@@ -1428,6 +2573,9 @@
         }
     });
 
+    // ============================================================
+    // SWIPE
+    // ============================================================
     var touchStartX = 0;
     var touchStartY = 0;
     document.addEventListener('touchstart', function(e) {
@@ -1444,8 +2592,8 @@
             var isHonourOpen = document.getElementById('honour-system-controls').style.display === 'flex';
             var isTyping = (document.activeElement && document.activeElement.tagName === "INPUT");
             var isHonourMode = (currentQuizDirection === 'write') || (currentQuizDirection === 'read' && readProductionMethod === 'honour');
-            
-            if (xDiff > 0) { // SWIPE RIGHT
+
+            if (xDiff > 0) {
                 if (!sessionStarted && !sessionComplete) { startSession(); return; }
                 if (sessionComplete) {
                     var compBtn = document.querySelector('.completion-btn.primary');
@@ -1457,7 +2605,7 @@
                 else if (currentQuizDirection === 'read' && readProductionMethod === 'type') { checkAnswer(); }
                 else if (isHonourMode && !isHonourOpen) { revealClockAnswer(); }
                 else if (isHonourMode && isHonourOpen) { assessHonour(true); }
-            } else { // SWIPE LEFT
+            } else {
                 if (!sessionStarted || sessionComplete) return;
                 if (isTyping && !isFeedbackOpen) { document.getElementById('user-input').value = ""; return; }
                 if (isFeedbackOpen) { executeUndoAction(); }
@@ -1465,7 +2613,20 @@
             }
         }
     }, { passive: true });
-    window.onload = function() { loadState(); initSessionDeck(); };
+
+    // ============================================================
+    // BOOT
+    // ============================================================
+    window.onload = function() {
+        try { window.speechSynthesis.getVoices(); } catch (e) {}
+        loadState();
+        initSessionDeck();
+        updateLogBadges();
+        updateScoreboard();
+        updatePlayModePill();
+        updateAutoPinHint();
+        auditCharacters();
+    };
 </script>
 <!-- polyglot-copyright -->
 <footer style="text-align:center; margin:1rem auto 0 auto; padding:1rem 20px 0 20px;
