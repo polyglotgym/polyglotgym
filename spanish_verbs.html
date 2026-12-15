@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spanish Verbs</title>
+    <title>Spanish Verbs (v2)</title>
     <style>
         :root {
             --bg-color: #0c090a;
@@ -22,7 +22,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             font-size: 1rem;
             background-color: var(--bg-color); color: var(--text-main);
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
             min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; overflow-x: hidden;
             overflow-anchor: none;
         }
@@ -142,11 +142,15 @@
             .score-board-progress-row { display: flex; justify-content: center; align-items: center; background-color: rgba(0,0,0,0.4); padding: 0.6rem 0.75rem; border-radius: 0 0 0.5rem 0.5rem; margin-top: 0; margin-bottom: 1rem; border: 1px solid var(--border); border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; position: relative; }
             .score-board-progress-row .score-item { font-size: 0.9rem !important; text-align: center; }
             .score-board-gear-btn { font-size: 1rem; background: none; color: var(--text-main); padding: 0.2rem 0.5rem; cursor: pointer; border: none; position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); }
-            #review-status-label { display: block !important; width: 100% !important; text-align: center !important; font-size: 0.75rem !important; color: var(--warning) !important; margin-top: 0.25rem !important; font-style: italic !important; }
+            #review-status-label { font-size: 0.75rem !important; color: var(--warning) !important; font-style: italic !important; margin-left: 0.4rem; }
             .question-box { padding: 1.25rem 1rem !important; min-height: auto !important; justify-content: flex-start !important; padding-top: 1.5rem !important; }
             .prompt-main { font-size: 1.8rem !important; }
         }
 
+        /* v2 layout changes */
+        html { scroll-padding-top: 4rem; }
+        .score-board-progress-row { position: sticky; top: 0; z-index: 20; background-color: #100b0d; box-shadow: 0 6px 12px -6px rgba(0,0,0,0.8); padding-left: 2.6rem; padding-right: 2.6rem; }
+        #view-quiz { min-height: 30rem; }
         .hidden-during-feedback { display: none !important; }
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
@@ -1480,7 +1484,7 @@
         var drawer = document.getElementById('settings-drawer');
         var btn = document.getElementById('drawer-toggle-btn');
         if (drawer) drawer.style.display = "none";
-        if (btn) btn.innerText = "Customise Drill Settings ▾";
+        if (btn) btn.innerText = "⚙️ Options & Filters ▾";
         updateScoreboard(); updateLogBadges(); updatePlayModePill(); updateAutoPinHint(); initSessionDeck();
     }
 
@@ -1494,7 +1498,7 @@
         var drawer = document.getElementById('settings-drawer');
         var btn = document.getElementById('drawer-toggle-btn');
         if (drawer) drawer.style.display = "none";
-        if (btn) btn.innerText = "Customise Drill Settings ▾";
+        if (btn) btn.innerText = "⚙️ Options & Filters ▾";
         var shutter = document.getElementById('shutter-header-area');
         if (shutter) shutter.classList.remove('collapsed');
         if (target === 'review') renderReviewList();
@@ -1673,6 +1677,7 @@
         if (currentSessionDeck.length === 0) return;
         sessionStarted = true;
         document.getElementById('start-btn-container').style.display = "none";
+        collapseHeaderShutter();
         applyPanelVisibility(); updateDrillPill(); generateQuestion();
     }
 
@@ -1689,7 +1694,7 @@
     function toggleSettingsDrawer() {
         var drawer = document.getElementById('settings-drawer');
         var btn = document.getElementById('drawer-toggle-btn');
-        if (drawer.style.display === "block") { drawer.style.display = "none"; btn.innerText = "Customise Drill Settings ▾"; }
+        if (drawer.style.display === "block") { drawer.style.display = "none"; btn.innerText = "⚙️ Options & Filters ▾"; }
         else { drawer.style.display = "block"; btn.innerText = "Close Options ▴"; }
     }
 
@@ -1826,8 +1831,8 @@
         var pBox = document.getElementById('progress-box');
         if (activeCardIndex >= coreDeckOriginalCount && activeCardIndex < currentSessionDeck.length) {
             if (pBox) pBox.className = "score-item review-phase-text";
-            document.getElementById('review-status-label').innerText = " 🔄 Reviewing Misses";
-        } else if (activeCardIndex === 0) {
+            document.getElementById('review-status-label').innerText = " 🔄 Review";
+        } else {
             if (pBox) pBox.className = "score-item";
             document.getElementById('review-status-label').innerText = "";
         }
@@ -1893,7 +1898,7 @@
                 if (inputField) { inputField.focus(); inputField.select(); }
             } else {
                 var actionBtn = document.getElementById('btn-reveal-container');
-                if (actionBtn && actionBtn.style.display !== 'none') actionBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
             }
         }, 50);
     }
@@ -2176,8 +2181,6 @@
             if (bar) bar.remove();
             var nextBtnEl = document.getElementById('next-btn');
             if (nextBtnEl) nextBtnEl.style.display = "";
-            var shutterEl = document.getElementById('shutter-header-area');
-            if (shutterEl) shutterEl.classList.remove('collapsed');
         }
         var previousState = userActionHistory.pop();
         currentStreak = previousState.streakBefore;
@@ -2238,7 +2241,7 @@
             feedbackContainer.insertAdjacentHTML('beforeend', actionsHtml);
             feedbackContainer.style.display = "block";
             updateDrillPill();
-            setTimeout(function() { if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 450);
+            setTimeout(function() { if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 450);
             return;
         }
 
@@ -2274,7 +2277,7 @@
         feedbackContainer.insertAdjacentHTML('beforeend', actionsHtml2);
         feedbackContainer.style.display = "block";
         updateDrillPill();
-        setTimeout(function() { if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 450);
+        setTimeout(function() { if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 450);
     }
 
     function startNewSessionFromComplete() {
