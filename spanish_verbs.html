@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spanish Verbs (v3)</title>
+    <title>Spanish Verbs (v4)</title>
     <style>
         :root {
             --bg-color: #0c090a;
@@ -23,7 +23,7 @@
             font-size: 1rem;
             background-color: var(--bg-color); color: var(--text-main);
             display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
-            min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; overflow-x: hidden;
+            margin: 0; padding: 20px; box-sizing: border-box; overflow-x: hidden;
             overflow-anchor: none;
         }
         .container {
@@ -159,6 +159,18 @@
         /* ...but bring the hub link and footer back on the finish screen */
         body:has(#shutter-header-area.collapsed):has(.completion-actions) .portal-shortcut-bar { display: flex !important; }
         body:has(#shutter-header-area.collapsed):has(.completion-actions) footer { display: block !important; }
+        /* v4: scoreboard folds away during a drill, so the Progress strip is the top of the page */
+        body:has(#shutter-header-area.collapsed) .score-board { display: none !important; }
+        body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radius: 0.5rem; border-top: 1px solid var(--border); }
+        /* v4: phone layout, buttons low (the typing box stays under the card so the keyboard doesn't cover it) */
+        @media (max-width: 550px) {
+            .quiz-stage { display: flex; flex-direction: column; }
+            .quiz-stage > * { flex-shrink: 0; }
+            body:has(#shutter-header-area.collapsed) .quiz-stage { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
+            body:has(#shutter-header-area.collapsed) #panel-write-mode,
+            body:has(#shutter-header-area.collapsed) #start-btn-container,
+            body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
+        }
         .hidden-during-feedback { display: none !important; }
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
@@ -178,6 +190,7 @@
         </div>
     </div>
     <div id="view-quiz">
+    <div class="quiz-stage">
         <div class="score-board">
             <div class="score-item">Correct: <span id="score-correct">0</span></div>
             <div class="score-item">Checked: <span id="score-total">0</span></div>
@@ -233,6 +246,7 @@
                 <button class="next-btn" id="undo-btn" onclick="executeUndoAction()" style="flex: 1; background-color: var(--warning); color: #0d0c10;">← Undo</button>
             </div>
         </div>
+    </div>
     </div>
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
@@ -2136,13 +2150,13 @@
             var gloss = buildEnglishGloss(currentClockObj);
             var aspect = tenseAspectNote(currentClockObj.tense);
             var glossHtml = gloss ? "<br><em>\"" + gloss + "\"</em> <span style='color:var(--text-muted); font-size:0.85rem;'>— " + aspect + "</span>" : "";
-            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + speakIconH + "<br>Decoded form: <strong>" + fullWord + "</strong> (" + tenseLabel + ")." + glossHtml + auxHtml + warnHtml + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + speakIconH + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
             var gloss = buildEnglishGloss(currentClockObj);
             var aspect = tenseAspectNote(currentClockObj.tense);
             var glossHtml = gloss ? "<br><em>\"" + gloss + "\"</em> <span style='color:var(--text-muted); font-size:0.85rem;'>— " + aspect + "</span>" : "";
-            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + speakIconH + "<br>Inflection target was <strong>" + fullWord + "</strong> (" + tenseLabel + ")." + glossHtml + auxHtml + warnHtml + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + speakIconH + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentClockObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
