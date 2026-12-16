@@ -229,6 +229,7 @@
         .hidden-during-feedback { display: none !important; }
             .text-input { min-width: 0; }
         .acc { color: #c084fc; }
+        .acc.on-colour { color: #ffffff; }
         body.no-purple .acc { color: inherit; }
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
@@ -374,7 +375,7 @@
         <p class="mode-hint">Lenient: compralo passes for cómpralo.</p>
 
         <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
-            <label class="checkbox-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()"> Purple accented letters</label>
+            <label class="checkbox-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()"> Colour accented letters</label>
             <label class="row-label selected" id="lbl-opt-auto-speak"><input type="checkbox" id="chk-opt-auto-speak" checked onchange="updateAutoSpeak()">Auto-speak Spanish</label>
         </div>
         <p class="mode-hint">Plays the Spanish <em>answer</em> after checking. Comprehension prompt audio is set separately by Prompt Mode.</p>
@@ -573,7 +574,7 @@
 
                 <div class="guide-section-header">Completion</div>
                 <p><strong>Complete the deck</strong> — all 180 cards known, nothing pending, nothing pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
-            <h3>Purple accents, Undo and backup</h3><p>Accented vowels show in purple in questions, answers and Reviews (switch off in Options). Undo fully reverses an answer. Save backup and Restore backup in Options keep a copy of your progress. Full Sweep favours cards you have missed.</p>
+            <h3>Coloured accents, Undo and backup</h3><p>Accented vowels are coloured in questions, answers and Reviews: purple in white text, white in coloured text (switch off in Options). Undo fully reverses an answer. Save backup and Restore backup in Options keep a copy of your progress. Full Sweep favours cards you have missed.</p>
 </div>
 
             <div id="guide-ref-content" style="display: none;">
@@ -1127,10 +1128,15 @@
             box.innerHTML = escapeHtml(t.nodeValue).replace(/[áéíóúÁÉÍÓÚ]/g, '<span class="acc">$&</span>');
             t.parentNode.replaceChild(box, t);
         });
+        // white inside coloured text, purple inside white or grey text
+        root.querySelectorAll('.acc').forEach(function(a) {
+            var c = getComputedStyle(a.parentNode).color.match(/\d+/g).slice(0, 3).map(Number);
+            a.classList.toggle('on-colour', Math.max.apply(null, c) - Math.min.apply(null, c) > 80);
+        });
     }
     ['prompt-display', 'prompt-sub', 'feedback-message', 'view-review'].forEach(function(id) {
         var el = document.getElementById(id);
-        new MutationObserver(function() { colourAccents(el); }).observe(el, { childList: true, subtree: true, characterData: true });
+        new MutationObserver(function() { colourAccents(el); }).observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
     });
 
     function cardKey(card) { return card.id; }
