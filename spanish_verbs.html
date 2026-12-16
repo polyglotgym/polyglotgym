@@ -172,6 +172,9 @@
             body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
         }
         .hidden-during-feedback { display: none !important; }
+        .acc { color: #c084fc; }
+        .acc.on-colour { color: #ffffff; }
+        body.no-purple .acc { color: inherit; }
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
@@ -330,6 +333,9 @@
         <p class="mode-hint"><strong>Show verb/tense on question card:</strong> when off, the Spanish metadata line (verb, tense, meaning) is hidden in Production mode. The English gloss and subject label stay. Auto-speak infinitive and hints still fire. Listening mode ignores this setting.</p>
 
         <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+            <label class="row-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()">Colour accented letters</label>
+        </div>
+        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
             <label class="row-label selected" id="lbl-opt-auto-speak-inf"><input type="checkbox" id="chk-opt-auto-speak-inf" checked onchange="updateAutoSpeakInfinitive()">Auto-speak infinitive</label>
         </div>
 
@@ -452,6 +458,9 @@
                     <li><strong>Strict</strong> — accents required. Typing <em>hablo</em> for <em>habló</em> is marked wrong. Essential if accent marks are your weak point.</li>
                 </ul>
                 <p>The homograph warning ("⚠️ Same form also: …") always compares strict forms — so <em>hablo</em> and <em>habló</em> are correctly distinguished.</p>
+
+                <div class="guide-subsection">Coloured accents</div>
+                <p>Accented vowels (á é í ó ú) are coloured on the question card, in answers and in Reviews: purple in white or grey text, white in coloured text. Turn this off with <strong>Colour accented letters</strong> in Options. The box you type in stays plain.</p>
 
                 <div class="guide-subsection">Show verb/tense on card</div>
                 <p>When off, the Spanish metadata line (verb, tense, meaning) is hidden in Production mode. The English gloss and subject label stay visible. Listening mode ignores this setting.</p>
@@ -1386,6 +1395,33 @@
         }
     }
 
+    var purpleAccents = true;
+    function applyPurple() {
+        document.body.classList.toggle('no-purple', !purpleAccents);
+        var c = document.getElementById('chk-opt-purple'), l = document.getElementById('lbl-opt-purple');
+        if (c) c.checked = purpleAccents;
+        if (l) l.classList.toggle('selected', purpleAccents);
+    }
+    function updatePurple() { purpleAccents = document.getElementById('chk-opt-purple').checked; applyPurple(); saveState(); }
+    function colourAccents(root) {
+        var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
+        while ((n = w.nextNode())) if (/[áéíóúÁÉÍÓÚ]/.test(n.nodeValue) && !n.parentNode.closest('.acc, button, select')) list.push(n);
+        list.forEach(function(t) {
+            var box = document.createElement('span');
+            box.innerHTML = escapeHtml(t.nodeValue).replace(/[áéíóúÁÉÍÓÚ]/g, '<span class="acc">$&</span>');
+            t.parentNode.replaceChild(box, t);
+        });
+        // white inside coloured text, purple inside white or grey text
+        root.querySelectorAll('.acc').forEach(function(a) {
+            var c = getComputedStyle(a.parentNode).color.match(/\d+/g).slice(0, 3).map(Number);
+            a.classList.toggle('on-colour', Math.max.apply(null, c) - Math.min.apply(null, c) > 80);
+        });
+    }
+    ['verb-subject-display', 'verb-prompt-display', 'verb-sub-display', 'verb-stem-warning-badge', 'feedback-message', 'view-review'].forEach(function(id) {
+        var el = document.getElementById(id);
+        new MutationObserver(function() { colourAccents(el); }).observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
+    });
+
     function saveState() {
         try {
             if (isLoadingState) return;
@@ -1402,7 +1438,7 @@
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
                 cardUniverseTotal: masterVerbDictionary.length * 6 * subjectPronounsArray.length,
-                mistakes: mistakeLog, cardHistory: cardHistory, regularOnly: regularOnly
+                mistakes: mistakeLog, cardHistory: cardHistory, regularOnly: regularOnly, purpleAccents: purpleAccents
             };
             localStorage.setItem('spa_verbs_state', JSON.stringify(state));
         } catch (e) {}
@@ -1416,6 +1452,7 @@
             var state = JSON.parse(raw);
             // v5: load your progress first, so a hiccup in the settings below can never cost you your history
             try {
+                if (typeof state.purpleAccents === "boolean") { purpleAccents = state.purpleAccents; applyPurple(); }
                 if (state.stats) {
                     totalCorrect = state.stats.correct || 0;
                     totalQuestions = state.stats.total || 0;
@@ -1596,7 +1633,7 @@
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
         try { localStorage.removeItem('spa_verbs_state'); } catch (e) {}
         totalCorrect = 0; totalQuestions = 0; currentStreak = 0;
-        mistakeLog = []; knownCards = {}; cardHistory = {}; regularOnly = false;
+        mistakeLog = []; knownCards = {}; cardHistory = {}; regularOnly = false; purpleAccents = true; applyPurple();
         reviewTab = "pending"; guideTab = "user";
         knownMode = "adaptive"; playMode = false; autoPinThreshold = 3; accentMode = "lenient";
         pinnedInRotation = true;
