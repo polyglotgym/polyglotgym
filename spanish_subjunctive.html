@@ -420,7 +420,8 @@
 
                 <div class="guide-section-header">The Tenses</div>
 
-                <div class="guide-subsection" style="margin-top: 0;">Present subjunctive</div>
+                <p>Each tense has its own opener. Tap the full sentence on an answer to hear it: <em>Es importante que</em> (present: doubt, wish, emotion), <em>Ojalá</em> + imperfect (a wish about something unreal or unlikely), <em>Es posible que</em> + present perfect (a past event that matters now), <em>Ojalá</em> + pluperfect (a wish that the past had been different).</p>
+                <div class="guide-subsection">Present subjunctive</div>
                 <p>The workhorse. Used for present or future uncertainty: <em>Quiero que hables</em> ("I want you to speak"). Forms from the yo-form of the present indicative, with "opposite vowel" endings: -ar verbs take e-endings (hable), -er/-ir verbs take a-endings (coma, viva). Stem changes follow the boot pattern. Irregular yo-forms carry over (tengo → tenga) — except for the five verbs whose subjunctive is entirely irregular (ser, estar, ir, saber, dar).</p>
 
                 <div class="guide-subsection">Imperfect subjunctive</div>
@@ -1051,8 +1052,19 @@
     var TRIGGERS = { subj_pres: ["Es importante que", "It\u2019s important that"], subj_impf: ["Ojal\u00e1", "If only"],
                      subj_pp: ["Es posible que", "It\u2019s possible that"], subj_plu: ["Ojal\u00e1", "If only"] };
     function spanishTrigger(card) {
-        var who = { yo: "yo", tu: "t\u00fa", el: "\u00e9l/ella", nosotros: "nosotros", vosotros: "vosotros", ellos: "ellos/ellas" };
-        return TRIGGERS[card.tense][0] + " " + who[card.pronoun] + " ___";
+        return TRIGGERS[card.tense][0] + " ___";
+    }
+    function sentenceHtml(card) {
+        return "<span onclick=\"speakSentence();\" title=\"Hear the sentence\" style=\"display:block; cursor:pointer; margin-top:0.4rem; font-size:1.15rem; color:var(--text-main);\"><strong>" +
+            TRIGGERS[card.tense][0] + " <span style=\"color:var(--accent);\">" + computeFullWord(card) + "</span></strong> \uD83D\uDD0A</span>" +
+            "<em style=\"display:block; color:var(--text-main);\">" + buildEnglishGloss(card) + "</em>";
+    }
+    function speakSentence() {
+        if (!currentClockObj) return;
+        cancelPendingInfinitive();
+        var u = new SpeechSynthesisUtterance(TRIGGERS[currentClockObj.tense][0] + " " + computeFullWord(currentClockObj));
+        u.lang = "es-ES"; u.rate = 0.8;
+        speakNow(u);
     }
     function buildEnglishGloss(card) {
         var entry = masterVerbDictionary.filter(function(v) { return v.verb === card.verb; })[0];
@@ -2056,11 +2068,11 @@
         var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br>" + speakIcon + " " + buildAnswerLine(currentClockObj) + "<br><small>" + currentClockObj.verb + " = " + currentClockObj.meaning + "</small>" + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br>" + sentenceHtml(currentClockObj) + "<br><small>" + currentClockObj.verb + " = " + currentClockObj.meaning + "</small>" + logUpdateMessage(logResult) + unpinHtml;
             setTimeout(speakSpanishPrompt, 200);
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>" + speakIcon + " " + buildAnswerLine(currentClockObj) + "<br><small>" + currentClockObj.verb + " • " + tenseFullNames[currentClockObj.tense] + "</small>" + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>" + sentenceHtml(currentClockObj) + "<br><small>" + currentClockObj.verb + " • " + tenseFullNames[currentClockObj.tense] + "</small>" + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentClockObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
             setTimeout(speakSpanishPrompt, 200);
@@ -2097,7 +2109,7 @@
         var aspect = tenseAspectNote(currentClockObj.tense);
         var twin = (currentClockObj.pronoun === "yo" || currentClockObj.pronoun === "el") && fullWord !== "" && currentQuizDirection === "write";
         var html = (twin ? "Yo / Él / Ella (same form) • " : "") + subjectLabelsFullMap[currentClockObj.pronoun] + " • " + tenseFullNames[currentClockObj.tense] + " • " + currentClockObj.verb + " (" + currentClockObj.meaning + ")";
-        if (gloss) html += "<br><span style='color:var(--text-main); font-style:italic;'>\"" + gloss + "\"</span> <span style='color:var(--text-muted); font-size:0.85rem;'>— " + aspect + "</span>";
+        html += sentenceHtml(currentClockObj);
         subDisplay.innerHTML = html;
         document.getElementById('speak-btn').style.display = "block";
         setTimeout(speakSpanishPrompt, 150);
