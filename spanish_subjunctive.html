@@ -175,6 +175,9 @@
         }
         .hidden-during-feedback { display: none !important; }
             .text-input { min-width: 0; }
+        .acc { color: #c084fc; }
+        .acc.on-colour { color: #ffffff; }
+        body.no-purple .acc { color: inherit; }
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
@@ -335,6 +338,7 @@
         <p class="mode-hint"><strong>Show verb/tense on question card:</strong> when off, the Spanish metadata line (verb, tense, meaning) is hidden in Production mode. The English gloss and subject label stay. Auto-speak infinitive and hints still fire. Listening mode ignores this setting.</p>
 
         <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+            <label class="checkbox-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()"> Colour accented letters</label>
             <label class="row-label selected" id="lbl-opt-auto-speak-inf"><input type="checkbox" id="chk-opt-auto-speak-inf" checked onchange="updateAutoSpeakInfinitive()">Auto-speak infinitive</label>
         </div>
 
@@ -376,6 +380,8 @@
         <p class="mode-hint">Your progress lives only in this browser. Save a backup file now and then: clearing the browser's data, or moving to a new phone, would otherwise erase it.</p>
 
         <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
+    </div>
+
     </div>
 
     <div id="view-guide" style="display: none;">
@@ -506,6 +512,8 @@
                 <div class="guide-section-header">Final Note</div>
                 <p>This app drills the <strong>four subjunctive tenses</strong>. Not covered: the <code>-se</code> variant of the imperfect subjunctive (hablase — see conjugation tables), the future subjunctive (fuere — archaic, only legal texts), or the imperative (a separate mood). Sentence-level <em>trigger selection</em> — deciding whether a clause needs subjunctive at all — is a separate skill and a separate app's worth of content. Use this to get the forms automatic; use the trigger-phrase reference in the Conjugation Tables to recognise when to reach for them.</p>
                 <p><strong>Complete the deck</strong> — all 936 cards known (including the pluperfect tier), nothing pending, nothing pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
+                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Coloured accents</h3>
+                <p>Accented vowels are coloured on the question card, in answers and in Reviews: purple in white or grey text, white in coloured text. Switch it off with <strong>Colour accented letters</strong> in Options. The box you type in stays plain.</p>
             </div>
 
             <div id="guide-conj-content" style="display: none;">
@@ -619,7 +627,6 @@
             <button id="clear-bucket-known-btn" onclick="clearPinnedToKnown()" style="display: none;">✅ Clear → Known</button>
             <button id="copy-pinned-btn" onclick="copyPinnedToClipboard()" style="display: none;">📋 Copy</button>
         </div>
-    </div>
 
 </div>
 
@@ -926,6 +933,33 @@
     var cardHistory = {};
     var isLoadingState = false;
     var regularOnly = false;
+
+    var purpleAccents = true;
+    function applyPurple() {
+        document.body.classList.toggle('no-purple', !purpleAccents);
+        var c = document.getElementById('chk-opt-purple'), l = document.getElementById('lbl-opt-purple');
+        if (c) c.checked = purpleAccents;
+        if (l) l.classList.toggle('selected', purpleAccents);
+    }
+    function updatePurple() { purpleAccents = document.getElementById('chk-opt-purple').checked; applyPurple(); saveState(); }
+    function colourAccents(root) {
+        var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
+        while ((n = w.nextNode())) if (/[áéíóúÁÉÍÓÚ]/.test(n.nodeValue) && !n.parentNode.closest('.acc, button, select')) list.push(n);
+        list.forEach(function(t) {
+            var box = document.createElement('span');
+            box.innerHTML = escapeHtml(t.nodeValue).replace(/[áéíóúÁÉÍÓÚ]/g, '<span class="acc">$&</span>');
+            t.parentNode.replaceChild(box, t);
+        });
+        // white inside coloured text, purple inside white or grey text
+        root.querySelectorAll('.acc').forEach(function(a) {
+            var c = getComputedStyle(a.parentNode).color.match(/\d+/g).slice(0, 3).map(Number);
+            a.classList.toggle('on-colour', Math.max.apply(null, c) - Math.min.apply(null, c) > 80);
+        });
+    }
+    ['verb-subject-display', 'verb-prompt-display', 'verb-sub-display', 'verb-stem-warning-badge', 'verb-track-badge', 'feedback-message', 'view-review'].forEach(function(id) {
+        var el = document.getElementById(id);
+        new MutationObserver(function() { colourAccents(el); }).observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
+    });
 
     function escapeHtml(s) {
         return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1358,7 +1392,8 @@
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
                 cardUniverseTotal: masterVerbDictionary.length * 4 * subjectPronounsArray.length,
-                mistakes: mistakeLog, cardHistory: cardHistory, regularOnly: regularOnly
+                mistakes: mistakeLog, cardHistory: cardHistory, regularOnly: regularOnly,
+                purpleAccents: purpleAccents
             };
             localStorage.setItem('spa_verbs_subjunctive_state', JSON.stringify(state));
         } catch (e) {}
@@ -1381,6 +1416,7 @@
                 if (state.cardHistory && typeof state.cardHistory === "object") cardHistory = state.cardHistory;
                 if (Array.isArray(state.mistakes)) { mistakeLog = state.mistakes; migrateLog(); }
             } catch (eData) {}
+            if (typeof state.purpleAccents === 'boolean') { purpleAccents = state.purpleAccents; applyPurple(); }
             if (typeof state.regularOnly === 'boolean') {
                 regularOnly = state.regularOnly;
                 var chkReg = document.getElementById('chk-opt-regularonly');
@@ -1553,7 +1589,7 @@
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
         try { localStorage.removeItem('spa_verbs_subjunctive_state'); } catch (e) {}
         totalCorrect = 0; totalQuestions = 0; currentStreak = 0;
-        mistakeLog = []; knownCards = {}; cardHistory = {}; regularOnly = false;
+        mistakeLog = []; knownCards = {}; cardHistory = {}; regularOnly = false; purpleAccents = true; applyPurple();
         reviewTab = "pending"; guideTab = "user";
         knownMode = "adaptive"; playMode = false; autoPinThreshold = 3; accentMode = "lenient";
         pinnedInRotation = true;
