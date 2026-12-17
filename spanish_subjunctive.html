@@ -309,6 +309,8 @@
             <option value="9999" id="deck-size-full-option">All selected cards</option>
         </select>
 
+        <div class="settings-section-header">Display</div><div class="row-grid"><label class="row-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()">Colour accented letters</label></div>
+
         <div class="settings-section-header">Answering</div>
 
         <div class="grid-header-label">Production Input Method:</div>
@@ -338,7 +340,6 @@
         <p class="mode-hint"><strong>Show verb/tense on question card:</strong> when off, the Spanish metadata line (verb, tense, meaning) is hidden in Production mode. The English gloss and subject label stay. Auto-speak infinitive and hints still fire. Listening mode ignores this setting.</p>
 
         <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
-            <label class="checkbox-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()"> Colour accented letters</label>
             <label class="row-label selected" id="lbl-opt-auto-speak-inf"><input type="checkbox" id="chk-opt-auto-speak-inf" checked onchange="updateAutoSpeakInfinitive()">Auto-speak infinitive</label>
         </div>
 

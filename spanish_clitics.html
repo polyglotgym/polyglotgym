@@ -343,6 +343,8 @@
             <option value="9999" id="deck-size-full-option">All selected cards (180)</option>
         </select>
 
+        <div class="settings-section-header">Display</div><div class="row-grid"><label class="row-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()">Colour accented letters</label></div>
+
         <div class="settings-section-header">Answering</div>
 
         <div class="grid-header-label">Production Input Method:</div>
@@ -375,7 +377,6 @@
         <p class="mode-hint">Lenient: compralo passes for cómpralo.</p>
 
         <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
-            <label class="checkbox-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()"> Colour accented letters</label>
             <label class="row-label selected" id="lbl-opt-auto-speak"><input type="checkbox" id="chk-opt-auto-speak" checked onchange="updateAutoSpeak()">Auto-speak Spanish</label>
         </div>
         <p class="mode-hint">Plays the Spanish <em>answer</em> after checking. Comprehension prompt audio is set separately by Prompt Mode.</p>
