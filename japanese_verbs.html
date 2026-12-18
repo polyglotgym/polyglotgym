@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Japanese Verbs</title>
+<title>Japanese Verbs (v2)</title>
 <style>
 :root {
     --bg-color: #0a1018;
@@ -19,7 +19,7 @@
     --purple: #a855f7;
 }
 :root { font-size: 17px; }
-html { scrollbar-gutter: stable; }
+html { scrollbar-gutter: stable; scroll-padding-top: 4rem; }
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 1rem;
@@ -63,7 +63,7 @@ h1 { font-size: 1.4rem; margin-top: 0; text-align: center; color: var(--accent);
 .prompt-sub { font-size: 1.15rem; color: var(--accent); font-weight: 500; margin-top: 0.5rem; min-height: 1.6rem; overflow-wrap: break-word; }
 .sub-badge { font-size: 0.75rem; font-weight: bold; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 0.5rem; }
 .input-group { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-input.text-input { flex: 1; padding: 0.75rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); background-color: rgba(0,0,0,0.3); color: var(--text-main); font-size: 1.05rem; outline: none; text-align: center; }
+input.text-input { flex: 1; min-width: 0; padding: 0.75rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); background-color: rgba(0,0,0,0.3); color: var(--text-main); font-size: 1.05rem; outline: none; text-align: center; }
 input.text-input:focus { border-color: var(--accent); }
 .feedback { padding: 1rem; border-radius: 0.5rem; margin-top: 1rem; font-size: 0.95rem; line-height: 1.5; }
 .correct-box { background-color: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: #34d399; }
@@ -158,6 +158,26 @@ input.text-input:focus { border-color: var(--accent); }
     .prompt-main { font-size: 1.8rem !important; }
 }
 .hidden-during-feedback { display: none !important; }
+
+/* v2 layout: Progress strip pinned at top while drilling; phone layout buttons low */
+.score-board-progress-row { position: sticky; top: 0; z-index: 20; background-color: #0d1620; box-shadow: 0 6px 12px -6px rgba(0,0,0,0.8); padding-left: 2.6rem; padding-right: 2.6rem; }
+body:has(#shutter-header-area.collapsed) #drawer-toggle-btn,
+body:has(#shutter-header-area.collapsed) #filter-status-line,
+body:has(#shutter-header-area.collapsed) #settings-drawer,
+body:has(#shutter-header-area.collapsed) .portal-shortcut-bar,
+body:has(#shutter-header-area.collapsed) footer { display: none !important; }
+body:has(#shutter-header-area.collapsed):has(.completion-actions) .portal-shortcut-bar { display: flex !important; }
+body:has(#shutter-header-area.collapsed):has(.completion-actions) footer { display: block !important; }
+body:has(#shutter-header-area.collapsed) .score-board { display: none !important; }
+body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radius: 0.5rem; border-top: 1px solid var(--border); }
+@media (max-width: 550px) {
+    .quiz-stage { display: flex; flex-direction: column; }
+    .quiz-stage > * { flex-shrink: 0; }
+    body:has(#shutter-header-area.collapsed) .quiz-stage { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
+    body:has(#shutter-header-area.collapsed) #panel-write-mode,
+    body:has(#shutter-header-area.collapsed) #start-btn-container,
+    body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
+}
 </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
@@ -177,6 +197,7 @@ input.text-input:focus { border-color: var(--accent); }
     </div>
 
     <div id="view-quiz">
+        <div class="quiz-stage">
         <div class="score-board">
             <div class="score-item">Correct: <span id="score-correct">0</span></div>
             <div class="score-item">Checked: <span id="score-total">0</span></div>
@@ -190,7 +211,7 @@ input.text-input:focus { border-color: var(--accent); }
             <div class="score-item" id="progress-box">Progress: <span id="deck-progress">0</span> / <span id="deck-total">--</span><span id="review-status-label"></span></div>
             <button onclick="openOptionsPanel();" class="score-board-gear-btn">⚙️</button>
         </div>
-        
+
         <div class="question-box">
             <div id="verb-badge-container" style="display: flex; gap: 0.5rem; margin-bottom: 0.4rem;">
                 <span id="verb-class-badge" class="class-badge class-godan">Godan</span>
@@ -207,7 +228,7 @@ input.text-input:focus { border-color: var(--accent); }
 
         <div id="panel-read-mode">
             <div class="input-group">
-                <input type="text" class="text-input" id="user-input" placeholder="Type kanji, hiragana, or romaji..." autocomplete="off" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
+                <input type="text" class="text-input" id="user-input" placeholder="Kanji, kana or romaji" autocomplete="off" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
                 <button id="submit-btn" style="background-color: var(--accent); color: #0a1018; font-weight: bold; border: none; border-radius: 0.5rem; padding: 0 1.5rem; cursor: pointer;" onclick="checkAnswer();">Check</button>
             </div>
         </div>
@@ -234,6 +255,7 @@ input.text-input:focus { border-color: var(--accent); }
                 <button class="next-btn" id="next-btn" onclick="handleNextWorkflow()">Next Verb →</button>
                 <button class="next-btn" id="undo-btn" onclick="executeUndoAction()" style="flex: 1; background-color: var(--warning); color: #0a1018;">← Undo</button>
             </div>
+        </div>
         </div>
     </div>
 
@@ -370,6 +392,13 @@ input.text-input:focus { border-color: var(--accent); }
 
         <div class="settings-section-header">Progress</div>
 
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
+            <button onclick="saveBackup();" style="flex: 1; padding: 0.45rem; background: none; color: var(--accent); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold;">💾 Save backup</button>
+            <button onclick="chooseBackupFile();" style="flex: 1; padding: 0.45rem; background: none; color: var(--accent); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold;">📂 Restore backup</button>
+        </div>
+        <input type="file" id="backup-file-input" accept=".json,application/json" style="display: none;" onchange="restoreBackupFile(this.files[0])">
+        <p class="mode-hint">Your progress lives only in this browser. Save a backup file now and then: clearing the browser's data, or moving to a new phone, would otherwise erase it.</p>
+
         <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
     </div>
 
@@ -431,21 +460,25 @@ input.text-input:focus { border-color: var(--accent); }
                 <div class="guide-section-header">The Settings</div>
 
                 <div class="guide-subsection" style="margin-top: 0;">Adaptive vs Full Sweep</div>
-                <p><strong>Adaptive</strong> (default) draws from Active + Pending + Pinned, skipping Known. <strong>Full Sweep</strong> draws from everything, useful for a check-up. Failing a Known card in Sweep demotes it back to Pending.</p>
+                <p><strong>Adaptive</strong> (default) draws from Active + Pending + Pinned, skipping Known. <strong>Full Sweep</strong> draws from everything, useful for a check-up. Failing a Known card in Sweep demotes it back to Pending. Sweep also leans toward your weak spots: a card you have missed before is picked up to five times as often as one you never missed. (The app builds this miss history from this version onward.)</p>
 
                 <div class="guide-subsection">Pinned cards in rotation</div>
                 <p>By default, pinned cards appear in Adaptive sessions just like Active and Pending cards. If you'd rather complete the main deck without the watchlist taking up session slots, turn off <strong>Pinned cards in rotation</strong> in Options. Pinned cards will then be excluded from Adaptive sessions until you re-enable the toggle.</p>
                 <p><strong>Full Sweep is unaffected</strong> — it remains literally everything, pinned or not, so the toggle never hides a card from a check-up drill. Explicit drills (Drill Pinned, Drill All Reviews, or the Pinned-tab Drill) also ignore the toggle: they always draw what you asked for.</p>
                 <p><strong>⚠️ Caveat with auto-pin.</strong> If pinned rotation is off and auto-pin is enabled, wrong answers will silently disappear into the Pinned pile after the threshold. Watch the Reviews badge, or re-enable the toggle periodically.</p>
 
-                <div class="guide-subsection">Production vs acoustic</div>
+                <div class="guide-subsection">Production vs listening</div>
                 <ul style="margin: 0.5rem 0 0.75rem 0; padding-left: 1.2rem;">
-                    <li><strong>Production Lane</strong> — you see the verb and form, you type the answer.</li>
-                    <li><strong>Acoustic Lane</strong> — you hear the conjugated form, you identify the form. Then self-assess (honour).</li>
+                    <li><strong>Production</strong> — you see the verb and form, you type the answer.</li>
+                    <li><strong>Listening</strong> — you hear the conjugated form, you identify the form. Then self-assess (honour).</li>
                 </ul>
 
                 <div class="guide-subsection">Filters</div>
                 <p>You can filter by <strong>verb ending class</strong> (nine godan ending types, ichidan, irregular) and by <strong>form tier</strong> (three tiers of increasing complexity). You can also <strong>isolate a single verb</strong> for targeted practice.</p>
+
+                <div class="guide-subsection">Deck size</div>
+                <p>Change the deck size in the drawer for shorter or longer sessions — 15 is a good default; 50 makes a focused study block.</p>
+                <p><strong>All selected cards (N)</strong> drills every card that matches your current filters, whatever the count. N updates as you change filters, so you can see the size of the drill before you start. In Adaptive mode, known cards are skipped — the number you actually drill may be lower than N. If pinned rotation is off, pinned cards are skipped too. Switch to Full Sweep if you want to see every one.</p>
 
                 <div class="guide-section-header">Drilling</div>
 
@@ -460,8 +493,11 @@ input.text-input:focus { border-color: var(--accent); }
                 <div class="guide-subsection">Hotkeys</div>
                 <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode), <strong>Ctrl+Z</strong> to undo the last answer.</p>
 
+                <div class="guide-subsection">Backing up your progress</div>
+                <p>Your progress is stored only in this browser. Clearing the browser's data, or moving to a new phone, would erase it. In Options, <strong>Save backup</strong> downloads a small file and <strong>Restore backup</strong> loads one back in, replacing the current progress. Save one now and then.</p>
+
                 <div class="guide-subsection">Unpinning inline</div>
-                <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo does <em>not</em> re-pin the card (log changes aren't undone, by design).</p>
+                <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo puts the card back exactly as it was before you answered it, which includes re-pinning it.</p>
 
                 <div class="guide-subsection">Copying the Pinned list</div>
                 <p>On the Pinned tab in Reviews, the <strong>📋 Copy</strong> button dumps the whole pinned list to your clipboard as tab-separated text (headers + one row per card: Prompt, Correct, Last wrong, Fails). Paste into any spreadsheet for offline study.</p>
@@ -610,6 +646,8 @@ var totalQuestions = 0;
 var currentStreak = 0;
 var mistakeLog = [];
 var knownCards = {};
+var cardHistory = {};
+var isLoadingState = false;
 var currentSessionDeck = [];
 var activeCardIndex = 0;
 var coreDeckOriginalCount = 0;
@@ -645,6 +683,60 @@ function cancelPendingSpeak() {
         clearTimeout(pendingSpeakTimer);
         pendingSpeakTimer = null;
     }
+}
+
+function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function speakNow(utterance) {
+    var synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending) {
+        synth.cancel();
+        setTimeout(function() { synth.speak(utterance); }, 80);
+    } else {
+        synth.speak(utterance);
+    }
+}
+
+function recordCardHistory(key, isCorrect) {
+    var h = cardHistory[key];
+    if (!h) { h = { seen: 0, missed: 0 }; cardHistory[key] = h; }
+    h.seen++;
+    if (!isCorrect) { h.missed++; h.lastMiss = Date.now(); }
+}
+
+function cardWeight(card) {
+    var key = cardKey(card);
+    var h = cardHistory[key];
+    var misses = h ? (h.missed || 0) : 0;
+    var e = findLogEntry(key);
+    if (e && (e.failCount || 0) > misses) misses = e.failCount;
+    return 1 + Math.min(misses, 4);
+}
+
+function weightedShuffle(deck) {
+    var keyed = deck.map(function(c) { return { c: c, k: Math.pow(Math.random(), 1 / cardWeight(c)) }; });
+    keyed.sort(function(a, b) { return b.k - a.k; });
+    return keyed.map(function(x) { return x.c; });
+}
+
+function captureUndoSnapshot() {
+    return {
+        mistakeLog: JSON.stringify(mistakeLog), knownCards: JSON.stringify(knownCards),
+        cardHistory: JSON.stringify(cardHistory), first: JSON.stringify(sessionFirstAttempts),
+        sessionCorrect: sessionCorrect, sessionTotal: sessionTotal, sessionCurrentStreak: sessionCurrentStreak,
+        sessionBestStreak: sessionBestStreak, sessionRecoveredCount: sessionRecoveredCount, sessionKnownCount: sessionKnownCount
+    };
+}
+
+function restoreUndoSnapshot(s) {
+    if (!s) return;
+    mistakeLog = JSON.parse(s.mistakeLog); knownCards = JSON.parse(s.knownCards);
+    cardHistory = JSON.parse(s.cardHistory); sessionFirstAttempts = JSON.parse(s.first);
+    sessionCorrect = s.sessionCorrect; sessionTotal = s.sessionTotal; sessionCurrentStreak = s.sessionCurrentStreak;
+    sessionBestStreak = s.sessionBestStreak; sessionRecoveredCount = s.sessionRecoveredCount; sessionKnownCount = s.sessionKnownCount;
+    updateLogBadges();
 }
 
 // ============================================================
@@ -1163,6 +1255,7 @@ function handleLogUpdate(card, isCorrect, userInput) {
 
     if (!isFirstAttempt) return { mode: 'not-first-attempt' };
     sessionFirstAttempts[key] = isCorrect;
+    recordCardHistory(key, isCorrect);
 
     var result = { mode: 'no-change' };
 
@@ -1422,6 +1515,7 @@ function updateAutoPinHint() {
 // ============================================================
 function saveState() {
     try {
+        if (isLoadingState) return;
         var sizeSel = document.getElementById('deck-size-selector');
         var isolateSel = document.getElementById('verb-isolate-selector');
         var state = {
@@ -1444,21 +1538,77 @@ function saveState() {
             stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
             knownCards: knownCards,
             cardUniverseTotal: VERBS.length * FORMS.length,
+            cardHistory: cardHistory,
             mistakes: mistakeLog
         };
         localStorage.setItem('jap_verbs_state', JSON.stringify(state));
     } catch (e) {}
 }
 
+function saveBackup() {
+    saveState();
+    var raw = null;
+    try { raw = localStorage.getItem('jap_verbs_state'); } catch (e) {}
+    if (!raw) { alert("There is no progress to back up yet."); return; }
+    var wrapper = { app: "japanese-verbs", format: 1, savedAt: new Date().toISOString(), state: JSON.parse(raw) };
+    var blob = new Blob([JSON.stringify(wrapper)], { type: "application/json" });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = "japanese-verbs-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000);
+}
+
+function chooseBackupFile() {
+    var inp = document.getElementById('backup-file-input');
+    if (inp) { inp.value = ""; inp.click(); }
+}
+
+function restoreBackupFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+        var data;
+        try { data = JSON.parse(reader.result); } catch (e) { alert("That file couldn't be read as a backup."); return; }
+        if (!data || data.app !== "japanese-verbs" || !data.state || typeof data.state !== "object") { alert("That doesn't look like a Japanese Verbs backup file."); return; }
+        var s = data.state;
+        var nKnown = Object.keys(s.knownCards || {}).length;
+        var nLog = Array.isArray(s.mistakes) ? s.mistakes.length : 0;
+        var when = data.savedAt ? String(data.savedAt).slice(0, 10) : "date unknown";
+        if (!confirm("Restore this backup (saved " + when + ")?\n\nIt will replace your current progress with " + nKnown + " known cards and " + nLog + " cards in the review log.")) return;
+        try {
+            var current = localStorage.getItem('jap_verbs_state');
+            if (current) localStorage.setItem('jap_verbs_state_before_restore', current);
+            localStorage.setItem('jap_verbs_state', JSON.stringify(s));
+        } catch (e) { alert("Couldn't write the restored progress."); return; }
+        location.reload();
+    };
+    reader.readAsText(file);
+}
+
 function loadState() {
+    isLoadingState = true;
+    var raw = null;
     try {
         // Legacy migration: if old jpn_ key exists and jap_ doesn't, copy forward.
         if (!localStorage.getItem('jap_verbs_state') && localStorage.getItem('jpn_verbs_state')) {
             localStorage.setItem('jap_verbs_state', localStorage.getItem('jpn_verbs_state'));
         }
-        var raw = localStorage.getItem('jap_verbs_state');
+        raw = localStorage.getItem('jap_verbs_state');
         if (!raw) return;
         var state = JSON.parse(raw);
+
+        // Load your progress first, so a hiccup in the settings below can never cost you your history
+        try {
+            if (state.stats) {
+                totalCorrect = state.stats.correct || 0;
+                totalQuestions = state.stats.total || 0;
+                currentStreak = state.stats.streak || 0;
+            }
+            if (state.knownCards && typeof state.knownCards === "object") knownCards = state.knownCards;
+            if (state.cardHistory && typeof state.cardHistory === "object") cardHistory = state.cardHistory;
+            if (Array.isArray(state.mistakes)) { mistakeLog = state.mistakes; migrateLog(); }
+        } catch (eData) {}
 
         if (state.filters) {
             for (var k in state.filters) {
@@ -1596,25 +1746,15 @@ function loadState() {
             });
         }
 
-        if (state.stats) {
-            totalCorrect = state.stats.correct || 0;
-            totalQuestions = state.stats.total || 0;
-            currentStreak = state.stats.streak || 0;
-        }
-
-        if (Array.isArray(state.mistakes)) {
-            mistakeLog = state.mistakes;
-            migrateLog();
-        }
-        if (state.knownCards && typeof state.knownCards === "object") {
-            knownCards = state.knownCards;
-        }
-
         updateScoreboard();
         updateLogBadges();
         updatePlayModePill();
         updateAutoPinHint();
-    } catch (e) {}
+    } catch (e) {
+        try { if (raw) localStorage.setItem('jap_verbs_state_unreadable', raw); } catch (e2) {}
+    } finally {
+        isLoadingState = false;
+    }
 }
 
 // ============================================================
@@ -1727,6 +1867,7 @@ function resetAllProgress() {
     currentStreak = 0;
     mistakeLog = [];
     knownCards = {};
+    cardHistory = {};
     reviewTab = "pending";
     knownMode = "adaptive";
     playMode = false;
@@ -1805,7 +1946,7 @@ function resetAllProgress() {
     var drawer = document.getElementById('settings-drawer');
     var btn = document.getElementById('drawer-toggle-btn');
     if (drawer) drawer.style.display = "none";
-    if (btn) btn.innerText = "Customise Drill Settings ▾";
+    if (btn) btn.innerText = "⚙️ Options & Filters ▾";
 
     updateScoreboard();
     updateLogBadges();
@@ -1826,7 +1967,7 @@ function switchView(target) {
     var drawer = document.getElementById('settings-drawer');
     var btn = document.getElementById('drawer-toggle-btn');
     if (drawer) drawer.style.display = "none";
-    if (btn) btn.innerText = "Customise Drill Settings ▾";
+    if (btn) btn.innerText = "⚙️ Options & Filters ▾";
 
     var shutter = document.getElementById('shutter-header-area');
     if (shutter) shutter.classList.remove('collapsed');
@@ -2028,6 +2169,7 @@ function startSession() {
     if (currentSessionDeck.length === 0) return;
     sessionStarted = true;
     document.getElementById('start-btn-container').style.display = "none";
+    collapseHeaderShutter();
     applyPanelVisibility();
     updateDrillPill();
     generateQuestion();
@@ -2056,7 +2198,7 @@ function toggleSettingsDrawer() {
     var btn = document.getElementById('drawer-toggle-btn');
     if (drawer.style.display === "block") {
         drawer.style.display = "none";
-        btn.innerText = "Customise Drill Settings ▾";
+        btn.innerText = "⚙️ Options & Filters ▾";
     } else {
         drawer.style.display = "block";
         btn.innerText = "Close Options ▴";
@@ -2112,11 +2254,15 @@ function initSessionDeck() {
         }
     }
 
-    for (var i = currentSessionDeck.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var temp = currentSessionDeck[i];
-        currentSessionDeck[i] = currentSessionDeck[j];
-        currentSessionDeck[j] = temp;
+    if (knownMode === "sweep") {
+        currentSessionDeck = weightedShuffle(currentSessionDeck);
+    } else {
+        for (var i = currentSessionDeck.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var temp = currentSessionDeck[i];
+            currentSessionDeck[i] = currentSessionDeck[j];
+            currentSessionDeck[j] = temp;
+        }
     }
 
     var sizeSel = document.getElementById('deck-size-selector');
@@ -2170,7 +2316,7 @@ function speakLogEntry(entryIndex) {
         return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('ja');
     });
     if (googleJapanese) utterance.voice = googleJapanese;
-    window.speechSynthesis.speak(utterance);
+    speakNow(utterance);
 }
 
 function drillFromLog(bucket) {
@@ -2368,7 +2514,7 @@ function speakJapanesePrompt() {
         return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('ja');
     });
     if (googleJapanese) utterance.voice = googleJapanese;
-    window.speechSynthesis.speak(utterance);
+    speakNow(utterance);
 }
 
 function buildAnswerDisplay(card) {
@@ -2398,6 +2544,7 @@ function checkAnswer() {
     document.getElementById('submit-btn').disabled = true;
     inputField.disabled = true;
 
+    var undoSnap = captureUndoSnapshot();
     totalQuestions++;
     sessionTotal++;
 
@@ -2406,6 +2553,7 @@ function checkAnswer() {
     var isCorrect = accepted.indexOf(normInput) !== -1;
 
     userActionHistory.push({
+        undoSnapshot: undoSnap,
         streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
         activeCardIndexBefore: activeCardIndex, wasMistakeLogged: !isCorrect,
         wasCardPushed: !isCorrect, cardObjectSnapshot: Object.assign({}, currentClockObj)
@@ -2491,6 +2639,7 @@ function revealVerbAnswer() {
 }
 
 function assessHonour(isCorrect) {
+    var undoSnap = captureUndoSnapshot();
     totalQuestions++;
     sessionTotal++;
 
@@ -2499,6 +2648,7 @@ function assessHonour(isCorrect) {
     document.getElementById('honour-system-controls').style.display = "none";
 
     userActionHistory.push({
+        undoSnapshot: undoSnap,
         streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
         activeCardIndexBefore: activeCardIndex, wasMistakeLogged: !isCorrect, wasCardPushed: !isCorrect,
         cardObjectSnapshot: Object.assign({}, currentClockObj)
@@ -2517,15 +2667,14 @@ function assessHonour(isCorrect) {
     var yoursLabel = currentQuizDirection === 'read' ? "[Honour System Miss]" : "[Acoustic Self-Assessed Miss]";
     var logResult = handleLogUpdate(currentClockObj, isCorrect, isCorrect ? "" : yoursLabel);
 
-    var displayTarget = buildAnswerDisplay(currentClockObj);
     var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
 
     if (isCorrect) {
         feedbackMessage.className = "feedback correct-box";
-        feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍<br>Form was <strong>" + displayTarget + "</strong>." + logUpdateMessage(logResult) + unpinHtml;
+        feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + logUpdateMessage(logResult) + unpinHtml;
     } else {
         feedbackMessage.className = "feedback incorrect-box";
-        feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚<br>Target was <strong>" + displayTarget + "</strong>." + logUpdateMessage(logResult) + unpinHtml;
+        feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + logUpdateMessage(logResult) + unpinHtml;
         currentSessionDeck.push(Object.assign({}, currentClockObj));
         document.getElementById('deck-total').innerText = currentSessionDeck.length;
     }
@@ -2598,6 +2747,7 @@ function executeUndoAction() {
     totalCorrect = previousState.correctBefore;
     totalQuestions = previousState.questionsBefore;
     activeCardIndex = previousState.activeCardIndexBefore;
+    restoreUndoSnapshot(previousState.undoSnapshot);
     if (previousState.wasCardPushed) {
         currentSessionDeck.pop();
         document.getElementById('deck-total').innerText = currentSessionDeck.length;
@@ -2839,9 +2989,9 @@ function renderLogTable(container, entries, bucket) {
         var entryIndex = mistakeLog.indexOf(item);
         var isPinned = item.status === "pinned";
         html += "<tr>";
-        html += "<td class='prompt-cell'>" + item.prompt + "</td>";
-        html += "<td class='correct-cell'>" + item.correct + "</td>";
-        html += "<td class='wrong-cell'>" + item.yours + "</td>";
+        html += "<td class='prompt-cell'>" + escapeHtml(item.prompt) + "</td>";
+        html += "<td class='correct-cell'>" + escapeHtml(item.correct) + "</td>";
+        html += "<td class='wrong-cell'>" + escapeHtml(item.yours) + "</td>";
         html += "<td class='fail-cell'>" + (item.failCount > 1 ? "×" + item.failCount : "") + "</td>";
         html += "<td class='actions-cell'>";
         html += "<button onclick='speakLogEntry(" + entryIndex + ")' title='Hear answer'>🔊</button>";
@@ -3004,48 +3154,6 @@ function clearActiveBucket() {
 }
 
 // ============================================================
-// AUDIT
-// ============================================================
-function auditCharacters() {
-    // Japanese-safe character set: hiragana, katakana, kanji, 長音, punctuation, romaji letters, digits
-    var allowed = /^[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\u30FC\u3001\u3002\u300C\u300D\u30FB\sa-zA-Z0-9]$/;
-    var issues = [];
-
-    function checkString(s, label) {
-        if (typeof s !== 'string' || !s) return;
-        for (var i = 0; i < s.length; i++) {
-            if (!allowed.test(s[i])) {
-                issues.push(label + ': "' + s[i] + '" (U+' + s.charCodeAt(i).toString(16).toUpperCase() + ')');
-            }
-        }
-    }
-
-    for (var i = 0; i < VERBS.length; i++) {
-        var v = VERBS[i];
-        var fields = ['kanjiStem', 'kanaStem', 'romajiStem', 'ending', 'display', 'displayKana'];
-        for (var j = 0; j < fields.length; j++) {
-            checkString(v[fields[j]], verbId(v) + '.' + fields[j]);
-        }
-    }
-
-    for (var id in IRREGULAR_FORMS) {
-        for (var formId in IRREGULAR_FORMS[id]) {
-            var forms = IRREGULAR_FORMS[id][formId];
-            for (var script in forms) {
-                checkString(forms[script], id + '.' + formId + '.' + script);
-            }
-        }
-    }
-
-    if (issues.length > 0) {
-        console.warn('auditCharacters(): ' + issues.length + ' issue(s) found:', issues);
-    } else {
-        console.log('auditCharacters(): passed.');
-    }
-    return issues;
-}
-
-// ============================================================
 // KEYBOARD
 // ============================================================
 document.addEventListener('keydown', function(event) {
@@ -3055,12 +3163,13 @@ document.addEventListener('keydown', function(event) {
     var isQuizView = document.getElementById('view-quiz').style.display !== 'none';
 
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
-        event.preventDefault();
-        executeUndoAction();
+        if (isQuizView && !(isTyping && !isFeedbackOpen)) { event.preventDefault(); executeUndoAction(); }
         return;
     }
 
     if (!isQuizView) return;
+
+    if (event.target && event.target.closest && event.target.closest('#settings-drawer')) return;
 
     if (!sessionStarted && !sessionComplete) {
         if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
@@ -3103,13 +3212,16 @@ document.addEventListener('keydown', function(event) {
 // ============================================================
 var touchStartX = 0;
 var touchStartY = 0;
+var touchIgnored = false;
 
 document.addEventListener('touchstart', function(e) {
     touchStartX = e.changedTouches[0].screenX;
     touchStartY = e.changedTouches[0].screenY;
+    touchIgnored = !!(e.target && e.target.closest && e.target.closest('#settings-drawer, .review-table, input, select, textarea'));
 }, { passive: true });
 
 document.addEventListener('touchend', function(e) {
+    if (touchIgnored || document.getElementById('view-quiz').style.display === 'none') return;
     var touchEndX = e.changedTouches[0].screenX;
     var touchEndY = e.changedTouches[0].screenY;
     var xDiff = touchEndX - touchStartX;
@@ -3148,7 +3260,6 @@ window.onload = function() {
     updateScoreboard();
     updatePlayModePill();
     updateAutoPinHint();
-    auditCharacters();
 };
 </script>
 <!-- polyglot-copyright -->
