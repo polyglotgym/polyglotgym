@@ -17,6 +17,7 @@
   --accent-es: #f59e0b;
   --accent-it: #22c55e;
   --accent-pt: #eab308;
+  --accent-fr: #4f8ef7;
 }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -158,6 +159,7 @@ h1 { font-size: 2rem; margin: 0; color: var(--text-main); letter-spacing: 0.5px;
 .section[data-lang="spanish"] h2 { color: var(--accent-es); border-color: rgba(245, 158, 11, 0.3); }
 .section[data-lang="italian"] h2 { color: var(--accent-it); border-color: rgba(34, 197, 94, 0.3); }
 .section[data-lang="portuguese"] h2 { color: var(--accent-pt); border-color: rgba(234, 179, 8, 0.3); }
+.section[data-lang="french"] h2 { color: var(--accent-fr); border-color: rgba(79, 142, 247, 0.3); }
 
 .apps-grid {
   display: grid;
@@ -188,6 +190,7 @@ h1 { font-size: 2rem; margin: 0; color: var(--text-main); letter-spacing: 0.5px;
 .app-card[data-lang="spanish"]:hover { border-color: var(--accent-es); }
 .app-card[data-lang="italian"]:hover { border-color: var(--accent-it); }
 .app-card[data-lang="portuguese"]:hover { border-color: var(--accent-pt); }
+.app-card[data-lang="french"]:hover { border-color: var(--accent-fr); }
 
 .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; gap: 0.5rem; }
 .app-title { font-size: 1.05rem; font-weight: bold; margin: 0; color: var(--text-main); }
@@ -205,6 +208,7 @@ h1 { font-size: 2rem; margin: 0; color: var(--text-main); letter-spacing: 0.5px;
 .badge.spanish  { background-color: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
 .badge.italian  { background-color: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
 .badge.portuguese { background-color: rgba(234, 179, 8, 0.12); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.3); }
+.badge.french { background-color: rgba(79, 142, 247, 0.12); color: #7aa9ff; border: 1px solid rgba(79, 142, 247, 0.3); }
 
 .desc { color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; margin: 0 0 1rem 0; }
 
@@ -223,6 +227,7 @@ h1 { font-size: 2rem; margin: 0; color: var(--text-main); letter-spacing: 0.5px;
 .app-card[data-lang="spanish"] .progress-fill { background-color: var(--accent-es); }
 .app-card[data-lang="italian"] .progress-fill { background-color: var(--accent-it); }
 .app-card[data-lang="portuguese"] .progress-fill { background-color: var(--accent-pt); }
+.app-card[data-lang="french"] .progress-fill { background-color: var(--accent-fr); }
 
 .stats-line {
   display: flex;
@@ -248,6 +253,7 @@ h1 { font-size: 2rem; margin: 0; color: var(--text-main); letter-spacing: 0.5px;
 .app-card[data-lang="spanish"] .footer-action { color: #fbbf24; }
 .app-card[data-lang="italian"] .footer-action { color: #4ade80; }
 .app-card[data-lang="portuguese"] .footer-action { color: #fde047; }
+.app-card[data-lang="french"] .footer-action { color: #7aa9ff; }
 
 .suite-summary {
   margin-top: 2rem;
@@ -302,6 +308,7 @@ footer {
     <button class="filter-btn" data-filter="spanish">Spanish</button>
     <button class="filter-btn" data-filter="italian">Italian</button>
     <button class="filter-btn" data-filter="portuguese">Portuguese</button>
+    <button class="filter-btn" data-filter="french">French</button>
   </div>
 
   <div class="suite-summary" id="suite-summary"></div>
@@ -423,6 +430,11 @@ const APPS = [
     lang: 'portuguese', badge: 'Numbers',
     desc: 'Number words from zero to a billion, including trap forms like vinte e um, duzentos, quinhentos, cem vs cento, and mil milhões for 10⁹. Both directions, plus year cards with trivia.',
     key: 'por_numbers_state' },
+
+  { file: 'french_verbs.html', title: 'Verb Conjugation Trainer',
+    lang: 'french', badge: 'Verbs',
+    desc: 'Thirty-five verbs across six tenses — présent, passé composé, imparfait, plus-que-parfait, futur simple, conditionnel. Includes être-verb agreement with a speaker-gender setting, spelling-change verbs, and strict/lenient accent modes.',
+    key: 'fra_verbs_state' },
 ];
 
 const LANG_LABELS = {
@@ -430,7 +442,8 @@ const LANG_LABELS = {
   russian:    'Russian',
   spanish:    'Spanish',
   italian:    'Italian',
-  portuguese: 'Portuguese'
+  portuguese: 'Portuguese',
+  french:     'French'
 };
 
 // ============================================================
@@ -520,7 +533,7 @@ function renderSections() {
     grouped[app.lang].push(app);
   });
 
-  const orderedLangs = ['japanese', 'russian', 'spanish', 'italian', 'portuguese'];
+  const orderedLangs = ['japanese', 'russian', 'spanish', 'italian', 'portuguese', 'french'];
   const summary = document.getElementById('suite-summary');
 
   orderedLangs.forEach(lang => {
