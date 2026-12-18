@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Italian Clitics</title>
+    <title>Italian Clitics (v5)</title>
     <style>
         :root {
             --bg-color: #071a0f;
@@ -23,8 +23,8 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             font-size: 1rem;
             background-color: var(--bg-color); color: var(--text-main);
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; overflow-x: hidden;
+            display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
+             margin: 0; padding: 20px; box-sizing: border-box; overflow-x: hidden;
             overflow-anchor: none;
         }
         .container {
@@ -139,6 +139,7 @@
         .trap-callout { background: rgba(245, 158, 11, 0.08); border-left: 3px solid var(--warning); padding: 0.75rem 1rem; border-radius: 0.25rem; margin: 0.75rem 0; font-size: 0.85rem; }
         .trap-callout strong { color: #fbbf24; }
 
+        /* === MOBILE FIXES === */
         @media (max-width: 550px) {
             .container { padding: 1rem; }
             .score-board {
@@ -165,7 +166,10 @@
                 font-size: 0.85rem;
                 position: relative;
             }
-            .score-board-progress-row .score-item { font-size: 0.9rem !important; text-align: center; }
+            .score-board-progress-row .score-item {
+                font-size: 0.9rem !important;
+                text-align: center;
+            }
             .score-board-gear-btn {
                 font-size: 1rem;
                 background: none;
@@ -198,6 +202,35 @@
         }
 
         .hidden-during-feedback { display: none !important; }
+            /* v2 layout changes */
+        html { scroll-padding-top: 4rem; }
+        .score-board-progress-row { position: sticky; top: 0; z-index: 20; background-color: #09160e; box-shadow: 0 6px 12px -6px rgba(0,0,0,0.8); padding-left: 2.6rem; padding-right: 2.6rem; }
+        /* v3: while the header is folded away (a drill is running), hide everything below the card */
+        body:has(#shutter-header-area.collapsed) #drawer-toggle-btn,
+        body:has(#shutter-header-area.collapsed) #filter-status-line,
+        body:has(#shutter-header-area.collapsed) #settings-drawer,
+        body:has(#shutter-header-area.collapsed) .portal-shortcut-bar,
+        body:has(#shutter-header-area.collapsed) footer { display: none !important; }
+        /* ...but bring the hub link and footer back on the finish screen */
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) .portal-shortcut-bar { display: flex !important; }
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) footer { display: block !important; }
+        /* v4: scoreboard folds away during a drill, so the Progress strip is the top of the page */
+        body:has(#shutter-header-area.collapsed) .score-board { display: none !important; }
+        body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radius: 0.5rem; border-top: 1px solid var(--border); }
+        /* v4: phone layout, buttons low (the typing box stays under the card so the keyboard doesn't cover it) */
+        @media (max-width: 550px) {
+            .quiz-stage { display: flex; flex-direction: column; }
+            .quiz-stage > * { flex-shrink: 0; }
+            body:has(#shutter-header-area.collapsed) .quiz-stage { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
+            body:has(#shutter-header-area.collapsed) #panel-write-mode,
+            body:has(#shutter-header-area.collapsed) #start-btn-container,
+            body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
+        }
+        .hidden-during-feedback { display: none !important; }
+            .text-input { min-width: 0; }
+        .acc { color: #c084fc; }
+        .acc.on-colour { color: #ffffff; }
+        body.no-purple .acc { color: inherit; }
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
@@ -217,6 +250,7 @@
     </div>
 
     <div id="view-quiz">
+<div class="quiz-stage">
         <div class="score-board">
             <div class="score-item">Correct: <span id="score-correct">0</span></div>
             <div class="score-item">Checked: <span id="score-total">0</span></div>
@@ -273,6 +307,7 @@
             </div>
         </div>
     </div>
+
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
     <div class="settings-drawer" id="settings-drawer">
@@ -308,6 +343,8 @@
             <option value="9999" id="deck-size-full-option">All selected cards (180)</option>
         </select>
 
+        <div class="settings-section-header">Display</div><div class="row-grid"><label class="row-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()">Colour accented letters</label></div>
+
         <div class="settings-section-header">Answering</div>
 
         <div class="grid-header-label">Production Input Method:</div>
@@ -337,7 +374,7 @@
             <label class="row-label selected" id="lbl-accent-lenient"><input type="radio" name="rad-accent" id="chk-accent-lenient" checked onchange="updateAccentMode('lenient')">Lenient (forgiven)</label>
             <label class="row-label" id="lbl-accent-strict"><input type="radio" name="rad-accent" id="chk-accent-strict" onchange="updateAccentMode('strict')">Strict (required)</label>
         </div>
-        <p class="mode-hint">Italian rarely marks accents on clitic-attached forms — this toggle mostly matters for verbs with inherently accented forms.</p>
+        <p class="mode-hint">Lenient: a stray accent (dà, dì) is forgiven.</p>
 
         <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
             <label class="row-label selected" id="lbl-opt-auto-speak"><input type="checkbox" id="chk-opt-auto-speak" checked onchange="updateAutoSpeak()">Auto-speak Italian</label>
@@ -356,7 +393,7 @@
             <label class="row-label selected" id="lbl-known-adaptive"><input type="radio" name="rad-known-mode" id="chk-known-adaptive" checked onchange="updateKnownMode('adaptive')">Adaptive</label>
             <label class="row-label" id="lbl-known-sweep"><input type="radio" name="rad-known-mode" id="chk-known-sweep" onchange="updateKnownMode('sweep')">Full Sweep</label>
         </div>
-        <p class="mode-hint"><strong>Adaptive:</strong> active + pending + pinned (skips known).<br><strong>Sweep:</strong> every card, including known — toggle notwithstanding.</p>
+        <p class="mode-hint"><strong>Adaptive:</strong> active + pending + pinned (skips known).<br><strong>Sweep:</strong> every card, including known.</p>
 
         <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
             <label class="row-label" id="lbl-opt-play-mode"><input type="checkbox" id="chk-opt-play-mode" onchange="updatePlayMode()">🎮 Play mode</label>
@@ -379,8 +416,11 @@
 
         <div class="settings-section-header">Progress</div>
 
+        <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem;"><button onclick="saveBackup()" style="flex:1; padding:0.45rem; background:none; color:var(--accent); border:1px solid var(--border); border-radius:0.35rem; cursor:pointer;">Save backup</button><button onclick="chooseBackupFile()" style="flex:1; padding:0.45rem; background:none; color:var(--accent); border:1px solid var(--border); border-radius:0.35rem; cursor:pointer;">Restore backup</button></div>
+        <input type="file" id="backup-file-input" accept=".json" style="display:none" onchange="restoreBackupFile(this.files[0])">
         <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
     </div>
+        </div>
 
     <div id="view-guide" style="display: none;">
         <div class="guide-subtabs">
@@ -404,19 +444,23 @@
                 <p>Same underlying cards; progress shared. Modal and gerund cards show both valid placements in comprehension, so you see the equivalence directly.</p>
 
                 <div class="guide-subsection">Input methods and prompt modes</div>
-                <p><strong>Production</strong> (English → Italian) has two input methods: <em>Type answer</em> (default) and <em>Honour</em> (self-assess).</p>
-                <p><strong>Comprehension</strong> (Italian → English) has the same two input methods, plus an independent <strong>prompt mode</strong>:</p>
+                <p><strong>Production</strong> (English → Italian) has two input methods: <em>Type answer</em> (default — type the Italian form) and <em>Honour</em> (self-assess — reveal the answer, then mark yourself correct or wrong).</p>
+                <p><strong>Comprehension</strong> (Italian → English) has the same two input methods (type or honour), plus an independent <strong>prompt mode</strong>:</p>
                 <ul>
-                    <li><strong>Reading</strong> — you see the Italian text. No prompt audio. Fast visual recognition.</li>
-                    <li><strong>Listening</strong> — you hear the audio, but the Italian text is hidden. Ear training.</li>
-                    <li><strong>Both</strong> — you see the text and hear the audio together. Reinforcement.</li>
+                    <li><strong>Reading</strong> — you see the Italian text. No prompt audio. Good for fast visual recognition.</li>
+                    <li><strong>Listening</strong> — you hear the audio, but the Italian text is hidden. Good for ear training — this is the closest drill to real conversation.</li>
+                    <li><strong>Both</strong> — you see the text and hear the audio together. Good for reinforcement.</li>
                 </ul>
-                <p><strong>Listening + Honour</strong> gives you a pure ear-training drill; <strong>Reading + Type</strong> gives you a fast recognition drill. Click <em>Listen 🔊</em> any time to replay.</p>
+                <p>Combined with type vs honour, that's six comprehension configurations. <strong>Listening + Honour</strong> gives you a pure ear-training drill; <strong>Reading + Type</strong> gives you a fast recognition drill; the other four sit on the spectrum between.</p>
+                <p>Click <em>Listen 🔊</em> at any time to replay the Italian prompt — useful when the listening mode audio didn't play or you want a second hearing. The <em>Auto-speak Italian</em> toggle controls <em>answer</em> audio only (played after checking); prompt audio is governed by prompt mode.</p>
+
+                <div class="guide-subsection">About the prompts</div>
+                <p>Some English prompts read a little stiffly, particularly with <em>dire</em> ("I say it", "I say them"). English itself doesn't take bare direct-object pronouns with <em>say</em> very naturally — you'd usually say "I say <em>that</em>" or "I say those things" rather than "I say them". The prompt is written this way to be unambiguous for the drill: it specifies exactly one verb, one tense, one person, one number, and one gender, which produces exactly one Italian answer.</p>
 
                 <div class="guide-subsection">The four piles</div>
-                <div class="guide-pile"><span class="guide-pile-label">⚪ Active</span><span class="guide-pile-desc">Cards you're still working through.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">🟡 Pending</span><span class="guide-pile-desc">Cards you've recently missed. Pin with 📍 or 📌 All. If you set the auto-pin threshold to 1 in Options, Pending is skipped entirely — every mistake goes straight to Pinned.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">🔴 Pinned</span><span class="guide-pile-desc">Your watchlist. Stays in rotation indefinitely. Retire individual cards with two row actions: <strong>📤</strong> returns to Active; <strong>✅</strong> retires straight to Known. Bulk buttons below the table apply the same two actions to every pinned card at once, and <strong>📋 Copy</strong> dumps the whole list to your clipboard.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">⚪ Active</span><span class="guide-pile-desc">Cards you're still working through. Appear in every drill. A card is Active if it's new <em>or</em> if you've failed it once and corrected it.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">🟡 Pending</span><span class="guide-pile-desc">Cards you've recently missed. Mixed into the general rotation but called out separately. Pin with 📍 or use <strong>📌 All</strong>. If you set the auto-pin threshold to 1 in Options, Pending is skipped entirely — every mistake goes straight to Pinned.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">🔴 Pinned</span><span class="guide-pile-desc">Your watchlist. Stays in rotation indefinitely. Auto-pin after 3 fails (adjustable). Retire individual cards with two row actions: <strong>📤</strong> returns to Active; <strong>✅</strong> retires straight to Known. Bulk buttons below the table apply the same two actions to every pinned card at once, and <strong>📋 Copy</strong> dumps the whole list to your clipboard.</span></div>
                 <div class="guide-pile"><span class="guide-pile-label">💚 Known</span><span class="guide-pile-desc">Mastered. Skipped in Adaptive mode. To review, switch to Full Sweep or Forget All.</span></div>
 
                 <div class="guide-subsection">Pinned cards in rotation</div>
@@ -440,16 +484,17 @@
                 <p>When combined, indirect goes first: <em>me lo</em>, <em>te la</em>, <em>glieli</em>, <em>ce ne</em>. Never "lo me".</p>
 
                 <div class="guide-subsection">Glielo — the fusion form</div>
-                <p>Italian's third-person indirect (<em>gli</em> m.sg, <em>le</em> f.sg, <em>gli</em> pl) <strong>fuses</strong> with the direct clitic into one word: <em>glielo, gliela, glieli, gliele</em>.</p>
-                <p>So <em>Glielo do</em> means "I give it to him", "I give it to her", OR "I give it to them" — <strong>one form, three referents</strong>. This is actually simpler than Spanish's le→se rule mechanically, but more ambiguous semantically.</p>
-                <p>Context disambiguates. The deck drills <em>glielo</em> as one form; the trap note reminds you of the ambiguity.</p>
+                <p>Italian's third-person indirect (<em>gli</em> m.sg, <em>le</em> f.sg) <strong>fuses</strong> with the direct clitic into one word: <em>glielo, gliela, glieli, gliele</em>.</p>
+                <p>So <em>Glielo do</em> means "I give it to him" or "I give it to her" — <strong>one form, two referents</strong>. This is actually simpler than Spanish's le→se rule mechanically, but more ambiguous semantically.</p>
+                <p><strong>"To them"</strong> is <em>loro</em> in careful Italian, and it stays <em>after</em> the verb without fusing: <em>Lo do loro</em>. In everyday speech, though, <em>gli</em> also stands for "to them", so you will hear <em>Glielo do</em> for that too. The deck's prompts say him/her only.</p>
+                <p>Context tells you whether it is him or her. The deck drills <em>glielo</em> as one form; the trap note reminds you of the ambiguity.</p>
 
                 <div class="guide-subsection">Consonant doubling</div>
                 <p>Short imperatives of <em>dare</em> (da'), <em>dire</em> (di'), <em>fare</em> (fa'), <em>stare</em> (sta'), and <em>andare</em> (va') <strong>double the initial consonant</strong> of an attached clitic:</p>
                 <div class="trap-callout">
                     <strong>da' + lo → dallo</strong> • <strong>da' + mi → dammi</strong> • <strong>di' + lo → dillo</strong> • <strong>di' + mi → dimmi</strong> • <strong>fa' + lo → fallo</strong> • <strong>va' + ci → vacci</strong>
                 </div>
-                <p>Regular imperatives (compra, vendi, scrivi, etc.) do <strong>not</strong> double: <em>compralo</em>, <em>vendilo</em>, <em>scrivilo</em>.</p>
+                <p>Regular imperatives (compra, vendi, scrivi, etc.) do <strong>not</strong> double: <em>compralo</em>, <em>vendilo</em>, <em>scrivilo</em>. And nothing doubles before <em>glielo</em>: <em>daglielo</em>, <em>diglielo</em>, <em>faglielo</em>.</p>
                 <p>No accent marks are needed on clitic-attached forms in Italian — unlike Spanish, which forces accents (<em>cómpralo</em>, <em>dámelo</em>). Italian: <em>compralo</em>, <em>dammelo</em>.</p>
 
                 <div class="guide-subsection">Animate vs inanimate</div>
@@ -486,7 +531,8 @@
                     <li><strong>Ne</strong> ("of it / of them") — high frequency, distinctly Italian, deferred to v2</li>
                     <li><strong>Locative ci</strong> ("there") — deferred to v2</li>
                     <li><strong>Combinations with ne and ci</strong> (me ne, ce ne, gliene) — deferred</li>
-                    <li><strong>Other tenses</strong> (future, past, subjunctive) — same placement rules as present</li>
+                    <li><strong>Compound tenses</strong> (passato prossimo: <em>l'ho comprato</em>, <em>le ho comprate</em>) — participle agreement is deferred to v2</li>
+                    <li><strong>Other simple tenses</strong> (future, subjunctive) — same placement rules as present</li>
                 </ul>
 
                 <div class="guide-section-header">Drilling</div>
@@ -496,7 +542,7 @@
                 <p><strong>All selected cards (N)</strong> drills every card matching your current filters, whatever the count. N updates as you change the card set, categories, or verb isolate, so you can see the size of the drill before you start. In Adaptive mode, known cards are skipped — the number you actually drill may be lower than N. If pinned rotation is off, pinned cards are skipped too. Switch to Full Sweep if you want to see every one.</p>
 
                 <div class="guide-subsection">Unpinning inline</div>
-                <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo does <em>not</em> re-pin the card (log changes aren't undone, by design).</p>
+                <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo reverses the answer and its pile change.</p>
 
                 <div class="guide-subsection">Copying the Pinned list</div>
                 <p>On the Pinned tab in Reviews, the <strong>📋 Copy</strong> button dumps the whole pinned list to your clipboard as tab-separated text (headers + one row per card: Prompt, Correct, Last wrong, Fails). Paste into any spreadsheet for offline study.</p>
@@ -512,7 +558,11 @@
 
                 <div class="guide-section-header">Completion</div>
                 <p><strong>Complete the deck</strong> — all 180 cards known, nothing pending, nothing pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
-            </div>
+                <div class="guide-subsection">Accents, colour, Undo and backup</div>
+                <p><strong>Accent handling.</strong> Every answer in this deck is written without accents, because Italian does not mark accents on clitic-attached forms. <em>Lenient</em> (the default) forgives a stray typed accent — <em>dà</em>, <em>dì</em> or <em>dàllo</em> pass for <em>da</em>, <em>di</em> and <em>dallo</em>. <em>Strict</em> counts a typed accent as wrong. Lenient never lets through a wrong consonant, missing doubling or wrong placement.</p>
+                <p><strong>Coloured accents.</strong> Accented vowels (à è é ì í ò ó ù ú) are coloured purple in questions, answers and Reviews, and white inside coloured text. The switch is under <em>Display</em> in Options. No current card contains an accented letter, so you will not see purple in this deck yet; the switch is here to match the other apps.</p>
+                <p><strong>Undo</strong> fully reverses an answer — scores, piles, first-attempt record and miss history. <strong>Save backup</strong> and <strong>Restore backup</strong> in Options keep a copy of your progress as a file; only an Italian Clitics backup is accepted. <strong>Full Sweep</strong> favours cards you have missed.</p>
+</div>
 
             <div id="guide-ref-content" style="display: none;">
                 <h3 style="color: var(--accent); margin-top: 0; text-align: center;">Clitic Pronouns</h3>
@@ -524,10 +574,10 @@
                     <tr><td>3rd sing f</td><td>la</td><td>le</td></tr>
                     <tr><td>1st pl</td><td>ci</td><td>ci</td><td>ce lo / ce la / ce li / ce le</td></tr>
                     <tr><td>2nd pl</td><td>vi</td><td>vi</td><td>ve lo / ve la / ve li / ve le</td></tr>
-                    <tr><td>3rd pl</td><td>li / le</td><td>gli</td><td>glielo / gliela / glieli / gliele</td></tr>
+                    <tr><td>3rd pl</td><td>li / le</td><td>loro (colloq. gli)</td><td>glielo / gliela / glieli / gliele (colloquial)</td></tr>
                 </table>
                 <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">
-                    <strong>Note:</strong> 3rd-person indirect (gli/le/gli) always fuses to <em>glielo</em>-family. Singular and plural indirect share the same fused form.
+                    <strong>Note:</strong> 3rd-person indirect (gli/le) always fuses to the <em>glielo</em> family. For "to them", careful Italian keeps <em>loro</em> after the verb (<em>lo do loro</em>); in speech, <em>gli</em> stands in, so <em>glielo</em>.
                 </p>
 
                 <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Placement Summary</h3>
@@ -564,8 +614,8 @@
                 <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">The Traps</h3>
                 <div class="trap-callout">
                     <strong>Consonant doubling:</strong> da'+lo = dallo, di'+mi = dimmi, fa'+glielo = faglielo.<br>
-                    <strong>glielo fusion:</strong> a lui / a lei / a loro + lo = glielo. One form, three referents. Never "gli lo".<br>
-                    <strong>Both placements valid:</strong> Non comprarlo = Non lo comprare. Don't comprarlo = Non lo comprare (both correct).<br>
+                    <strong>glielo fusion:</strong> a lui / a lei + lo = glielo. One form, two referents (colloquially a loro too). Never "gli lo".<br>
+                    <strong>Both placements valid:</strong> Non comprarlo = Non lo comprare (both correct).<br>
                     <strong>Modal two-clitic:</strong> Voglio darmelo = Me lo voglio dare — both valid.<br>
                     <strong>Gerund + clitic:</strong> Sto comprandolo = Lo sto comprando — both valid, no accent.
                 </div>
@@ -573,7 +623,7 @@
                 <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Tenere: hold / keep (NOT "have")</h3>
                 <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center;">
                     Italian <em>tenere</em> = <strong>"hold, keep"</strong>. Spanish <em>tener</em> = "have" — a false friend. For Italian "have", use <em>avere</em>: ho, hai, ha, abbiamo, avete, hanno.
-                    <br>Present-yo: <strong>Lo tengo</strong> = "I'm holding it" • Affirmative: <strong>Tienilo</strong> = "Hold it!" • Negative: <strong>Non tenerlo / Non lo tenere</strong> = "Don't hold it!"
+                    <br>Present-io: <strong>Lo tengo</strong> = "I'm holding it" • Affirmative: <strong>Tienilo</strong> = "Hold it!" • Negative: <strong>Non tenerlo / Non lo tenere</strong> = "Don't hold it!"
                 </p>
             </div>
         </div>
@@ -604,7 +654,7 @@
 
 <div class="portal-shortcut-bar">
     <a href="index.html">Return to Hub</a>
-    <div class="terminal-label">I-App 04</div>
+    <div class="terminal-label">I-APP 04</div>
 </div>
 
 <script>
@@ -750,7 +800,7 @@
           clusters: {
               "me lo": { aff: "Dammelo", affEng: "it (m) to me", negEng: "it (m) to me", affTraps: ["doubling"] },
               "te lo": { pres: "Te lo do", presEng: "it (m) to you", negEng: "it (m) to yourself", negTraps: ["reflexive"] },
-              "glielo": { pres: "Glielo do", presEng: "it (m) to him/her/them", aff: "Daglielo", affEng: "it (m) to him/her/them", negEng: "it (m) to him/her/them", glielo: true },
+              "glielo": { pres: "Glielo do", presEng: "it (m) to him/her", aff: "Daglielo", affEng: "it (m) to him/her", negEng: "it (m) to him/her", glielo: true },
               "ce lo": { aff: "Daccelo", affEng: "it (m) to us", negEng: "it (m) to us", affTraps: ["doubling"] },
               "ve lo": { pres: "Ve lo do", presEng: "it (m) to you all" },
               "me la": { aff: "Dammela", affEng: "it (f) to me", negEng: "it (f) to me", affTraps: ["doubling"] },
@@ -818,31 +868,31 @@
         { verb: "comprare", eng: "buy", inf: "comprare",
           affMeLo: "compramelo", affGlielo: "compraglielo",
           infMeLo: "comprarmelo", infGlielo: "comprarglielo",
-          meEng: "for me", himEng: "for him/her/them" },
+          meEng: "for me", himEng: "for him/her" },
         { verb: "scrivere", eng: "write", inf: "scrivere",
           affMeLo: "scrivimelo", affGlielo: "scriviglielo",
           infMeLo: "scrivermelo", infGlielo: "scriverglielo",
-          meEng: "for me", himEng: "for him/her/them" },
+          meEng: "for me", himEng: "for him/her" },
         { verb: "mandare", eng: "send", inf: "mandare",
           affMeLo: "mandamelo", affGlielo: "mandaglielo",
           infMeLo: "mandarmelo", infGlielo: "mandarglielo",
-          meEng: "to me", himEng: "to him/her/them" },
+          meEng: "to me", himEng: "to him/her" },
         { verb: "portare", eng: "bring", inf: "portare",
           affMeLo: "portamelo", affGlielo: "portaglielo",
           infMeLo: "portarmelo", infGlielo: "portarglielo",
-          meEng: "to me", himEng: "to him/her/them" },
+          meEng: "to me", himEng: "to him/her" },
         { verb: "vendere", eng: "sell", inf: "vendere",
           affMeLo: "vendimelo", affGlielo: "vendiglielo",
           infMeLo: "vendermelo", infGlielo: "venderglielo",
-          meEng: "to me", himEng: "to him/her/them" },
+          meEng: "to me", himEng: "to him/her" },
         { verb: "mettere", eng: "put", inf: "mettere",
           affMeLo: "mettimelo", affGlielo: "mettiglielo",
           infMeLo: "mettermelo", infGlielo: "metterglielo",
-          meEng: "on me", himEng: "on him/her/them" },
+          meEng: "on me", himEng: "on him/her" },
         { verb: "tenere", eng: "hold", inf: "tenere",
           affMeLo: "tienimelo", affGlielo: "tieniglielo",
           infMeLo: "tenermelo", infGlielo: "tenerglielo",
-          meEng: "for me", himEng: "for him/her/them" }
+          meEng: "for me", himEng: "for him/her" }
     ];
 
     EXTENDED_VERBS.forEach(function(v) {
@@ -993,6 +1043,127 @@
     // ============================================================
     // HELPERS
     // ============================================================
+
+    function speakNow(utterance) {
+        var synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(function() { synth.speak(utterance); }, 80); }
+        else { synth.speak(utterance); }
+    }
+
+    function escapeHtml(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function recordCardHistory(key, isCorrect) {
+        var h = cardHistory[key];
+        if (!h) { h = { seen: 0, missed: 0 }; cardHistory[key] = h; }
+        h.seen++;
+        if (!isCorrect) { h.missed++; h.lastMiss = Date.now(); }
+    }
+
+    function cardWeight(card) {
+        var key = cardKey(card);
+        var h = cardHistory[key];
+        var misses = h ? (h.missed || 0) : 0;
+        var e = findLogEntry(key);
+        if (e && (e.failCount || 0) > misses) misses = e.failCount;
+        return 1 + Math.min(misses, 4);
+    }
+
+    function weightedShuffle(deck) {
+        var keyed = deck.map(function(c) { return { c: c, k: Math.pow(Math.random(), 1 / cardWeight(c)) }; });
+        keyed.sort(function(a, b) { return b.k - a.k; });
+        return keyed.map(function(x) { return x.c; });
+    }
+
+    function captureUndoSnapshot() {
+        return {
+            mistakeLog: JSON.stringify(mistakeLog), knownCards: JSON.stringify(knownCards),
+            cardHistory: JSON.stringify(cardHistory), first: JSON.stringify(sessionFirstAttempts),
+            sessionCorrect: sessionCorrect, sessionTotal: sessionTotal, sessionCurrentStreak: sessionCurrentStreak,
+            sessionBestStreak: sessionBestStreak, sessionRecoveredCount: sessionRecoveredCount, sessionKnownCount: sessionKnownCount
+        };
+    }
+
+    function restoreUndoSnapshot(s) {
+        if (!s) return;
+        mistakeLog = JSON.parse(s.mistakeLog); knownCards = JSON.parse(s.knownCards);
+        cardHistory = JSON.parse(s.cardHistory); sessionFirstAttempts = JSON.parse(s.first);
+        sessionCorrect = s.sessionCorrect; sessionTotal = s.sessionTotal; sessionCurrentStreak = s.sessionCurrentStreak;
+        sessionBestStreak = s.sessionBestStreak; sessionRecoveredCount = s.sessionRecoveredCount; sessionKnownCount = s.sessionKnownCount;
+        updateLogBadges();
+    }
+
+    function chooseBackupFile() {
+        var inp = document.getElementById('backup-file-input');
+        if (inp) { inp.value = ""; inp.click(); }
+    }
+
+    function saveBackup() {
+        saveState();
+        var raw = null;
+        try { raw = localStorage.getItem('ita_clitics_state'); } catch (e) {}
+        if (!raw) { alert("There is no progress to back up yet."); return; }
+        var wrapper = { app: "italian-clitics", format: 1, savedAt: new Date().toISOString(), state: JSON.parse(raw) };
+        var blob = new Blob([JSON.stringify(wrapper)], { type: "application/json" });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "italian-clitics-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000);
+    }
+
+    function restoreBackupFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function() {
+            var data;
+            try { data = JSON.parse(reader.result); } catch (e) { alert("That file couldn't be read as a backup."); return; }
+            if (!data || data.app !== "italian-clitics" || !data.state || typeof data.state !== "object") { alert("That doesn't look like a Italian Clitics backup file."); return; }
+            var s = data.state;
+            var nKnown = Object.keys(s.knownCards || {}).length;
+            var nLog = Array.isArray(s.mistakes) ? s.mistakes.length : 0;
+            var when = data.savedAt ? String(data.savedAt).slice(0, 10) : "date unknown";
+            if (!confirm("Restore this backup (saved " + when + ")?\n\nIt will replace your current progress with " + nKnown + " known cards and " + nLog + " cards in the review log.")) return;
+            try {
+                var current = localStorage.getItem('ita_clitics_state');
+                if (current) localStorage.setItem('ita_clitics_state_before_restore', current);
+                localStorage.setItem('ita_clitics_state', JSON.stringify(s));
+            } catch (e) { alert("Couldn't write the restored progress."); return; }
+            location.reload();
+        };
+        reader.readAsText(file);
+    }
+
+    var cardHistory = {};
+    var isLoadingState = false;
+    var purpleAccents = true;
+    function applyPurple() {
+        document.body.classList.toggle('no-purple', !purpleAccents);
+        var c = document.getElementById('chk-opt-purple'), l = document.getElementById('lbl-opt-purple');
+        if (c) c.checked = purpleAccents;
+        if (l) l.classList.toggle('selected', purpleAccents);
+    }
+    function updatePurple() { purpleAccents = document.getElementById('chk-opt-purple').checked; applyPurple(); saveState(); }
+    function colourAccents(root) {
+        var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
+        while ((n = w.nextNode())) if (/[àèéìíòóùúÀÈÉÌÍÒÓÙÚ]/.test(n.nodeValue) && !n.parentNode.closest('.acc, button, select')) list.push(n);
+        list.forEach(function(t) {
+            var box = document.createElement('span');
+            box.innerHTML = escapeHtml(t.nodeValue).replace(/[àèéìíòóùúÀÈÉÌÍÒÓÙÚ]/g, '<span class="acc">$&</span>');
+            t.parentNode.replaceChild(box, t);
+        });
+        // white inside coloured text, purple inside white or grey text
+        root.querySelectorAll('.acc').forEach(function(a) {
+            var c = getComputedStyle(a.parentNode).color.match(/\d+/g).slice(0, 3).map(Number);
+            a.classList.toggle('on-colour', Math.max.apply(null, c) - Math.min.apply(null, c) > 80);
+        });
+    }
+    ['prompt-display', 'prompt-sub', 'feedback-message', 'view-review'].forEach(function(id) {
+        var el = document.getElementById(id);
+        new MutationObserver(function() { colourAccents(el); }).observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
+    });
+
     function cardKey(card) { return card.id; }
     function entryKey(e) { return e.key || e.cardId; }
 
@@ -1045,7 +1216,7 @@
     }
 
     // ============================================================
-    // LOG MIGRATION (#6) — preserves active entries, backfills fields, dedupes
+    // LOG MIGRATION (#6) — preserves active entries, backfills fields
     // ============================================================
     function migrateLog() {
         if (!Array.isArray(mistakeLog)) { mistakeLog = []; return; }
@@ -1075,7 +1246,7 @@
     }
 
     // ============================================================
-    // LOG UPDATE — four-pile state machine with F1 threshold-1 branches
+    // LOG UPDATE
     // ============================================================
     function makeLogEntry(card, yours) {
         return {
@@ -1099,6 +1270,7 @@
         var isFirstAttempt = !(key in sessionFirstAttempts);
         if (!isFirstAttempt) return { mode: 'not-first-attempt' };
         sessionFirstAttempts[key] = isCorrect;
+        recordCardHistory(key, isCorrect);
 
         var result = { mode: 'no-change' };
         if (isCorrect) {
@@ -1115,7 +1287,8 @@
                 if (autoPinThreshold === 1) { knEntry.status = "pinned"; result.mode = 'known-to-pinned'; }
                 else { result.mode = 'known-to-pending'; }
                 mistakeLog.push(knEntry);
-            } else if (entry) {
+            }
+            else if (entry) {
                 entry.failCount = (entry.failCount || 1) + 1;
                 entry.yours = userInput;
                 entry.lastSeen = Date.now();
@@ -1160,7 +1333,7 @@
     }
 
     // ============================================================
-    // F8 — INLINE UNPIN
+    // F8 INLINE UNPIN
     // ============================================================
     function resultLeavesPinned(result) {
         if (!result) return false;
@@ -1192,7 +1365,7 @@
     }
 
     // ============================================================
-    // F9 — COPY PINNED TO CLIPBOARD
+    // F9 COPY PINNED
     // ============================================================
     function copyPinnedToClipboard() {
         var pinned = mistakeLog.filter(function(e) { return e.status === "pinned"; });
@@ -1233,7 +1406,7 @@
     }
 
     // ============================================================
-    // COUNTS / BADGES
+    // COUNTS
     // ============================================================
     function computeCounts() {
         var counts = { known: 0, active: 0, pending: 0, pinned: 0, total: 0 };
@@ -1321,14 +1494,16 @@
     }
 
     // ============================================================
-    // STATE — #10 no dataVersion, #4 universe computed, F7 additions
+    // STATE
     // ============================================================
     function saveState() {
+        if (isLoadingState) return;
         try {
             var sizeSel = document.getElementById('deck-size-selector');
             var isolateSel = document.getElementById('verb-isolate-selector');
             var setSel = document.getElementById('card-set-selector');
             var state = {
+                // #10 — dataVersion removed
                 direction: currentQuizDirection,
                 cardSet: setSel ? setSel.value : "all",
                 categories: selectedCats,
@@ -1348,18 +1523,28 @@
                 guideTab: guideTab,
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
+                // #4 — fixed full-deck size, not filter-dependent
                 cardUniverseTotal: masterDeck.length,
-                mistakes: mistakeLog
+                mistakes: mistakeLog,
+                cardHistory: cardHistory,
+                purpleAccents: purpleAccents
             };
             localStorage.setItem('ita_clitics_state', JSON.stringify(state));
         } catch (e) {}
     }
 
     function loadState() {
+        isLoadingState = true;
+        var raw = null, state;
         try {
-            var raw = localStorage.getItem('ita_clitics_state');
+            raw = localStorage.getItem('ita_clitics_state');
             if (!raw) return;
-            var state = JSON.parse(raw);
+            state = JSON.parse(raw);
+            if (state.knownCards) knownCards = state.knownCards;
+            if (state.stats) { totalCorrect = state.stats.correct || 0; totalQuestions = state.stats.total || 0; currentStreak = state.stats.streak || 0; }
+            if (Array.isArray(state.mistakes)) { mistakeLog = state.mistakes; migrateLog(); }
+            if (state.cardHistory) cardHistory = state.cardHistory;
+            if (typeof state.purpleAccents === 'boolean') { purpleAccents = state.purpleAccents; applyPurple(); }
 
             if (state.direction === 'production' || state.direction === 'comprehension') {
                 currentQuizDirection = state.direction;
@@ -1453,23 +1638,17 @@
                 document.querySelectorAll('.review-tab').forEach(function(b) { b.classList.toggle('active', b.dataset.bucket === reviewTab); });
             }
             if (state.guideTab === "user" || state.guideTab === "ref") setGuideTab(state.guideTab);
-            if (state.stats) {
-                totalCorrect = state.stats.correct || 0;
-                totalQuestions = state.stats.total || 0;
-                currentStreak = state.stats.streak || 0;
-            }
-            // #6 — migrate existing log, preserving active entries
-            if (Array.isArray(state.mistakes)) { mistakeLog = state.mistakes; migrateLog(); }
-
             updateScoreboard();
             updateLogBadges();
             updatePlayModePill();
             updateAutoPinHint();
-        } catch (e) {}
+        } catch (e) {
+            try { if (raw && !state) localStorage.setItem('ita_clitics_state_unreadable', raw); } catch (e2) {}
+        } finally { isLoadingState = false; }
     }
 
     // ============================================================
-    // FILTERS / OPTIONS HANDLERS
+    // FILTERS
     // ============================================================
     function updateCategoryFilter(cat) {
         var chk = document.getElementById('chk-cat-' + cat);
@@ -1536,11 +1715,11 @@
             if (currentCard.traps && currentCard.traps.length > 0) {
                 if (detailedTrapHints) {
                     var labels = [];
-                    if (currentCard.traps.indexOf("doubling") !== -1) labels.push("doubling");
-                    if (currentCard.traps.indexOf("glielo") !== -1) labels.push("glielo");
+if (currentCard.traps.indexOf("doubling") !== -1) labels.push("doubling");
+if (currentCard.traps.indexOf("glielo") !== -1) labels.push("glielo");
                     if (currentCard.traps.indexOf("reflexive") !== -1) labels.push("reflexive");
                     if (currentCard.traps.indexOf("both-placement") !== -1) labels.push("both placements");
-                    if (currentCard.traps.indexOf("modal-placement") !== -1) labels.push("dual-placement");
+if (currentCard.traps.indexOf("modal-placement") !== -1) labels.push("dual-placement");
                     warn.innerText = "⚠️ Trap: " + labels.join(" · ");
                 } else {
                     warn.innerText = "⚠️ Trap card";
@@ -1586,14 +1765,11 @@
         initSessionDeck();
     }
 
-    // ============================================================
-    // RESET — full state reset, F7 additions
-    // ============================================================
     function resetAllProgress() {
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
         try { localStorage.removeItem('ita_clitics_state'); } catch (e) {}
         totalCorrect = 0; totalQuestions = 0; currentStreak = 0;
-        mistakeLog = []; knownCards = {};
+        mistakeLog = []; knownCards = {}; cardHistory = {}; purpleAccents = true; applyPurple();
         reviewTab = "pending"; guideTab = "user";
         knownMode = "adaptive"; playMode = false; autoPinThreshold = 3;
         pinnedInRotation = true;
@@ -1654,9 +1830,6 @@
         updateScoreboard(); updateLogBadges(); updatePlayModePill(); updateAutoPinHint(); initSessionDeck();
     }
 
-    // ============================================================
-    // VIEW HANDLERS
-    // ============================================================
     function switchView(target) {
         document.getElementById('view-quiz').style.display = target === 'quiz' ? 'block' : 'none';
         document.getElementById('view-guide').style.display = target === 'guide' ? 'block' : 'none';
@@ -1713,14 +1886,17 @@
         var btn = document.getElementById('drawer-toggle-btn');
         if (drawer) drawer.style.display = "block";
         if (btn) btn.innerText = "Close Options ▴";
+
         setTimeout(function() {
-            var d = document.getElementById('settings-drawer');
-            if (d) d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            var drawer = document.getElementById('settings-drawer');
+            if (drawer) {
+                drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }, 100);
     }
 
     // ============================================================
-    // SESSION LIFECYCLE
+    // SESSION
     // ============================================================
     function resetSessionCounters() {
         sessionFirstAttempts = {};
@@ -1800,6 +1976,7 @@
         if (sessionStarted) return;
         if (currentSessionDeck.length === 0) return;
         sessionStarted = true;
+        collapseHeaderShutter();
         document.getElementById('start-btn-container').style.display = "none";
         applyPanelVisibility();
         updateDrillPill();
@@ -1896,6 +2073,7 @@
             var t = currentSessionDeck[i]; currentSessionDeck[i] = currentSessionDeck[j]; currentSessionDeck[j] = t;
         }
 
+        if (knownMode === 'sweep') currentSessionDeck = weightedShuffle(currentSessionDeck);
         var sizeSel = document.getElementById('deck-size-selector');
         var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 10;
         if (currentSessionDeck.length > maxDeckSize) currentSessionDeck = currentSessionDeck.slice(0, maxDeckSize);
@@ -1919,9 +2097,6 @@
         updateFilterStatusLine();
     }
 
-    // ============================================================
-    // DRILL FROM LOG
-    // ============================================================
     function buildCardFromEntry(entry) {
         for (var i = 0; i < masterDeck.length; i++) {
             if (masterDeck[i].id === entry.cardId) return masterDeck[i];
@@ -1938,8 +2113,7 @@
         var utter = new SpeechSynthesisUtterance(form);
         utter.lang = 'it-IT';
         utter.rate = 0.85;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utter);
+        speakNow(utter);
     }
 
     function drillFromLog(bucket) {
@@ -1990,7 +2164,7 @@
     function exitDrillToReview() { switchView('review'); }
 
     // ============================================================
-    // QUESTION GENERATION
+    // QUESTION
     // ============================================================
     function generateQuestion() {
         document.getElementById('user-input').value = "";
@@ -2009,8 +2183,8 @@
         var pBox = document.getElementById('progress-box');
         if (activeCardIndex >= coreDeckOriginalCount && activeCardIndex < currentSessionDeck.length) {
             if (pBox) pBox.className = "score-item review-phase-text";
-            document.getElementById('review-status-label').innerText = " 🔄 Reviewing Misses";
-        } else if (activeCardIndex === 0) {
+            document.getElementById('review-status-label').innerText = " 🔄 Review";
+        } else {
             if (pBox) pBox.className = "score-item";
             document.getElementById('review-status-label').innerText = "";
         }
@@ -2074,11 +2248,11 @@
         if (currentCard.traps && currentCard.traps.length > 0) {
             if (detailedTrapHints) {
                 var trapLabels = [];
-                if (currentCard.traps.indexOf("doubling") !== -1) trapLabels.push("doubling");
-                if (currentCard.traps.indexOf("glielo") !== -1) trapLabels.push("glielo");
+if (currentCard.traps.indexOf("doubling") !== -1) trapLabels.push("doubling");
+if (currentCard.traps.indexOf("glielo") !== -1) trapLabels.push("glielo");
                 if (currentCard.traps.indexOf("reflexive") !== -1) trapLabels.push("reflexive");
                 if (currentCard.traps.indexOf("both-placement") !== -1) trapLabels.push("both placements");
-                if (currentCard.traps.indexOf("modal-placement") !== -1) trapLabels.push("dual-placement");
+if (currentCard.traps.indexOf("modal-placement") !== -1) trapLabels.push("dual-placement");
                 warn.innerText = "⚠️ Trap: " + trapLabels.join(" · ");
             } else {
                 warn.innerText = "⚠️ Trap card";
@@ -2104,31 +2278,34 @@
                        || (currentQuizDirection === 'comprehension' && comprehensionMethod === 'type');
             if (useType) {
                 var inputField = document.getElementById('user-input');
-                if (inputField) { inputField.focus(); inputField.select(); }
+                if (inputField) {
+                    inputField.focus();
+                    inputField.select();
+                }
             } else {
                 var actionBtn = document.getElementById('btn-reveal-container');
                 if (actionBtn && actionBtn.style.display !== 'none') {
-                    actionBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
                 }
             }
         }, 50);
     }
 
+
     function speakCurrentAnswer() {
         if (!currentCard) return;
-        window.speechSynthesis.cancel();
         var firstForm = currentCard.answers[0];
         var utter = new SpeechSynthesisUtterance(firstForm);
         utter.lang = 'it-IT';
         utter.rate = 0.85;
-        window.speechSynthesis.speak(utter);
+        speakNow(utter);
     }
 
     // ============================================================
     // ANSWER CHECKING
     // ============================================================
     function isCorrectAnswer(userInput, card, direction) {
-        var norm = normaliseAnswer(userInput);
+        var norm = normaliseAnswer(userInput.replace(/’/g, "'"));
         if (direction === 'production') {
             for (var i = 0; i < card.answers.length; i++) {
                 if (norm === normaliseAnswer(card.answers[i])) return true;
@@ -2136,6 +2313,7 @@
             return false;
         } else {
             var bases = [card.english];
+            if (norm === normaliseAnswer(card.english)) return true;
             var noQual = card.english.replace(/\s*\([^)]+\)/g, '').trim();
             if (noQual !== card.english) bases.push(noQual);
             var candidates = [];
@@ -2153,7 +2331,7 @@
         var notes = [];
         if (card.traps) {
             if (card.traps.indexOf("doubling") !== -1) notes.push("Consonant doubling — short imperatives (da', di', fa', sta', va') double the clitic's first consonant");
-            if (card.traps.indexOf("glielo") !== -1) notes.push("glielo = third-person indirect (a lui / a lei / a loro) + direct — fused into one word");
+            if (card.traps.indexOf("glielo") !== -1) notes.push("glielo = third-person indirect (a lui / a lei) + direct — fused into one word");
             if (card.traps.indexOf("reflexive") !== -1) notes.push("Reflexive: 'to yourself'");
             if (card.traps.indexOf("both-placement") !== -1) notes.push("Both placements valid: non + verb+clitic (attached) or non + clitic + verb (preposed)");
             if (card.traps.indexOf("modal-placement") !== -1) notes.push("Both placements valid — attached or preposed");
@@ -2164,11 +2342,6 @@
         }
         if (notes.length === 0) return "";
         return '<br><small style="color:var(--warning);">💡 ' + notes.join(' · ') + '</small>';
-    }
-
-    function collapseHeaderShutter() {
-        var shutter = document.getElementById('shutter-header-area');
-        if (shutter && !shutter.classList.contains('collapsed')) shutter.classList.add('collapsed');
     }
 
     function checkAnswer() {
@@ -2183,6 +2356,7 @@
         document.getElementById('submit-btn').disabled = true;
         inputField.disabled = true;
 
+        var snap = captureUndoSnapshot();
         totalQuestions++;
         sessionTotal++;
 
@@ -2191,7 +2365,7 @@
         userActionHistory.push({
             streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
             activeCardIndexBefore: activeCardIndex, wasCardPushed: !isCorrect,
-            cardObjectSnapshot: currentCard
+            cardObjectSnapshot: currentCard, snap: snap
         });
 
         if (isCorrect) {
@@ -2203,7 +2377,6 @@
         }
 
         var logResult = handleLogUpdate(currentCard, isCorrect, userInput);
-        // F8 — inline unpin only for pinned-leaving results
         var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
 
         var answerLine;
@@ -2216,7 +2389,7 @@
 
         var youTypedLine = "";
         if (!isCorrect) {
-            youTypedLine = "<br><small style=\"color:var(--text-muted);\">You typed: \"" + userInput + "\"</small>";
+            youTypedLine = "<br><small style=\"color:var(--text-muted);\">You typed: \"" + escapeHtml(userInput) + "\"</small>";
         }
 
         var speakIconFb = ' <span style="cursor:pointer; opacity:0.85;" onclick="speakCurrentAnswer();" title="Hear the answer">🔊</span>';
@@ -2246,11 +2419,18 @@
 
         setTimeout(function() {
             var nextBtn = document.getElementById('next-btn');
-            if (nextBtn) nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (nextBtn) {
+                nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }, 100);
 
         updateDrillPill();
         saveState();
+    }
+
+    function collapseHeaderShutter() {
+        var shutter = document.getElementById('shutter-header-area');
+        if (shutter && !shutter.classList.contains('collapsed')) shutter.classList.add('collapsed');
     }
 
     function revealVerbAnswer() {
@@ -2276,6 +2456,7 @@
     }
 
     function assessHonour(isCorrect) {
+        var snap = captureUndoSnapshot();
         totalQuestions++;
         sessionTotal++;
 
@@ -2286,7 +2467,7 @@
         userActionHistory.push({
             streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
             activeCardIndexBefore: activeCardIndex, wasCardPushed: !isCorrect,
-            cardObjectSnapshot: currentCard
+            cardObjectSnapshot: currentCard, snap: snap
         });
 
         if (isCorrect) {
@@ -2298,7 +2479,6 @@
         }
 
         var logResult = handleLogUpdate(currentCard, isCorrect, isCorrect ? "" : "[Honour System Miss]");
-        // F8 — inline unpin wiring in honour path too
         var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
 
         var trapNote = buildTrapNote(currentCard);
@@ -2306,10 +2486,10 @@
         var speakIconFb = ' <span style="cursor:pointer; opacity:0.85;" onclick="speakCurrentAnswer();" title="Hear the answer">🔊</span>';
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + speakIconFb + "<br>" + currentCard.display + " = " + currentCard.english + "." + trapNote + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + speakIconFb + trapNote + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + speakIconFb + "<br>" + currentCard.display + " = " + currentCard.english + "." + trapNote + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + speakIconFb + trapNote + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(currentCard);
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
@@ -2327,14 +2507,16 @@
 
         setTimeout(function() {
             var nextBtn = document.getElementById('next-btn');
-            if (nextBtn) nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (nextBtn) {
+                nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }, 100);
 
         updateDrillPill();
         saveState();
     }
 
-    // #12 — updatePlayModePill() removed from updateScoreboard
+    // #12 — updatePlayModePill() removed
     function updateScoreboard() {
         document.getElementById('score-correct').innerText = totalCorrect;
         document.getElementById('score-total').innerText = totalQuestions;
@@ -2345,16 +2527,6 @@
         document.getElementById('score-filtered').innerText = counts.total;
         updateStreakEmoji();
         updateFilterStatusLine();
-    }
-
-    function updateStreakEmoji() {
-        var el = document.getElementById('streak-emoji');
-        if (!el) return;
-        if (currentStreak >= 15) el.innerHTML = "👑";
-        else if (currentStreak >= 10) el.innerHTML = "🥷";
-        else if (currentStreak >= 6) el.innerHTML = "🔥";
-        else if (currentStreak >= 3) el.innerHTML = "⚡";
-        else el.innerHTML = "🐣";
     }
 
     // #1 — completion tear-down added
@@ -2369,7 +2541,7 @@
             var nextBtnEl = document.getElementById('next-btn');
             if (nextBtnEl) nextBtnEl.style.display = "";
             var shutterEl = document.getElementById('shutter-header-area');
-            if (shutterEl) shutterEl.classList.remove('collapsed');
+            if (shutterEl) shutterEl.classList.add('collapsed');
         }
         var prev = userActionHistory.pop();
         currentStreak = prev.streakBefore;
@@ -2380,6 +2552,7 @@
             currentSessionDeck.pop();
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
+        restoreUndoSnapshot(prev.snap);
         updateScoreboard(); generateQuestion(); saveState();
     }
 
@@ -2392,7 +2565,7 @@
         var accuracy = sessionTotal > 0 ? Math.round(sessionCorrect / sessionTotal * 100) : 0;
         var remainingPending = mistakeLog.filter(function(e) { return e.status === "pending"; }).length;
 
-        // F13 — universe = masterDeck.length, perfect = all Known + empty log
+        // F13 — formula-based perfect check, universe = masterDeck.length
         var universeTotal = masterDeck.length;
         var knownCount = Object.keys(knownCards).length;
         var isPerfect = (knownCount === universeTotal) && mistakeLog.length === 0;
@@ -2505,6 +2678,16 @@
         generateQuestion();
     }
 
+    function updateStreakEmoji() {
+        var el = document.getElementById('streak-emoji');
+        if (!el) return;
+        if (currentStreak >= 15) el.innerHTML = "👑";
+        else if (currentStreak >= 10) el.innerHTML = "🥷";
+        else if (currentStreak >= 6) el.innerHTML = "🔥";
+        else if (currentStreak >= 3) el.innerHTML = "⚡";
+        else el.innerHTML = "🐣";
+    }
+
     // ============================================================
     // REVIEWS
     // ============================================================
@@ -2524,7 +2707,7 @@
         if (reviewTab === "known") {
             if (counts.known === 0) {
                 headerEl.className = "review-empty";
-                headerEl.innerHTML = "💚 <strong>No known cards yet.</strong><br>Answer cards correctly to graduate them here. They won't reappear in Adaptive sessions.";
+                headerEl.innerHTML = "💚 <strong>No known cards yet.</strong><br>Answer cards correctly to graduate them here.";
                 container.innerHTML = "";
                 updateReviewActions(0);
                 return;
@@ -2535,18 +2718,17 @@
             updateReviewActions(counts.known);
             return;
         }
-
         if (reviewTab === "active") {
             if (counts.active === 0) {
                 headerEl.className = "review-empty";
-                headerEl.innerHTML = "⚪ <strong>No active cards under current filters.</strong><br>Every card is either known, pending, or pinned.";
+                headerEl.innerHTML = "⚪ <strong>No active cards under current filters.</strong>";
                 container.innerHTML = "";
                 updateReviewActions(0);
                 return;
             }
             var pct = counts.total > 0 ? Math.round((counts.known / counts.total) * 100) : 0;
             headerEl.className = "review-header";
-            headerEl.innerHTML = "⚪ <strong>" + counts.active + " cards still learning</strong> under current filters.<br>These appear in your general rotation. Pass one on first attempt to graduate it to Known.";
+            headerEl.innerHTML = "⚪ <strong>" + counts.active + " cards still learning</strong> under current filters.";
             container.innerHTML =
                 '<div class="big-stat">' + counts.active + '</div>' +
                 '<div style="text-align:center; color:var(--text-muted); font-size:0.75rem;">' + counts.known + ' / ' + counts.total + ' mastered (' + pct + '%)</div>' +
@@ -2554,7 +2736,6 @@
             updateReviewActions(counts.active);
             return;
         }
-
         if (reviewTab === "pending") {
             var pendingEntries = mistakeLog.filter(function(e) { return e.status === "pending"; });
             if (pendingEntries.length === 0) {
@@ -2565,12 +2746,11 @@
                 return;
             }
             headerEl.className = "review-header";
-            headerEl.innerHTML = "🟡 <strong>" + pendingEntries.length + " cards you've recently missed.</strong><br>Correct one on first attempt to return it to Active. Miss the same card " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(never auto-pin)") + " and it auto-pins.<br><em>⚠️ Use <strong>Drill Pending</strong> below to focus on them.</em>";
+            headerEl.innerHTML = "🟡 <strong>" + pendingEntries.length + " cards you've recently missed.</strong><br>Correct one on first attempt to return it to Active. Miss the same card " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(never auto-pin)") + " and it auto-pins.";
             renderLogTable(container, pendingEntries, 'pending');
             updateReviewActions(pendingEntries.length);
             return;
         }
-
         if (reviewTab === "pinned") {
             var pinnedEntries = mistakeLog.filter(function(e) { return e.status === "pinned"; });
             if (pinnedEntries.length === 0) {
@@ -2588,11 +2768,11 @@
         }
     }
 
-    // F6 — two-action rows for pinned cards (📤 / ✅), one-action for pending (📍 / ✖)
+    // F6 — two-action rows for pinned cards
     function renderLogTable(container, entries, bucket) {
         var actionHeader = "";
         if (bucket === 'pending' && entries.length > 1) {
-            actionHeader = "<button class='pin-all-btn' title='Move all pending to Pinned' onclick='pinAllPending()'>📌 All</button>";
+            actionHeader = "<button class='pin-all-btn' onclick='pinAllPending()'>📌 All</button>";
         }
         var html = "<table class='ref-table review-table'><tr><th>Prompt</th><th>Correct</th><th>Last wrong</th><th>Fails</th><th>" + actionHeader + "</th></tr>";
         for (var i = 0; i < entries.length; i++) {
@@ -2600,18 +2780,18 @@
             var entryIndex = mistakeLog.indexOf(item);
             var isPinned = item.status === "pinned";
             html += "<tr>";
-            html += "<td class='prompt-cell'>" + item.english + "</td>";
-            html += "<td class='correct-cell'>" + item.display + "</td>";
-            html += "<td class='wrong-cell'>" + item.yours + "</td>";
+            html += "<td class='prompt-cell'>" + escapeHtml(item.english) + "</td>";
+            html += "<td class='correct-cell'>" + escapeHtml(item.display) + "</td>";
+            html += "<td class='wrong-cell'>" + escapeHtml(item.yours) + "</td>";
             html += "<td class='fail-cell'>" + (item.failCount > 1 ? "×" + item.failCount : "") + "</td>";
             html += "<td class='actions-cell'>";
-            html += "<button onclick='speakLogEntry(" + entryIndex + ")' title='Hear answer'>🔊</button>";
+            html += "<button onclick='speakLogEntry(" + entryIndex + ")'>🔊</button>";
             if (isPinned) {
                 html += "<button onclick='unpinToActive(" + entryIndex + ")' title='Unpin → Active'>📤</button>";
                 html += "<button onclick='unpinToKnown(" + entryIndex + ")' title='Unpin & Mark Known'>✅</button>";
             } else {
-                html += "<button onclick='togglePin(" + entryIndex + ")' title='Pin (permanent drill)'>📍</button>";
-                html += "<button onclick='deleteEntry(" + entryIndex + ")' title='Clear (→ Active)'>✖</button>";
+                html += "<button onclick='togglePin(" + entryIndex + ")'>📍</button>";
+                html += "<button onclick='deleteEntry(" + entryIndex + ")'>✖</button>";
             }
             html += "</td></tr>";
         }
@@ -2619,7 +2799,7 @@
         container.innerHTML = html;
     }
 
-    // F6/F9 — button visibility and labels per bucket
+    // F6/F9 — button visibility rules
     function updateReviewActions(count) {
         var drillBtn = document.getElementById('drill-bucket-btn');
         var clearBtn = document.getElementById('clear-bucket-btn');
@@ -2637,13 +2817,11 @@
             if (clearBtn) { clearBtn.innerText = "🗑️ Clear"; clearBtn.disabled = true; }
             return;
         }
-
         if (reviewTab === "known") {
             if (drillBtn) { drillBtn.innerText = "🎯 Drill"; drillBtn.disabled = true; }
             if (clearBtn) { clearBtn.innerText = "🗑️ Forget Filtered Known (" + count + ")"; clearBtn.disabled = count === 0; }
             return;
         }
-
         var bucketLabels = { pending: "Pending", pinned: "Pinned" };
         if (drillBtn) { drillBtn.innerText = "🎯 Drill " + bucketLabels[reviewTab] + " (" + count + ")"; drillBtn.disabled = count === 0; }
         if (clearBtn) {
@@ -2657,7 +2835,7 @@
     function pinAllPending() {
         var pendingEntries = mistakeLog.filter(function(e) { return e.status === "pending"; });
         if (pendingEntries.length === 0) return;
-        if (!confirm("Move all " + pendingEntries.length + " pending cards to Pinned? You can unpin them individually from the Pinned tab.")) return;
+        if (!confirm("Move all " + pendingEntries.length + " pending cards to Pinned?")) return;
         for (var i = 0; i < pendingEntries.length; i++) pendingEntries[i].status = "pinned";
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
@@ -2670,7 +2848,7 @@
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
 
-    // F6 — unpin to Active
+    // F6 — new unpin helpers
     function unpinToActive(entryIndex) {
         var e = mistakeLog[entryIndex];
         if (!e || e.status !== "pinned") return;
@@ -2678,7 +2856,6 @@
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
 
-    // F6 — unpin and mark Known
     function unpinToKnown(entryIndex) {
         var e = mistakeLog[entryIndex];
         if (!e || e.status !== "pinned") return;
@@ -2687,7 +2864,6 @@
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
 
-    // F6 — bulk: all pinned → Known
     function clearPinnedToKnown() {
         var pinnedEntries = mistakeLog.filter(function(e) { return e.status === "pinned"; });
         if (pinnedEntries.length === 0) return;
@@ -2707,7 +2883,6 @@
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
 
-    // Bug N — forget known uses getFilteredKnownKeys (respects filters)
     function clearActiveBucket() {
         if (reviewTab === "known") {
             var filteredKeys = getFilteredKnownKeys();
@@ -2723,7 +2898,7 @@
         var filtered = mistakeLog.filter(function(e) { return e.status === reviewTab; });
         if (filtered.length === 0) return;
         var label = reviewTab.charAt(0).toUpperCase() + reviewTab.slice(1);
-        if (!confirm("Clear all " + filtered.length + " " + label + " entries? They'll return to Active and resurface in future sessions.")) return;
+        if (!confirm("Clear all " + filtered.length + " " + label + " entries?")) return;
         for (var i = 0; i < filtered.length; i++) {
             var idx = mistakeLog.indexOf(filtered[i]);
             if (idx >= 0) mistakeLog.splice(idx, 1);
@@ -2741,13 +2916,11 @@
         var isQuizView = document.getElementById('view-quiz').style.display !== 'none';
 
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
-            event.preventDefault();
-            executeUndoAction();
+            if (isQuizView && !(isTyping && !isFeedbackOpen)) { event.preventDefault(); executeUndoAction(); }
             return;
         }
-
         if (!isQuizView) return;
-
+        if (event.target && event.target.closest && event.target.closest('#settings-drawer')) return;
         if (!sessionStarted && !sessionComplete) {
             if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
                 event.preventDefault();
@@ -2755,7 +2928,6 @@
             }
             return;
         }
-
         if (sessionComplete) {
             if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
                 event.preventDefault();
@@ -2763,7 +2935,6 @@
             }
             return;
         }
-
         if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
             if (isTyping && !isFeedbackOpen) return;
             event.preventDefault();
@@ -2777,31 +2948,32 @@
             checkAnswer();
             return;
         }
-
         if (isHonourOpen) {
             if (event.key === '1' || event.key.toLowerCase() === 'x') { event.preventDefault(); assessHonour(false); }
             if (event.key === '2') { event.preventDefault(); assessHonour(true); }
         }
     });
 
-    // ============================================================
-    // SWIPE (#2 — single touchstart / touchend, no dedupe needed)
-    // ============================================================
+    // --- SWIPE GESTURE SUPPORT (#2: single block, no dedupe needed) ---
     var touchStartX = 0;
     var touchStartY = 0;
+    var touchIgnored = false;
 
     document.addEventListener('touchstart', function(e) {
         touchStartX = e.changedTouches[0].screenX;
         touchStartY = e.changedTouches[0].screenY;
+        touchIgnored = !!(e.target && e.target.closest && e.target.closest('#settings-drawer, table, input, select, textarea'));
     }, { passive: true });
 
     document.addEventListener('touchend', function(e) {
+        if (touchIgnored || document.getElementById('view-quiz').style.display === 'none') return;
         var touchEndX = e.changedTouches[0].screenX;
         var touchEndY = e.changedTouches[0].screenY;
         var xDiff = touchEndX - touchStartX;
         var yDiff = touchEndY - touchStartY;
 
         if (Math.abs(xDiff) > 70 && Math.abs(xDiff) > Math.abs(yDiff)) {
+
             var isFeedbackOpen = document.getElementById('feedback-container').style.display === 'block';
             var isHonourOpen = document.getElementById('honour-system-controls').style.display === 'flex';
             var isTyping = (document.activeElement && document.activeElement.tagName === "INPUT");
@@ -2841,8 +3013,8 @@
         }
     }, { passive: true });
 
+
     window.onload = function() {
-        // Character audit runs first, matching Spanish clitics reference order
         auditCharacters();
         populateVerbSelector();
         loadState();
