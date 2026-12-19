@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Japanese Numbers</title>
+    <title>Japanese Numbers (v2)</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -25,9 +25,8 @@
             color: var(--text-main);
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
-            min-height: 100vh;
             margin: 0;
             padding: 20px;
             box-sizing: border-box;
@@ -46,7 +45,7 @@
             min-width: 0;
         }
         #shutter-header-area {
-            max-height: 200px;
+            max-height: 2200px;
             opacity: 1;
             overflow: hidden;
             transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.4s ease;
@@ -72,7 +71,7 @@
             background-color: rgba(0,0,0,0.15);
             padding: 0.75rem;
             border-radius: 0.5rem 0.5rem 0 0;
-            margin-top: 1rem;
+            margin-top: 0;
             margin-bottom: 0;
             border: 1px solid var(--border);
             border-bottom: none;
@@ -110,14 +109,8 @@
             transform: translateY(-50%);
             line-height: 1;
         }
-        .score-item span {
-            font-weight: bold;
-            color: var(--accent);
-        }
-        .review-phase-text {
-            color: var(--warning) !important;
-            transition: color 0.3s ease;
-        }
+        .score-item span { font-weight: bold; color: var(--accent); }
+        .review-phase-text { color: var(--warning) !important; transition: color 0.3s ease; }
         .nav-tabs {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -148,7 +141,7 @@
             background-color: rgba(0, 0, 0, 0.2);
             padding: 0.4rem;
             border-radius: 0.5rem;
-            margin-bottom: 1rem;
+            margin-bottom: 0.5rem;
             border: 1px solid var(--border);
             gap: 0.4rem;
         }
@@ -159,7 +152,6 @@
             color: var(--text-muted);
             padding: 0.6rem 0.5rem;
             font-size: 0.85rem;
-            font-weight: normal;
             border-radius: 0.35rem;
             cursor: pointer;
             transition: all 0.2s;
@@ -399,6 +391,11 @@
         .completion-stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; }
         .completion-stat-value { font-size: 1.6rem; font-weight: bold; color: var(--text-main); }
 
+        .guide-body { font-size: 0.9rem; line-height: 1.6; color: var(--text-main); }
+        .guide-section-header { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.2px; font-weight: bold; margin: 1.75rem 0 0.75rem 0; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
+        .guide-section-header:first-child { margin-top: 0; }
+        .guide-subsection { font-size: 0.95rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0; }
+
         @media (max-width: 550px) {
             .container { padding: 1rem; }
             .score-board {
@@ -420,77 +417,102 @@
         }
 
         .hidden-during-feedback { display: none !important; }
+
+        /* === STANDARD: sticky progress, phone layout, shutter fold === */
+        html { scroll-padding-top: 4rem; }
+        .score-board-progress-row { position: sticky; top: 0; z-index: 20; background-color: #0d1620; box-shadow: 0 6px 12px -6px rgba(0,0,0,0.8); padding-left: 2.6rem; padding-right: 2.6rem; }
+        body:has(#shutter-header-area.collapsed) #drawer-toggle-btn,
+        body:has(#shutter-header-area.collapsed) #filter-status-line,
+        body:has(#shutter-header-area.collapsed) #settings-drawer,
+        body:has(#shutter-header-area.collapsed) .portal-shortcut-bar,
+        body:has(#shutter-header-area.collapsed) footer { display: none !important; }
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) .portal-shortcut-bar { display: flex !important; }
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) footer { display: block !important; }
+        body:has(#shutter-header-area.collapsed) .score-board { display: none !important; }
+        body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radius: 0.5rem; border-top: 1px solid var(--border); }
+        @media (max-width: 550px) {
+            .quiz-stage { display: flex; flex-direction: column; }
+            .quiz-stage > * { flex-shrink: 0; }
+            body:has(#shutter-header-area.collapsed) .quiz-stage { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
+            body:has(#shutter-header-area.collapsed) #input-container,
+            body:has(#shutter-header-area.collapsed) #honour-reveal-container,
+            body:has(#shutter-header-area.collapsed) #start-btn-container,
+            body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
+        }
+        .text-input { min-width: 0; }
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
 <body>
 <div class="container">
-    <h1>Japanese Numbers</h1>
+    <div id="shutter-header-area">
+        <h1>Japanese Numbers</h1>
 
-    <div class="nav-tabs">
-        <button class="nav-btn active" id="tab-quiz" onclick="switchView('quiz')">🎯 Drills</button>
-        <button class="nav-btn" id="tab-guide" onclick="switchView('guide')">📚 Guide</button>
-        <button class="nav-btn" id="tab-review" onclick="switchView('review')">📝 Reviews (<span id="review-count">0</span>)</button>
+        <div class="nav-tabs">
+            <button class="nav-btn active" id="tab-quiz" onclick="switchView('quiz')">🎯 Drills</button>
+            <button class="nav-btn" id="tab-guide" onclick="switchView('guide')">📚 Guide</button>
+            <button class="nav-btn" id="tab-review" onclick="switchView('review')">📝 Reviews (<span id="review-count">0</span>)</button>
+        </div>
+
+        <div class="mode-selector compact-3">
+            <button class="mode-btn active" id="dir-r" onclick="setDirection('read')">Read</button>
+            <button class="mode-btn" id="dir-w" onclick="setDirection('write')">Write</button>
+            <button class="mode-btn" id="dir-l" onclick="setDirection('listen')">Listen 🔊</button>
+        </div>
     </div>
 
     <div id="view-quiz">
-        <div id="shutter-header-area">
-            <div class="mode-selector compact-3">
-                <button class="mode-btn active" id="dir-r" onclick="setDirection('read')">Read</button>
-                <button class="mode-btn" id="dir-w" onclick="setDirection('write')">Write</button>
-                <button class="mode-btn" id="dir-l" onclick="setDirection('listen')">Listen 🔊</button>
+        <div class="quiz-stage">
+            <div class="score-board">
+                <div class="score-item">Correct: <span id="score-correct">0</span></div>
+                <div class="score-item">Checked: <span id="score-total">0</span></div>
+                <div class="score-item">Streak: <span id="score-streak">0</span> <span id="streak-emoji">🐣</span></div>
+                <div class="score-item">Known: <span id="score-known">0</span><span id="score-known-total-wrap"> / <span id="score-known-total">0</span></span></div>
+                <div class="drill-pill play-pill" id="play-mode-pill" style="display: none;">🎮 Play Mode</div>
+                <div class="drill-pill" id="drill-pill" style="display: none;">🎯 Drilling <span id="drill-count">0</span> · <a href="#" onclick="exitDrillToReview(); return false;">Exit</a></div>
             </div>
-        </div>
-
-        <div class="score-board">
-            <div class="score-item">Correct: <span id="score-correct">0</span></div>
-            <div class="score-item">Checked: <span id="score-total">0</span></div>
-            <div class="score-item">Streak: <span id="score-streak">0</span> <span id="streak-emoji">🐣</span></div>
-            <div class="score-item">Known: <span id="score-known">0</span><span id="score-known-total-wrap"> / <span id="score-known-total">0</span></span></div>
-            <div class="drill-pill play-pill" id="play-mode-pill" style="display: none;">🎮 Play Mode</div>
-            <div class="drill-pill" id="drill-pill" style="display: none;">🎯 Drilling <span id="drill-count">0</span> · <a href="#" onclick="exitDrillToReview(); return false;">Exit</a></div>
-        </div>
-        <div class="score-board-progress-row">
-            <div class="score-item" id="progress-box">Progress: <span id="deck-progress">0</span> / <span id="deck-total">15</span><span id="review-status-label"></span></div>
-            <button onclick="openOptionsPanel();" class="score-board-gear-btn">⚙️</button>
-        </div>
-
-        <div class="question-box">
-            <div class="number-display" id="num-display">Loading...</div>
-            <div class="type-sub-badge" id="type-sub-display" style="display: none;"></div>
-            <div class="warning-badge" id="warning-badge" style="display: none;">⚠️ Trap card</div>
-            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                <button id="speak-btn" style="background-color: #334155; color: var(--text-main); font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 0.25rem; border: none; cursor: pointer;" onclick="speakCurrentNumber();">Listen 🔊</button>
-                <button id="hint-btn" style="background-color: #334155; color: var(--text-main); font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 0.25rem; border: none; cursor: pointer;" onclick="toggleSpeechHint();">Show Speech Hint 💡</button>
+            <div class="score-board-progress-row">
+                <div class="score-item" id="progress-box">Progress: <span id="deck-progress">0</span> / <span id="deck-total">10</span><span id="review-status-label"></span></div>
+                <button onclick="openOptionsPanel();" class="score-board-gear-btn">⚙️</button>
             </div>
-            <div class="speech-hint" id="hint-container" style="display: none; margin-top: 0.75rem;"></div>
-        </div>
 
-        <div id="start-btn-container" style="display: none;">
-            <div class="input-group">
-                <button id="start-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 1rem;" onclick="startSession();">▶ Start Session →</button>
+            <div class="question-box">
+                <div class="number-display" id="num-display">Loading...</div>
+                <div class="type-sub-badge" id="type-sub-display" style="display: none;"></div>
+                <div class="warning-badge" id="warning-badge" style="display: none;">⚠️ Trap card</div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                    <button id="speak-btn" style="background-color: #334155; color: var(--text-main); font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 0.25rem; border: none; cursor: pointer;" onclick="speakCurrentNumber();">Listen 🔊</button>
+                    <button id="hint-btn" style="background-color: #334155; color: var(--text-main); font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 0.25rem; border: none; cursor: pointer;" onclick="toggleSpeechHint();">Show Speech Hint 💡</button>
+                </div>
+                <div class="speech-hint" id="hint-container" style="display: none; margin-top: 0.75rem;"></div>
             </div>
-        </div>
 
-        <div class="input-group" id="input-container">
-            <input type="text" class="text-input" id="user-input" placeholder="Type answer..." autocomplete="off" oninput="if(currentQuizDirection === 'read' || currentQuizDirection === 'listen') { let val = this.value.replace(/\D/g, ''); this.value = val ? parseInt(val, 10).toLocaleString() : ''; }" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
-            <button id="submit-btn" style="background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; padding: 0 1.5rem; cursor: pointer;" onclick="checkAnswer();">Check</button>
-        </div>
+            <div id="start-btn-container" style="display: none;">
+                <div class="input-group">
+                    <button id="start-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 1rem;" onclick="startSession();">▶ Start Session →</button>
+                </div>
+            </div>
 
-        <div class="input-group" id="honour-reveal-container" style="display: none;">
-            <button id="honour-reveal-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 0.95rem;" onclick="revealAnswer();">Reveal Answer →</button>
-        </div>
+            <div class="input-group" id="input-container">
+                <input type="text" class="text-input" id="user-input" placeholder="Type answer..." autocomplete="off" oninput="if(currentQuizDirection === 'read' || currentQuizDirection === 'listen') { let val = this.value.replace(/\D/g, ''); this.value = val ? parseInt(val, 10).toLocaleString() : ''; }" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
+                <button id="submit-btn" style="background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; padding: 0 1.5rem; cursor: pointer;" onclick="checkAnswer();">Check</button>
+            </div>
 
-        <div id="honour-system-controls" style="display: none; gap: 0.75rem; margin-bottom: 1rem;">
-            <button style="flex: 1; padding: 0.75rem; background-color: var(--error); color: #fff; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 0.95rem;" onclick="assessHonour(false);">← Wrong ✖</button>
-            <button style="flex: 1; padding: 0.75rem; background-color: var(--success); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 0.95rem;" onclick="assessHonour(true);">Correct ✔ →</button>
-        </div>
+            <div class="input-group" id="honour-reveal-container" style="display: none;">
+                <button id="honour-reveal-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 0.95rem;" onclick="revealAnswer();">Reveal Answer →</button>
+            </div>
 
-        <div id="feedback-container" style="display: none;">
-            <div id="feedback-message" class="feedback"></div>
-            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-                <button class="next-btn" id="next-btn" onclick="handleNextWorkflow();" style="flex: 2;">Next Number →</button>
-                <button class="next-btn" id="undo-btn" onclick="executeUndoAction();" style="flex: 1; background-color: var(--warning); color: #0f172a;">← Undo</button>
+            <div id="honour-system-controls" style="display: none; gap: 0.75rem; margin-bottom: 1rem;">
+                <button style="flex: 1; padding: 0.75rem; background-color: var(--error); color: #fff; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 0.95rem;" onclick="assessHonour(false);">← Wrong ✖</button>
+                <button style="flex: 1; padding: 0.75rem; background-color: var(--success); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 0.95rem;" onclick="assessHonour(true);">Correct ✔ →</button>
+            </div>
+
+            <div id="feedback-container" style="display: none;">
+                <div id="feedback-message" class="feedback"></div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <button class="next-btn" id="next-btn" onclick="handleNextWorkflow();" style="flex: 2;">Next Number →</button>
+                    <button class="next-btn" id="undo-btn" onclick="executeUndoAction();" style="flex: 1; background-color: var(--warning); color: #0f172a;">← Undo</button>
+                </div>
             </div>
         </div>
 
@@ -502,29 +524,36 @@
             <div class="settings-section-header">Deck Content</div>
 
             <div class="grid-header-label">Number Range:</div>
-            <select id="range-selector" onchange="setRange(this.value)" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
-                <option value="basics">Basics (1–10)</option>
-                <option value="hundreds">Tens &amp; Hundreds (1–999)</option>
-                <option value="thousands" selected>Thousands (1–9,999)</option>
-                <option value="man">万 Scale (1–99,999,999)</option>
-                <option value="oku">億 &amp; 兆 (1–999,999,999,999)</option>
-            </select>
+            <div class="row-grid" id="range-row" style="grid-template-columns: repeat(2, 1fr);">
+                <label class="row-label" id="lbl-range-basics"><input type="radio" name="rad-range" id="chk-range-basics" onchange="setRange('basics')">Basics (1–10)</label>
+                <label class="row-label" id="lbl-range-hundreds"><input type="radio" name="rad-range" id="chk-range-hundreds" onchange="setRange('hundreds')">Tens &amp; Hundreds (1–999)</label>
+                <label class="row-label selected" id="lbl-range-thousands"><input type="radio" name="rad-range" id="chk-range-thousands" checked onchange="setRange('thousands')">Thousands (1–9,999)</label>
+                <label class="row-label" id="lbl-range-man"><input type="radio" name="rad-range" id="chk-range-man" onchange="setRange('man')">万 Scale (1–99,999,999)</label>
+                <label class="row-label" id="lbl-range-oku"><input type="radio" name="rad-range" id="chk-range-oku" onchange="setRange('oku')">億 &amp; 兆 (1–999,999,999,999)</label>
+            </div>
 
             <div class="grid-header-label">Card Set:</div>
-            <select id="card-set-selector" onchange="initQuizSession()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.4rem;">
-                <option value="all" selected>All cards</option>
-                <option value="standard">Standard only (no traps)</option>
-                <option value="tricky">Tricky only (traps)</option>
-            </select>
+            <div class="row-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <label class="row-label selected" id="lbl-set-all"><input type="radio" name="rad-set" id="chk-set-all" checked onchange="setCardSet('all')">All</label>
+                <label class="row-label" id="lbl-set-standard"><input type="radio" name="rad-set" id="chk-set-standard" onchange="setCardSet('standard')">Standard</label>
+                <label class="row-label" id="lbl-set-tricky"><input type="radio" name="rad-set" id="chk-set-tricky" onchange="setCardSet('tricky')">Tricky</label>
+            </div>
             <p class="mode-hint">Tricky = numbers containing 300/600/800 (hundreds) or 3000/8000 (thousands) — irregular euphony blends.</p>
 
             <div class="settings-section-header">Answering</div>
 
-            <div class="grid-header-label">Production Input Method:</div>
+            <div class="grid-header-label">Write Honour Method:</div>
             <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
-                <label class="row-label selected" id="lbl-method-type"><input type="radio" name="rad-method" id="chk-method-type" checked onchange="setProductionMethod('type')">Type Answer</label>
-                <label class="row-label" id="lbl-method-honour"><input type="radio" name="rad-method" id="chk-method-honour" onchange="setProductionMethod('honour')">Honour (Self-Assess)</label>
+                <label class="row-label selected" id="lbl-write-method-type"><input type="radio" name="rad-write-method" id="chk-write-method-type" checked onchange="setWriteMethod('type')">Type Answer</label>
+                <label class="row-label" id="lbl-write-method-honour"><input type="radio" name="rad-write-method" id="chk-write-method-honour" onchange="setWriteMethod('honour')">Honour (Self-Assess)</label>
             </div>
+
+            <div class="grid-header-label">Comprehension Honour Method:</div>
+            <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <label class="row-label selected" id="lbl-comp-method-type"><input type="radio" name="rad-comp-method" id="chk-comp-method-type" checked onchange="setComprehensionMethod('type')">Type Answer</label>
+                <label class="row-label" id="lbl-comp-method-honour"><input type="radio" name="rad-comp-method" id="chk-comp-method-honour" onchange="setComprehensionMethod('honour')">Honour (Self-Assess)</label>
+            </div>
+            <p class="mode-hint">Comprehension covers Read and Listen.</p>
 
             <div class="grid-header-label" id="style-label">Text Style:</div>
             <div class="row-grid" id="style-row" style="grid-template-columns: repeat(3, 1fr);">
@@ -545,11 +574,11 @@
                 <label class="row-label selected" id="lbl-known-adaptive"><input type="radio" name="rad-known-mode" id="chk-known-adaptive" checked onchange="updateKnownMode('adaptive')">Adaptive</label>
                 <label class="row-label" id="lbl-known-sweep"><input type="radio" name="rad-known-mode" id="chk-known-sweep" onchange="updateKnownMode('sweep')">Full Sweep</label>
             </div>
-            <p class="mode-hint"><strong>Adaptive:</strong> skips cards you've marked known.<br><strong>Sweep:</strong> every card in range, including known.</p>
+            <p class="mode-hint"><strong>Adaptive:</strong> skips cards you've marked known.<br><strong>Sweep:</strong> every card in range, including known; favours missed cards.</p>
 
             <div class="grid-header-label">Session Deck Size:</div>
             <select id="deck-size-selector" onchange="initQuizSession()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
-                <option value="15" selected>15 cards (short drill)</option>
+                <option value="10" selected>10 cards (short drill)</option>
                 <option value="25">25 cards</option>
                 <option value="50">50 cards</option>
                 <option value="100">100 cards</option>
@@ -579,80 +608,107 @@
 
             <div class="settings-section-header">Progress</div>
 
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
+                <button onclick="saveBackup();" style="flex: 1; padding: 0.45rem; background: none; color: var(--accent); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold;">💾 Save backup</button>
+                <button onclick="chooseBackupFile();" style="flex: 1; padding: 0.45rem; background: none; color: var(--accent); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold;">📂 Restore backup</button>
+            </div>
+            <input type="file" id="backup-file-input" accept=".json,application/json" style="display: none;" onchange="restoreBackupFile(this.files[0])">
+            <p class="mode-hint">Your progress lives only in this browser. Save a backup file now and then: clearing the browser's data, or moving to a new phone, would otherwise erase it.</p>
+
             <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(244, 63, 94, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
         </div>
     </div>
 
     <div id="view-guide" style="display: none; max-height: 60vh; overflow-y: auto; padding-right: 0.5rem;">
-        <h3 style="color: var(--accent); margin-top: 0; text-align: center;">How to Use This App</h3>
-        <p style="font-size: 0.85rem; line-height: 1.6;">A drill for <strong>reading, writing, and hearing Japanese numbers</strong> from 1 up to the 兆 scale (999,999,999,999). Not a course — a fast recall drill, in the same spirit as the rest of the suite.</p>
+        <div class="guide-body">
+            <div class="guide-section-header">New in this version</div>
+            <p><strong>Backup:</strong> Save and Restore are in Options. <strong>Undo</strong> fully reverses an answer, including piles and the first-attempt record. <strong>Full Sweep</strong> favours cards you have missed. <strong>Filters:</strong> Range and Card Set are tappable buttons. <strong>Answering:</strong> alternative readings and scripts are accepted.</p>
 
-        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">The three directions</div>
-        <ul style="margin: 0.5rem 0 0.75rem 0; padding-left: 1.2rem; font-size: 0.85rem; line-height: 1.6;">
-            <li><strong>Read</strong> — you see a Japanese number, you type the English numeral.</li>
-            <li><strong>Write</strong> — you see an English numeral, you produce the Japanese form.</li>
-            <li><strong>Listen 🔊</strong> — you hear the number, you type the English numeral. Ear training.</li>
-        </ul>
+            <div class="guide-section-header">How to Use This App</div>
+            <p>A drill for <strong>reading, writing, and hearing Japanese numbers</strong> from 1 up to the 兆 scale (999,999,999,999). Not a course — a fast recall drill, in the same spirit as the rest of the suite.</p>
 
-        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Range and deck size</div>
-        <p style="font-size: 0.85rem; line-height: 1.6;">The range selector (in Options) sets which numbers the deck can contain — from <em>Basics (1–10)</em> up to the <em>億 &amp; 兆</em> scale. The deck-size selector caps how many appear in one session (default 15). Changing direction, range, style, or deck size starts a fresh session — worth knowing if you're mid-drill.</p>
+            <div class="guide-subsection">The three directions</div>
+            <ul style="margin: 0.5rem 0 0.75rem 0; padding-left: 1.2rem;">
+                <li><strong>Read</strong> — you see a Japanese number, you type the English numeral.</li>
+                <li><strong>Write</strong> — you see an English numeral, you produce the Japanese form.</li>
+                <li><strong>Listen 🔊</strong> — you hear the number, you type the English numeral. Ear training.</li>
+            </ul>
 
-        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Production method and text style</div>
-        <p style="font-size: 0.85rem; line-height: 1.6;"><strong>Type</strong> (default) — you type the answer. <strong>Honour</strong> — you say it aloud, press Space to reveal, then self-mark. <strong>Text style</strong> only applies in Write mode: <em>Rōmaji</em> (<em>sanju go</em>), <em>Kanji</em> (三十五), or <em>Mixed</em> (Arabic digits + kanji unit markers, e.g. <em>3千5百4十1</em> for 3,541).</p>
+            <div class="guide-subsection">Range and deck size</div>
+            <p>The Range buttons (in Options) set which numbers the deck can contain — from <em>Basics (1–10)</em> up to the <em>億 &amp; 兆</em> scale. The Card Set buttons narrow it to All, Standard (no traps), or Tricky only. The deck-size selector caps how many appear in one session (default 10). Changing direction, range, card set, style, or deck size starts a fresh session — worth knowing if you're mid-drill.</p>
 
-        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">The four piles</div>
-        <p style="font-size: 0.85rem; line-height: 1.6;">Each number is tracked through four piles, in the same way as the rest of the suite:</p>
-        <p style="font-size: 0.85rem; line-height: 1.6;"><strong>⚪ Active</strong> — still learning. Appears in every drill. <strong>🟡 Pending</strong> — recently missed. Mixed into rotation but called out separately. <strong>🔴 Pinned</strong> — watchlist, stays in rotation indefinitely. <strong>💚 Known</strong> — mastered, skipped in Adaptive mode.</p>
-        <p style="font-size: 0.85rem; line-height: 1.6;">In <strong>Adaptive</strong> mode, known numbers are skipped — you drill the ones you haven't mastered yet. In <strong>Full Sweep</strong> mode, every number in the range is fair game. Failing a known number in Sweep demotes it back to Pending.</p>
-        <p style="font-size: 0.85rem; line-height: 1.6;">Unlike the other numbers apps in the suite, the range here can contain up to a trillion numbers. For the <em>万</em> and <em>億</em> ranges, "Known: X / Y" is replaced by "Known: X" without a denominator, since the range can never be fully completed in practice. The <em>Basics</em>, <em>Hundreds</em>, and <em>Thousands</em> ranges all show a real denominator.</p>
+            <div class="guide-subsection">Honour method and text style</div>
+            <p><strong>Type</strong> (default) — you type the answer. <strong>Honour</strong> — you say it aloud, tap Reveal (or press Space), then self-mark. There are two honour switches: one for Write (production), and one shared by Read and Listen (comprehension).</p>
+            <p><strong>Text style</strong> only applies in Write mode: <em>Rōmaji</em> (<em>sanju go</em>), <em>Kanji</em> (三十五), or <em>Mixed</em> (Arabic digits + kanji unit markers, e.g. <em>3千5百4十1</em> for 3,541).</p>
 
-        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Recovery codes (supplementary)</div>
-        <p style="font-size: 0.85rem; line-height: 1.6;">The Review tab has an export/import box. After a session, you can encode the current session's misses as a compact string (e.g. <em>1234;5678;90</em>) — useful for saving a specific set of numbers to drill again later, or for sending a friend a "try these" deck. Paste a code into the box and press <strong>Load Code 📥</strong> to jump straight into a session with just those numbers.</p>
-        <p style="font-size: 0.85rem; line-height: 1.6;">With the four-pile SRS system now in place, recovery codes are no longer the primary way to carry progress forward — the pile system does that automatically. But they're still handy for exporting a session-level practice set.</p>
+            <div class="guide-subsection">What answers are accepted (Write mode)</div>
+            <p>The Guide spells this out because it matters:</p>
+            <ul style="margin: 0.5rem 0 0.75rem 0; padding-left: 1.2rem;">
+                <li><strong>Script flexibility:</strong> kanji, hiragana and rōmaji are all accepted, whatever text style is selected.</li>
+                <li><strong>Alternative readings:</strong> 四 = yon or shi; 七 = nana or shichi; 九 = kyū or ku. Both are accepted and both are shown.</li>
+                <li><strong>Rōmaji spellings:</strong> both Hepburn (shi, chi, tsu, fu) and Kunrei-shiki (si, ti, tu, hu) are accepted.</li>
+                <li><strong>Macrons:</strong> optional. Type <em>sanju</em>, <em>sanjū</em> or <em>sanjuu</em> — all are accepted.</li>
+                <li><strong>Spaces and commas</strong> are ignored.</li>
+            </ul>
 
-        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Hotkeys</div>
-        <p style="font-size: 0.85rem; line-height: 1.6;"><strong>Space</strong> or <strong>Enter</strong> — start session, submit answer, or advance. <strong>1</strong> / <strong>X</strong> and <strong>2</strong> — mark wrong / correct in Honour mode. <strong>Ctrl+Z</strong> — undo the last answer.</p>
+            <div class="guide-subsection">The four piles</div>
+            <p>Each number is tracked through four piles, in the same way as the rest of the suite:</p>
+            <p><strong>⚪ Active</strong> — still learning. Appears in every drill. <strong>🟡 Pending</strong> — recently missed. Mixed into rotation but called out separately. <strong>🔴 Pinned</strong> — watchlist, stays in rotation indefinitely. <strong>💚 Known</strong> — mastered, skipped in Adaptive mode.</p>
+            <p>In <strong>Adaptive</strong> mode, known numbers are skipped — you drill the ones you haven't mastered yet. In <strong>Full Sweep</strong> mode, every number in the range is fair game, and missed cards are favoured (weighted 1 to 5 by miss history). Failing a known number in Sweep demotes it back to Pending.</p>
+            <p>Unlike the other numbers apps in the suite, the range here can contain up to a trillion numbers. For the <em>万</em> and <em>億</em> ranges, "Known: X / Y" is replaced by "Known: X" without a denominator, since the range can never be fully completed in practice. The <em>Basics</em>, <em>Hundreds</em>, and <em>Thousands</em> ranges all show a real denominator.</p>
 
-        <h3 style="color: var(--accent); margin-top: 2rem; text-align: center;">Japanese Numbers — the 4-Digit Hurdle</h3>
-        <p style="font-size: 0.85rem; line-height: 1.6;">English groups numbers in threes — thousands, millions, billions. Japanese groups in <strong>fours</strong>: <em>man</em> (万, 10,000), <em>oku</em> (億, 100,000,000), <em>chō</em> (兆, 10<sup>12</sup>).</p>
-        <p style="font-size: 0.85rem; line-height: 1.6;">This is the biggest single hurdle for English speakers. <strong>100,000</strong> is not "hundred thousand" — it's <em>jū-man</em> (十万), literally "ten man". <strong>10,000,000</strong> is <em>issen-man</em> (一千万), "one thousand man". Every number above 10,000 needs to be re-framed mentally as (how many man?) + (remainder under 10,000).</p>
-        <p style="font-size: 0.85rem; line-height: 1.6;">Drill this specifically. If you consistently miscount above 10,000, it's the 4-digit grouping not being automatic yet — worth its own focused session before pushing into larger ranges.</p>
+            <div class="guide-subsection">Undo</div>
+            <p>Undo reverses the whole answer: scores, piles, the first-attempt record and miss history. Ctrl+Z and swipes work only on the quiz screen, not in Options, Reviews or tables.</p>
 
-        <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Basic Numbers Reference</h3>
-        <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-bottom: 0.5rem;">This app drills <em>yon</em> (not <em>shi</em>) for 4, <em>nana</em> (not <em>shichi</em>) for 7, and <em>kyū</em> (not <em>ku</em>) for 9 — the common standalone counting forms.</p>
-        <table class="ref-table">
-            <tr><th>Num</th><th>Kanji</th><th>Rōmaji</th><th>Num</th><th>Kanji</th><th>Rōmaji</th></tr>
-            <tr><td>1</td><td>一</td><td>ichi</td><td>6</td><td>六</td><td>roku</td></tr>
-            <tr><td>2</td><td>二</td><td>ni</td><td>7</td><td>七</td><td>nana / shichi</td></tr>
-            <tr><td>3</td><td>三</td><td>san</td><td>8</td><td>八</td><td>hachi</td></tr>
-            <tr><td>4</td><td>四</td><td>yon / shi</td><td>9</td><td>九</td><td>kyū / ku</td></tr>
-            <tr><td>5</td><td>五</td><td>go</td><td>10</td><td>十</td><td>jū</td></tr>
-        </table>
+            <div class="guide-subsection">Backup</div>
+            <p>Your progress lives only in this browser. In Options, <strong>Save backup</strong> downloads a JSON file; <strong>Restore backup</strong> loads one back. The backup file carries the app's own id, and another app's file is refused.</p>
 
-        <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Higher Scales</h3>
-        <table class="ref-table">
-            <tr><th>Scale Value</th><th>Kanji</th><th>Rōmaji</th><th>English Meaning</th></tr>
-            <tr><td>100</td><td>百</td><td>hyaku</td><td>Hundred</td></tr>
-            <tr><td>1,000</td><td>千</td><td>sen</td><td>Thousand</td></tr>
-            <tr><td>10,000</td><td>万</td><td>man</td><td>Ten Thousand (Base Scale)</td></tr>
-            <tr><td>100,000,000</td><td>億</td><td>oku</td><td>Hundred Million (Base Scale)</td></tr>
-            <tr><td>1,000,000,000,000</td><td>兆</td><td>chō</td><td>One Trillion (Base Scale)</td></tr>
-        </table>
+            <div class="guide-subsection">Recovery codes (supplementary)</div>
+            <p>The Review tab has an export/import box. After a session, you can encode the current session's misses as a compact string (e.g. <em>1234;5678;90</em>) — useful for saving a specific set of numbers to drill again later, or for sending a friend a "try these" deck. Paste a code into the box and press <strong>Load Code 📥</strong> to jump straight into a session with just those numbers.</p>
 
-        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 1rem;">
-            <strong>⚠ Irregular Euphony Blends:</strong><br>
-            • <strong>300:</strong> san-byaku | <strong>600:</strong> rop-pyaku | <strong>800:</strong> hap-pyaku<br>
-            • <strong>3,000:</strong> san-zen | <strong>8,000:</strong> has-sen
-        </p>
-        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 1rem;">
-            <strong>Large numbers:</strong> 100,000 is 十万 (jū-man, "ten man"), not "hundred thousand". 1,000,000 is 百万 (hyaku-man, "hundred man"). See "The 4-Digit Hurdle" above — this catches everyone.
-        </p>
-        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 1rem;">
-            <strong>Zero:</strong> 零 (rei) or 〇 (zero). In practice "ゼロ" (katakana, from English) is most common. Rare in this deck (range starts at 1) but worth knowing.
-        </p>
-        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 1rem;">
-            <strong>Typing tip:</strong> Macrons (ū, ō) are optional. Type <em>sanju</em>, <em>sanjū</em>, or <em>sanjuu</em> — all are accepted. Commas in English numerals are ignored (12,345 = 12345).
-        </p>
+            <div class="guide-subsection">Hotkeys</div>
+            <p><strong>Space</strong> or <strong>Enter</strong> — start session, submit answer, or advance. <strong>1</strong> / <strong>X</strong> and <strong>2</strong> — mark wrong / correct in Honour mode. <strong>Ctrl+Z</strong> — undo the last answer.</p>
+
+            <div class="guide-section-header">Japanese Numbers — the 4-Digit Hurdle</div>
+            <p>English groups numbers in threes — thousands, millions, billions. Japanese groups in <strong>fours</strong>: <em>man</em> (万, 10,000), <em>oku</em> (億, 100,000,000), <em>chō</em> (兆, 10<sup>12</sup>).</p>
+            <p>This is the biggest single hurdle for English speakers. <strong>100,000</strong> is not "hundred thousand" — it's <em>jū-man</em> (十万), literally "ten man". <strong>10,000,000</strong> is <em>issen-man</em> (一千万), "one thousand man". Every number above 10,000 needs to be re-framed mentally as (how many man?) + (remainder under 10,000).</p>
+
+            <div class="guide-section-header">Basic Numbers Reference</div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-bottom: 0.5rem;">This app drills <em>yon</em> (not <em>shi</em>) for 4, <em>nana</em> (not <em>shichi</em>) for 7, and <em>kyū</em> (not <em>ku</em>) for 9 — the common standalone counting forms. Both readings are accepted in Write mode.</p>
+            <table class="ref-table">
+                <tr><th>Num</th><th>Kanji</th><th>Rōmaji</th><th>Num</th><th>Kanji</th><th>Rōmaji</th></tr>
+                <tr><td>1</td><td>一</td><td>ichi</td><td>6</td><td>六</td><td>roku</td></tr>
+                <tr><td>2</td><td>二</td><td>ni</td><td>7</td><td>七</td><td>nana / shichi</td></tr>
+                <tr><td>3</td><td>三</td><td>san</td><td>8</td><td>八</td><td>hachi</td></tr>
+                <tr><td>4</td><td>四</td><td>yon / shi</td><td>9</td><td>九</td><td>kyū / ku</td></tr>
+                <tr><td>5</td><td>五</td><td>go</td><td>10</td><td>十</td><td>jū</td></tr>
+            </table>
+
+            <div class="guide-section-header">Higher Scales</div>
+            <table class="ref-table">
+                <tr><th>Scale Value</th><th>Kanji</th><th>Rōmaji</th><th>English Meaning</th></tr>
+                <tr><td>100</td><td>百</td><td>hyaku</td><td>Hundred</td></tr>
+                <tr><td>1,000</td><td>千</td><td>sen</td><td>Thousand</td></tr>
+                <tr><td>10,000</td><td>万</td><td>man</td><td>Ten Thousand (Base Scale)</td></tr>
+                <tr><td>100,000,000</td><td>億</td><td>oku</td><td>Hundred Million (Base Scale)</td></tr>
+                <tr><td>1,000,000,000,000</td><td>兆</td><td>chō</td><td>One Trillion (Base Scale)</td></tr>
+            </table>
+
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 1rem;">
+                <strong>⚠ Irregular Euphony Blends:</strong><br>
+                • <strong>300:</strong> san-byaku | <strong>600:</strong> rop-pyaku | <strong>800:</strong> hap-pyaku<br>
+                • <strong>3,000:</strong> san-zen | <strong>8,000:</strong> has-sen
+            </p>
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 1rem;">
+                <strong>Large numbers:</strong> 100,000 is 十万 (jū-man, "ten man"), not "hundred thousand". 1,000,000 is 百万 (hyaku-man, "hundred man"). See "The 4-Digit Hurdle" above — this catches everyone.
+            </p>
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 1rem;">
+                <strong>Zero:</strong> 零 (rei) or 〇 (zero). In practice "ゼロ" (katakana, from English) is most common. Rare in this deck (range starts at 1) but worth knowing.
+            </p>
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 1rem;">
+                <strong>Typing tip:</strong> Macrons (ū, ō) are optional. Type <em>sanju</em>, <em>sanjū</em>, or <em>sanjuu</em> — all are accepted. Commas in English numerals are ignored (12,345 = 12345).
+            </p>
+        </div>
     </div>
 
     <div id="view-review" style="display: none;">
@@ -685,7 +741,8 @@
             </div>
             <div id="code-feedback-alert" style="font-size: 0.75rem; margin-top: 0.4rem; font-weight: bold; display: none;"></div>
         </div>
-    </div></div>
+    </div>
+</div>
 
 <div class="portal-shortcut-bar">
     <a href="index.html">Return to Hub</a>
@@ -701,7 +758,8 @@
     let currentKanaPronunciation = "";
     let sessionStarted = false;
     let currentQuizDirection = "read";
-    let productionMethod = "type";
+    let writeMethod = "type";
+    let comprehensionMethod = "type";
     let currentRange = "thousands";
     let currentTextStyle = "kanji";
     let totalCorrect = 0;
@@ -709,6 +767,7 @@
     let currentStreak = 0;
     let mistakeLog = [];
     let userActionHistory = [];
+    let cardHistory = {};
 
     let currentSessionDeck = [];
     let activeCardIndex = 0;
@@ -734,6 +793,7 @@
     let autoPinThreshold = 3;
     let autoSpeakSetting = true;
     let pendingSpeakTimer = null;
+    let totalFilteredCount = 0;
 
     const kanjiDigits = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
     const hiraganaDigits = ["", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"];
@@ -756,6 +816,10 @@
         if (pendingSpeakTimer) { clearTimeout(pendingSpeakTimer); pendingSpeakTimer = null; }
     }
 
+    function getActiveMethod() {
+        return currentQuizDirection === 'write' ? writeMethod : comprehensionMethod;
+    }
+
     // ============================================================
     // FILTER STATUS LINE
     // ============================================================
@@ -764,7 +828,7 @@
         if (!el) return;
         var rangeLabel = RANGE_LABELS[currentRange] || currentRange;
         var sizeSel = document.getElementById('deck-size-selector');
-        var deckSize = sizeSel ? (sizeSel.value === "9999" ? "All" : sizeSel.value) : "15";
+        var deckSize = sizeSel ? (sizeSel.value === "9999" ? "All" : sizeSel.value) : "10";
         var set = getCardSet();
         var setLabel = (set === "standard") ? "Standard" : (set === "tricky") ? "Tricky" : "All";
         var counts = computeCounts();
@@ -830,13 +894,13 @@
         while (tempNum > 0) {
             var part = tempNum % 10000;
             if (part > 0) {
-                if (style === "mixed") resultParts.unshift(part.toString() + units[unitIdx]);
+                if (style === "mixed") resultParts.unshift(convertFourDigitsMixed(part) + units[unitIdx]);
                 else resultParts.unshift(convertFourDigits(part, style) + units[unitIdx]);
             }
             tempNum = Math.floor(tempNum / 10000);
             unitIdx++;
         }
-        if (style === "romaji") return resultParts.join(" ");
+        if (style === "romaji") return resultParts.join(" ").trim();
         return resultParts.join("");
     }
 
@@ -878,7 +942,7 @@
                 if (hundreds === 3) result += "三百";
                 else if (hundreds === 6) result += "六百";
                 else if (hundreds === 8) result += "八百";
-                else result += kanjiDigits[hundreds] + "百";
+                else result += (hundreds === 1 ? "" : kanjiDigits[hundreds]) + "百";
             } else if (style === "kana") {
                 if (hundreds === 1) result += "ひゃく";
                 else if (hundreds === 3) result += "さんびゃく";
@@ -903,6 +967,145 @@
             else if (style === "romaji" || style === "mixed") result += romajiDigits[ones];
         }
         return result.trim();
+    }
+
+    // ============================================================
+    // ANSWER ACCEPTANCE (variants)
+    // ============================================================
+    function normalizeJapaneseAnswer(s) {
+        s = String(s == null ? "" : s).toLowerCase().trim();
+        s = s.replace(/[\s\-]+/g, "");
+        s = s.replace(/ā/g, "a").replace(/ī/g, "i").replace(/ū/g, "u").replace(/ē/g, "e").replace(/ō/g, "o");
+        s = s.replace(/ou/g, "o").replace(/oo/g, "o").replace(/uu/g, "u");
+        s = s.replace(/si/g, "shi").replace(/ti/g, "chi").replace(/tu/g, "tsu").replace(/hu/g, "fu").replace(/zi/g, "ji").replace(/du/g, "zu");
+        s = s.replace(/jy/g, "j");
+        return s;
+    }
+
+    function readingOptions(d, place, style) {
+        if (style === "romaji") {
+            if (place === 0) {
+                if (d === 4) return ["yon", "shi"];
+                if (d === 7) return ["nana", "shichi"];
+                if (d === 9) return ["kyū", "ku"];
+                return [romajiDigits[d]];
+            }
+            if (place === 1) {
+                if (d === 4) return ["yonjū", "shijū"];
+                if (d === 7) return ["nanajū", "shichijū"];
+                if (d === 9) return ["kyūjū", "kujū"];
+                return [d === 1 ? "jū" : romajiDigits[d] + "jū"];
+            }
+            if (place === 2) {
+                if (d === 3) return ["sanbyaku"];
+                if (d === 6) return ["roppyaku"];
+                if (d === 8) return ["happyaku"];
+                return [d === 1 ? "hyaku" : romajiDigits[d] + "hyaku"];
+            }
+            if (place === 3) {
+                if (d === 3) return ["sanzen"];
+                if (d === 8) return ["hassen"];
+                return [d === 1 ? "sen" : romajiDigits[d] + "sen"];
+            }
+        } else if (style === "kana") {
+            if (place === 0) {
+                if (d === 4) return ["よん", "し"];
+                if (d === 7) return ["なな", "しち"];
+                if (d === 9) return ["きゅう", "く"];
+                return [hiraganaDigits[d]];
+            }
+            if (place === 1) {
+                if (d === 4) return ["よんじゅう", "しじゅう"];
+                if (d === 7) return ["ななじゅう", "しちじゅう"];
+                if (d === 9) return ["きゅうじゅう", "くじゅう"];
+                return [d === 1 ? "じゅう" : hiraganaDigits[d] + "じゅう"];
+            }
+            if (place === 2) {
+                if (d === 3) return ["さんびゃく"];
+                if (d === 6) return ["ろっぴゃく"];
+                if (d === 8) return ["はっぴゃく"];
+                return [d === 1 ? "ひゃく" : hiraganaDigits[d] + "ひゃく"];
+            }
+            if (place === 3) {
+                if (d === 3) return ["さんぜん"];
+                if (d === 8) return ["はっせん"];
+                return [d === 1 ? "せん" : hiraganaDigits[d] + "せん"];
+            }
+        }
+        return [];
+    }
+
+    function groupVariants(group, style) {
+        var thousands = Math.floor(group / 1000);
+        var hundreds = Math.floor((group % 1000) / 100);
+        var tens = Math.floor((group % 100) / 10);
+        var ones = group % 10;
+        var lists = [];
+        if (thousands > 0) lists.push(readingOptions(thousands, 3, style));
+        if (hundreds > 0) lists.push(readingOptions(hundreds, 2, style));
+        if (tens > 0) lists.push(readingOptions(tens, 1, style));
+        if (ones > 0) lists.push(readingOptions(ones, 0, style));
+        if (lists.length === 0) return [""];
+        var results = [""];
+        for (var i = 0; i < lists.length; i++) {
+            var next = [];
+            for (var r = 0; r < results.length; r++) {
+                for (var o = 0; o < lists[i].length; o++) {
+                    if (style === "romaji") next.push((results[r] + " " + lists[i][o]).trim());
+                    else next.push(results[r] + lists[i][o]);
+                }
+            }
+            results = next;
+        }
+        return results;
+    }
+
+    function convertNumberVariants(num, style) {
+        if (style === "kanji" || style === "mixed") return [convertNumberToJapaneseString(num, style)];
+        if (num === 0) return [convertNumberToJapaneseString(num, style)];
+        var unitRomaji = ["", "man", "oku", "chō"];
+        var unitKana = ["", "まん", "おく", "ちょう"];
+        var tempNum = num;
+        var groupIdx = 0;
+        var groupLists = [];
+        while (tempNum > 0) {
+            var part = tempNum % 10000;
+            if (part > 0) {
+                var gv = groupVariants(part, style);
+                var unit = style === "romaji" ? unitRomaji[groupIdx] : unitKana[groupIdx];
+                gv = gv.map(function(s) {
+                    if (!unit) return s;
+                    return style === "romaji" ? (s + " " + unit).trim() : (s + unit);
+                });
+                groupLists.unshift(gv);
+            }
+            tempNum = Math.floor(tempNum / 10000);
+            groupIdx++;
+        }
+        var results = [""];
+        for (var i = 0; i < groupLists.length; i++) {
+            var next = [];
+            for (var r = 0; r < results.length; r++) {
+                for (var o = 0; o < groupLists[i].length; o++) {
+                    if (style === "romaji") next.push((results[r] + " " + groupLists[i][o]).trim());
+                    else next.push(results[r] + groupLists[i][o]);
+                }
+            }
+            results = next;
+            if (results.length > 128) { results = results.slice(0, 128); }
+        }
+        return results;
+    }
+
+    function getAcceptableTargets(num) {
+        var targets = {};
+        targets[normalizeJapaneseAnswer(convertNumberToJapaneseString(num, "kanji"))] = true;
+        targets[normalizeJapaneseAnswer(convertNumberToJapaneseString(num, "mixed"))] = true;
+        var kanaVariants = convertNumberVariants(num, "kana");
+        for (var i = 0; i < kanaVariants.length; i++) targets[normalizeJapaneseAnswer(kanaVariants[i])] = true;
+        var romajiVariants = convertNumberVariants(num, "romaji");
+        for (var j = 0; j < romajiVariants.length; j++) targets[normalizeJapaneseAnswer(romajiVariants[j])] = true;
+        return targets;
     }
 
     // ============================================================
@@ -947,8 +1150,11 @@
     }
 
     function getCardSet() {
-        var sel = document.getElementById('card-set-selector');
-        return sel ? sel.value : "all";
+        var sel = document.getElementById('chk-set-all');
+        if (!sel) return "all";
+        if (document.getElementById('chk-set-tricky').checked) return "tricky";
+        if (document.getElementById('chk-set-standard').checked) return "standard";
+        return "all";
     }
 
     function cardMatchesSet(n) {
@@ -1063,6 +1269,31 @@
     }
 
     // ============================================================
+    // MISS HISTORY / WEIGHTING
+    // ============================================================
+    function recordCardHistory(key, isCorrect) {
+        var h = cardHistory[key];
+        if (!h) { h = { seen: 0, missed: 0 }; cardHistory[key] = h; }
+        h.seen++;
+        if (!isCorrect) { h.missed++; h.lastMiss = Date.now(); }
+    }
+
+    function cardWeight(n) {
+        var key = cardKey(n);
+        var h = cardHistory[key];
+        var misses = h ? (h.missed || 0) : 0;
+        var e = findLogEntry(key);
+        if (e && (e.failCount || 0) > misses) misses = e.failCount;
+        return 1 + Math.min(misses, 4);
+    }
+
+    function weightedShuffle(deck) {
+        var keyed = deck.map(function(n) { return { n: n, k: Math.pow(Math.random(), 1 / cardWeight(n)) }; });
+        keyed.sort(function(a, b) { return b.k - a.k; });
+        return keyed.map(function(x) { return x.n; });
+    }
+
+    // ============================================================
     // SRS UPDATE
     // ============================================================
     function handleLogUpdate(n, isCorrect, userInput) {
@@ -1073,6 +1304,7 @@
         var isFirstAttempt = !(key in sessionFirstAttempts);
         if (!isFirstAttempt) return { mode: 'not-first-attempt' };
         sessionFirstAttempts[key] = isCorrect;
+        recordCardHistory(key, isCorrect);
 
         var result = { mode: 'no-change' };
 
@@ -1371,10 +1603,15 @@
     // ============================================================
     // VOICE
     // ============================================================
+    function speakNow(utterance) {
+        var synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(function() { synth.speak(utterance); }, 80); }
+        else { synth.speak(utterance); }
+    }
+
     function speakCurrentNumber() {
         var textToSpeak = convertNumberToJapaneseString(currentNumber, "kana");
         if (textToSpeak === "zero" || textToSpeak === "〇") textToSpeak = "ゼロ";
-        window.speechSynthesis.cancel();
         var utterance = new SpeechSynthesisUtterance(textToSpeak);
         utterance.lang = "ja-JP";
         utterance.rate = 0.85;
@@ -1383,7 +1620,7 @@
             return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('ja');
         });
         if (googleJa) utterance.voice = googleJa;
-        window.speechSynthesis.speak(utterance);
+        speakNow(utterance);
     }
 
     function speakLogEntry(entryIndex) {
@@ -1391,7 +1628,6 @@
         if (!entry || typeof entry.n === "undefined") return;
         var textToSpeak = convertNumberToJapaneseString(entry.n, "kana");
         if (textToSpeak === "zero" || textToSpeak === "〇") textToSpeak = "ゼロ";
-        window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(textToSpeak);
         u.lang = "ja-JP";
         u.rate = 0.85;
@@ -1400,11 +1636,11 @@
             return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('ja');
         });
         if (googleJa) u.voice = googleJa;
-        window.speechSynthesis.speak(u);
+        speakNow(u);
     }
 
     // ============================================================
-    // SAVE / LOAD / RESET
+    // SAVE / LOAD / RESET / BACKUP
     // ============================================================
     function saveState() {
         try {
@@ -1412,10 +1648,11 @@
             var bounds = getRangeBounds();
             var state = {
                 direction: currentQuizDirection,
-                productionMethod: productionMethod,
+                writeMethod: writeMethod,
+                comprehensionMethod: comprehensionMethod,
                 range: currentRange,
                 textStyle: currentTextStyle,
-                deckSize: sizeSel ? sizeSel.value : "15",
+                deckSize: sizeSel ? sizeSel.value : "10",
                 cardSet: getCardSet(),
                 endless: isEndlessMode,
                 knownMode: knownMode,
@@ -1424,6 +1661,7 @@
                 autoPinThreshold: autoPinThreshold,
                 autoSpeak: autoSpeakSetting,
                 reviewTab: reviewTab,
+                cardHistory: cardHistory,
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
                 cardUniverseTotal: bounds[1] - bounds[0] + 1,
@@ -1440,7 +1678,8 @@
             }
             var raw = localStorage.getItem('jap_numbers_state');
             if (!raw) return;
-            var state = JSON.parse(raw);
+            var state;
+            try { state = JSON.parse(raw); } catch (bad) { localStorage.setItem('jap_numbers_state_unreadable', raw); return; }
 
             if (state.direction) {
                 currentQuizDirection = state.direction;
@@ -1451,18 +1690,26 @@
                 if (dirMap[state.direction]) document.getElementById(dirMap[state.direction]).classList.add('active');
             }
 
-            if (state.productionMethod) {
-                productionMethod = state.productionMethod;
-                document.getElementById('chk-method-type').checked = (productionMethod === 'type');
-                document.getElementById('chk-method-honour').checked = (productionMethod === 'honour');
-                document.getElementById('lbl-method-type').classList.toggle('selected', productionMethod === 'type');
-                document.getElementById('lbl-method-honour').classList.toggle('selected', productionMethod === 'honour');
+            if (state.writeMethod === 'type' || state.writeMethod === 'honour') {
+                writeMethod = state.writeMethod;
+                document.getElementById('chk-write-method-type').checked = (writeMethod === 'type');
+                document.getElementById('chk-write-method-honour').checked = (writeMethod === 'honour');
+                document.getElementById('lbl-write-method-type').classList.toggle('selected', writeMethod === 'type');
+                document.getElementById('lbl-write-method-honour').classList.toggle('selected', writeMethod === 'honour');
+            }
+            if (state.comprehensionMethod === 'type' || state.comprehensionMethod === 'honour') {
+                comprehensionMethod = state.comprehensionMethod;
+                document.getElementById('chk-comp-method-type').checked = (comprehensionMethod === 'type');
+                document.getElementById('chk-comp-method-honour').checked = (comprehensionMethod === 'honour');
+                document.getElementById('lbl-comp-method-type').classList.toggle('selected', comprehensionMethod === 'type');
+                document.getElementById('lbl-comp-method-honour').classList.toggle('selected', comprehensionMethod === 'honour');
             }
 
             if (state.range) currentRange = state.range;
             else if (state.scale) currentRange = (state.scale === 'pro') ? 'oku' : 'thousands';
             var rangeSel = document.getElementById('range-selector');
             if (rangeSel) rangeSel.value = currentRange;
+            syncRangeButtons();
 
             if (state.textStyle) {
                 currentTextStyle = state.textStyle;
@@ -1479,8 +1726,7 @@
             }
 
             if (state.cardSet) {
-                var cs = document.getElementById('card-set-selector');
-                if (cs) cs.value = state.cardSet;
+                syncCardSetButtons(state.cardSet);
             }
 
             if (typeof state.endless !== 'undefined') {
@@ -1503,6 +1749,10 @@
 
             if (state.knownCards && typeof state.knownCards === "object") {
                 knownCards = state.knownCards;
+            }
+
+            if (state.cardHistory && typeof state.cardHistory === "object") {
+                cardHistory = state.cardHistory;
             }
 
             if (state.knownMode === "adaptive" || state.knownMode === "sweep") {
@@ -1565,6 +1815,69 @@
         } catch (e) {}
     }
 
+    function syncRangeButtons() {
+        var ranges = ['basics','hundreds','thousands','man','oku'];
+        for (var i = 0; i < ranges.length; i++) {
+            var r = ranges[i];
+            var chk = document.getElementById('chk-range-' + r);
+            var lbl = document.getElementById('lbl-range-' + r);
+            if (chk) chk.checked = (currentRange === r);
+            if (lbl) lbl.classList.toggle('selected', currentRange === r);
+        }
+    }
+
+    function syncCardSetButtons(set) {
+        var sets = ['all','standard','tricky'];
+        for (var i = 0; i < sets.length; i++) {
+            var s = sets[i];
+            var chk = document.getElementById('chk-set-' + s);
+            var lbl = document.getElementById('lbl-set-' + s);
+            if (chk) chk.checked = (set === s);
+            if (lbl) lbl.classList.toggle('selected', set === s);
+        }
+    }
+
+    function saveBackup() {
+        saveState();
+        var raw = null;
+        try { raw = localStorage.getItem('jap_numbers_state'); } catch (e) {}
+        if (!raw) { alert("There is no progress to back up yet."); return; }
+        var wrapper = { app: "japanese-numbers", format: 1, savedAt: new Date().toISOString(), state: JSON.parse(raw) };
+        var blob = new Blob([JSON.stringify(wrapper)], { type: "application/json" });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "japanese-numbers-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000);
+    }
+
+    function chooseBackupFile() {
+        var inp = document.getElementById('backup-file-input');
+        if (inp) { inp.value = ""; inp.click(); }
+    }
+
+    function restoreBackupFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function() {
+            var data;
+            try { data = JSON.parse(reader.result); } catch (e) { alert("That file couldn't be read as a backup."); return; }
+            if (!data || data.app !== "japanese-numbers" || !data.state || typeof data.state !== "object") { alert("That doesn't look like a Japanese Numbers backup file."); return; }
+            var s = data.state;
+            var nKnown = Object.keys(s.knownCards || {}).length;
+            var nLog = Array.isArray(s.mistakes) ? s.mistakes.length : 0;
+            var when = data.savedAt ? String(data.savedAt).slice(0, 10) : "date unknown";
+            if (!confirm("Restore this backup (saved " + when + ")?\n\nIt will replace your current progress with " + nKnown + " known cards and " + nLog + " cards in the review log.")) return;
+            try {
+                var current = localStorage.getItem('jap_numbers_state');
+                if (current) localStorage.setItem('jap_numbers_state_before_restore', current);
+                localStorage.setItem('jap_numbers_state', JSON.stringify(s));
+            } catch (e) { alert("Couldn't write the restored progress."); return; }
+            location.reload();
+        };
+        reader.readAsText(file);
+    }
+
     function resetAllProgress() {
         if (!confirm("Clear all progress, scores, and review log?")) return;
         try {
@@ -1577,11 +1890,13 @@
         currentStreak = 0;
         mistakeLog = [];
         knownCards = {};
+        cardHistory = {};
         sessionFirstAttempts = {};
         sessionRecoveredCount = 0;
         sessionKnownCount = 0;
         reviewTab = "pending";
-        productionMethod = "type";
+        writeMethod = "type";
+        comprehensionMethod = "type";
         currentQuizDirection = "read";
         currentRange = "thousands";
         currentTextStyle = "kanji";
@@ -1597,17 +1912,21 @@
         document.getElementById('score-streak').innerText = "0";
         updateStreakEmoji();
 
-        document.getElementById('chk-method-type').checked = true;
-        document.getElementById('chk-method-honour').checked = false;
-        document.getElementById('lbl-method-type').classList.add('selected');
-        document.getElementById('lbl-method-honour').classList.remove('selected');
+        document.getElementById('chk-write-method-type').checked = true;
+        document.getElementById('chk-write-method-honour').checked = false;
+        document.getElementById('lbl-write-method-type').classList.add('selected');
+        document.getElementById('lbl-write-method-honour').classList.remove('selected');
+        document.getElementById('chk-comp-method-type').checked = true;
+        document.getElementById('chk-comp-method-honour').checked = false;
+        document.getElementById('lbl-comp-method-type').classList.add('selected');
+        document.getElementById('lbl-comp-method-honour').classList.remove('selected');
 
         document.getElementById('dir-r').classList.add('active');
         document.getElementById('dir-w').classList.remove('active');
         document.getElementById('dir-l').classList.remove('active');
 
-        var rangeSel = document.getElementById('range-selector');
-        if (rangeSel) rangeSel.value = "thousands";
+        syncRangeButtons();
+        syncCardSetButtons('all');
 
         applyTextStyleDom();
 
@@ -1629,10 +1948,8 @@
         var _aps = document.getElementById('auto-pin-selector'); if (_aps) _aps.value = "3";
         document.querySelectorAll('.review-tab').forEach(function(b) { b.classList.toggle('active', b.dataset.bucket === "pending"); });
 
-        var cs = document.getElementById('card-set-selector');
-        if (cs) cs.value = "all";
         var deckSel = document.getElementById('deck-size-selector');
-        if (deckSel) deckSel.value = "15";
+        if (deckSel) deckSel.value = "10";
 
         userActionHistory = [];
         refreshTextStyleSection();
@@ -1668,6 +1985,7 @@
 
     function setRange(range) {
         currentRange = range;
+        syncRangeButtons();
         var showMixed = (currentQuizDirection === 'write' && rangeSupportsMixed(range));
         if (currentTextStyle === 'mixed' && !showMixed) {
             currentTextStyle = (currentQuizDirection === 'write') ? 'romaji' : 'kanji';
@@ -1677,18 +1995,33 @@
         initQuizSession();
     }
 
+    function setCardSet(set) {
+        syncCardSetButtons(set);
+        initQuizSession();
+    }
+
     function setTextStyle(style) {
         currentTextStyle = style;
         applyTextStyleDom();
         initQuizSession();
     }
 
-    function setProductionMethod(method) {
-        productionMethod = method;
-        document.getElementById('chk-method-type').checked = (method === 'type');
-        document.getElementById('chk-method-honour').checked = (method === 'honour');
-        document.getElementById('lbl-method-type').classList.toggle('selected', method === 'type');
-        document.getElementById('lbl-method-honour').classList.toggle('selected', method === 'honour');
+    function setWriteMethod(method) {
+        writeMethod = method;
+        document.getElementById('chk-write-method-type').checked = (method === 'type');
+        document.getElementById('chk-write-method-honour').checked = (method === 'honour');
+        document.getElementById('lbl-write-method-type').classList.toggle('selected', method === 'type');
+        document.getElementById('lbl-write-method-honour').classList.toggle('selected', method === 'honour');
+        saveState();
+        initQuizSession();
+    }
+
+    function setComprehensionMethod(method) {
+        comprehensionMethod = method;
+        document.getElementById('chk-comp-method-type').checked = (method === 'type');
+        document.getElementById('chk-comp-method-honour').checked = (method === 'honour');
+        document.getElementById('lbl-comp-method-type').classList.toggle('selected', method === 'type');
+        document.getElementById('lbl-comp-method-honour').classList.toggle('selected', method === 'honour');
         saveState();
         initQuizSession();
     }
@@ -1755,7 +2088,7 @@
         var honourControls = document.getElementById('honour-system-controls');
         var revealBtn = document.getElementById('honour-reveal-btn');
         if (honourControls) honourControls.style.display = 'none';
-        if (productionMethod === 'honour') {
+        if (getActiveMethod() === 'honour') {
             if (inputContainer) inputContainer.style.display = 'none';
             if (revealContainer) revealContainer.style.display = 'flex';
             if (revealBtn) {
@@ -1787,7 +2120,7 @@
         var speakBtn = document.getElementById('speak-btn');
         var hintBtn = document.getElementById('hint-btn');
         if (speakBtn) speakBtn.style.display = (currentQuizDirection === 'write') ? 'none' : 'inline-block';
-        if (hintBtn) hintBtn.style.display = (currentQuizDirection === 'read' && currentTextStyle !== 'romaji' && productionMethod !== 'honour') ? 'inline-block' : 'none';
+        if (hintBtn) hintBtn.style.display = (currentQuizDirection === 'read' && currentTextStyle !== 'romaji' && getActiveMethod() !== 'honour') ? 'inline-block' : 'none';
     }
 
     // ============================================================
@@ -1826,7 +2159,7 @@
         totalFilteredCount = 0;
 
         var sizeSel = document.getElementById('deck-size-selector');
-        var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 15;
+        var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 10;
         var bounds = getRangeBounds();
         var min = bounds[0], max = bounds[1];
         var rangeSize = max - min + 1;
@@ -1871,6 +2204,10 @@
             var j = Math.floor(Math.random() * (i + 1));
             var t = currentSessionDeck[i]; currentSessionDeck[i] = currentSessionDeck[j]; currentSessionDeck[j] = t;
         }
+
+        if (knownMode === "sweep") currentSessionDeck = weightedShuffle(currentSessionDeck);
+
+        if (currentSessionDeck.length > maxDeckSize) currentSessionDeck = currentSessionDeck.slice(0, maxDeckSize);
 
         if (currentSessionDeck.length === 0) {
             if (totalFilteredCount === 0) {
@@ -1985,6 +2322,7 @@
         if (sessionStarted) return;
         if (currentSessionDeck.length === 0) return;
         sessionStarted = true;
+        collapseHeaderShutter();
         document.getElementById('start-btn-container').style.display = "none";
         generateQuestion();
     }
@@ -2068,7 +2406,7 @@
         }
 
         setTimeout(function() {
-            if (currentQuizDirection === 'read' && productionMethod === 'type') {
+            if (currentQuizDirection === 'read' && getActiveMethod() === 'type') {
                 var inputField = document.getElementById('user-input');
                 if (inputField) { inputField.focus(); inputField.select(); }
             } else {
@@ -2089,7 +2427,7 @@
     // REVEAL / HONOUR
     // ============================================================
     function revealAnswer() {
-        if (productionMethod !== 'honour') return;
+        if (getActiveMethod() !== 'honour') return;
         if (!sessionStarted) return;
         cancelPendingSpeak();
         collapseHeaderShutter();
@@ -2118,7 +2456,8 @@
     }
 
     function assessHonour(isCorrect) {
-        if (productionMethod !== 'honour') return;
+        if (getActiveMethod() !== 'honour') return;
+        var snap = captureUndoSnapshot();
         document.getElementById('honour-system-controls').style.display = 'none';
         totalQuestions++;
         sessionTotal++;
@@ -2126,19 +2465,11 @@
         var feedbackMessage = document.getElementById('feedback-message');
 
         userActionHistory.push({
+            snap: snap,
             streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
-            activeCardIndexBefore: activeCardIndex, sessionCorrectBefore: sessionCorrect,
-            sessionCurrentStreakBefore: sessionCurrentStreak, numberBefore: currentNumber,
-            stringTargetBefore: currentStringTarget, kanaBefore: currentKanaPronunciation,
-            wasCardPushed: false, srsSnapshot: null, wasCorrect: isCorrect
+            activeCardIndexBefore: activeCardIndex, wasCardPushed: !isCorrect,
+            numberBefore: currentNumber, stringTargetBefore: currentStringTarget, kanaBefore: currentKanaPronunciation
         });
-
-        var answerDisplay = (currentQuizDirection === 'write') ? currentStringTarget : currentNumber.toLocaleString();
-        var srsSnapshot = {
-            mistakeLog: JSON.parse(JSON.stringify(mistakeLog)),
-            knownCards: JSON.parse(JSON.stringify(knownCards))
-        };
-        userActionHistory[userActionHistory.length - 1].srsSnapshot = srsSnapshot;
 
         var logResult = handleLogUpdate(currentNumber, isCorrect, isCorrect ? "" : "[Honour System Miss]");
         var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
@@ -2147,14 +2478,13 @@
             totalCorrect++; currentStreak++; sessionCorrect++; sessionCurrentStreak++;
             if (sessionCurrentStreak > sessionBestStreak) sessionBestStreak = sessionCurrentStreak;
             feedbackMessage.className = 'feedback correct-box';
-            feedbackMessage.innerHTML = '<strong>Marked Correct!</strong> 👍<br>Answer was <strong>' + answerDisplay + '</strong>.' + trapNoteHtml(currentNumber) + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = '<strong>Marked Correct!</strong> 👍' + logUpdateMessage(logResult) + unpinHtml;
         } else {
             currentStreak = 0; sessionCurrentStreak = 0;
             feedbackMessage.className = 'feedback incorrect-box';
-            feedbackMessage.innerHTML = '<strong>Marked Incorrect.</strong> 📚<br>Answer was <strong>' + answerDisplay + '</strong>.' + trapNoteHtml(currentNumber) + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = '<strong>Marked Incorrect.</strong> 📚' + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(currentNumber);
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
-            userActionHistory[userActionHistory.length - 1].wasCardPushed = true;
         }
 
         activeCardIndex++;
@@ -2175,8 +2505,10 @@
     // ============================================================
     function checkAnswer() {
         var inputField = document.getElementById('user-input');
-        var userInput = inputField.value.trim().toLowerCase();
-        if (userInput === "") return;
+        var rawInput = inputField.value.trim();
+        if (rawInput === "") return;
+        var snap = captureUndoSnapshot();
+        var userInput = rawInput.toLowerCase();
 
         collapseHeaderShutter();
         var feedbackContainer = document.getElementById('feedback-container');
@@ -2187,34 +2519,25 @@
         sessionTotal++;
 
         var isCorrect = false;
-        var cleanTarget = currentStringTarget.toLowerCase().replace(/\s+/g, "");
         var cleanInput = userInput.replace(/\s+/g, "").replace(/,/g, "");
 
         if (currentQuizDirection === "read" || currentQuizDirection === "listen") {
             var parsedInput = parseInt(cleanInput, 10);
             if (parsedInput === currentNumber) isCorrect = true;
         } else {
-            var commaStrippedTarget = cleanTarget.replace(/,/g, "");
-            var normalizedInput = cleanInput.replace(/uu/g, "u").replace(/jyu/g, "ju").replace(/ou/g, "o").replace(/ō/g, "o").replace(/ū/g, "u");
-            var normalizedTarget = commaStrippedTarget.replace(/ū/g, "u").replace(/ō/g, "o").replace(/jū/g, "ju");
-            if (cleanInput === commaStrippedTarget || normalizedInput === normalizedTarget) isCorrect = true;
+            var targets = getAcceptableTargets(currentNumber);
+            var normInput = normalizeJapaneseAnswer(rawInput);
+            if (targets[normInput]) isCorrect = true;
         }
 
         userActionHistory.push({
+            snap: snap,
             streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
-            activeCardIndexBefore: activeCardIndex, numberBefore: currentNumber,
-            stringTargetBefore: currentStringTarget, kanaBefore: currentKanaPronunciation,
-            wasMistakeLogged: false, wasCardPushed: false
+            activeCardIndexBefore: activeCardIndex, wasCardPushed: !isCorrect,
+            numberBefore: currentNumber, stringTargetBefore: currentStringTarget, kanaBefore: currentKanaPronunciation
         });
 
-        var srsSnapshot = {
-            mistakeLog: JSON.parse(JSON.stringify(mistakeLog)),
-            knownCards: JSON.parse(JSON.stringify(knownCards))
-        };
-        userActionHistory[userActionHistory.length - 1].srsSnapshot = srsSnapshot;
-        userActionHistory[userActionHistory.length - 1].wasCorrect = isCorrect;
-
-        var logResult = handleLogUpdate(currentNumber, isCorrect, inputField.value.trim());
+        var logResult = handleLogUpdate(currentNumber, isCorrect, rawInput);
         var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
 
         if (isCorrect) {
@@ -2227,11 +2550,10 @@
             currentStreak = 0; sessionCurrentStreak = 0;
             feedbackMessage.className = "feedback incorrect-box";
             var ad2 = (currentQuizDirection === "write") ? currentStringTarget : currentNumber.toLocaleString();
-            var youTypedLine = "<br><small style=\"color:var(--text-muted);\">You typed: \"" + inputField.value.trim() + "\"</small>";
+            var youTypedLine = "<br><small style=\"color:var(--text-muted);\">You typed: \"" + escapeHtml(rawInput) + "\"</small>";
             feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>Correct answer was: <strong>" + ad2 + "</strong>." + youTypedLine + trapNoteHtml(currentNumber) + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(currentNumber);
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
-            userActionHistory[userActionHistory.length - 1].wasCardPushed = true;
         }
 
         activeCardIndex++;
@@ -2253,11 +2575,34 @@
     // ============================================================
     // UNDO
     // ============================================================
+    function captureUndoSnapshot() {
+        return {
+            mistakeLog: JSON.stringify(mistakeLog),
+            knownCards: JSON.stringify(knownCards),
+            cardHistory: JSON.stringify(cardHistory),
+            first: JSON.stringify(sessionFirstAttempts),
+            sessionCorrect: sessionCorrect, sessionTotal: sessionTotal,
+            sessionCurrentStreak: sessionCurrentStreak, sessionBestStreak: sessionBestStreak,
+            sessionRecoveredCount: sessionRecoveredCount, sessionKnownCount: sessionKnownCount
+        };
+    }
+
+    function restoreUndoSnapshot(s) {
+        if (!s) return;
+        mistakeLog = JSON.parse(s.mistakeLog);
+        knownCards = JSON.parse(s.knownCards);
+        cardHistory = JSON.parse(s.cardHistory);
+        sessionFirstAttempts = JSON.parse(s.first);
+        sessionCorrect = s.sessionCorrect; sessionTotal = s.sessionTotal;
+        sessionCurrentStreak = s.sessionCurrentStreak; sessionBestStreak = s.sessionBestStreak;
+        sessionRecoveredCount = s.sessionRecoveredCount; sessionKnownCount = s.sessionKnownCount;
+        updateLogBadges();
+    }
+
     function executeUndoAction() {
         if (userActionHistory.length === 0) return;
         cancelPendingSpeak();
 
-        // Completion tear-down (#1)
         if (sessionComplete) {
             sessionComplete = false;
             sessionStarted = true;
@@ -2267,20 +2612,15 @@
             var nextBtnEl = document.getElementById('next-btn');
             if (nextBtnEl) nextBtnEl.style.display = "";
             var shutterEl = document.getElementById('shutter-header-area');
-            if (shutterEl) shutterEl.classList.remove('collapsed');
+            if (shutterEl) shutterEl.classList.add('collapsed');
         }
 
         var previousState = userActionHistory.pop();
+        restoreUndoSnapshot(previousState.snap);
         currentStreak = previousState.streakBefore;
         totalCorrect = previousState.correctBefore;
         totalQuestions = previousState.questionsBefore;
         activeCardIndex = previousState.activeCardIndexBefore;
-        if (previousState.srsSnapshot) {
-            mistakeLog = previousState.srsSnapshot.mistakeLog;
-            knownCards = previousState.srsSnapshot.knownCards;
-        }
-        if (typeof previousState.sessionCorrectBefore === "number") sessionCorrect = previousState.sessionCorrectBefore;
-        if (typeof previousState.sessionCurrentStreakBefore === "number") sessionCurrentStreak = previousState.sessionCurrentStreakBefore;
         if (previousState.wasCardPushed) {
             currentSessionDeck.pop();
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
@@ -2289,52 +2629,7 @@
         currentStringTarget = previousState.stringTargetBefore;
         currentKanaPronunciation = previousState.kanaBefore;
 
-        document.getElementById('deck-progress').innerText = activeCardIndex;
-        document.getElementById('score-correct').innerText = totalCorrect;
-        document.getElementById('score-total').innerText = totalQuestions;
-        document.getElementById('score-streak').innerText = currentStreak;
-        updateStreakEmoji();
-
-        var displayBox = document.getElementById('num-display');
-        var subBadge = document.getElementById('type-sub-display');
-        if (currentQuizDirection === "read") {
-            displayBox.innerText = currentStringTarget;
-            displayBox.style.color = "var(--text-main)";
-            subBadge.style.display = "block";
-            subBadge.innerText = "Translate to English Numbers";
-        } else if (currentQuizDirection === "write") {
-            displayBox.innerText = currentNumber.toLocaleString();
-            displayBox.style.color = "var(--text-main)";
-            subBadge.style.display = "block";
-            subBadge.innerText = "Translate to " + currentTextStyle.toUpperCase() + " Japanese";
-        } else {
-            displayBox.innerText = "🔊 Listening...";
-            displayBox.style.color = "var(--accent)";
-            subBadge.style.display = "block";
-            subBadge.innerText = "Type the number you hear";
-            setTimeout(speakCurrentNumber, 100);
-        }
-
-        var warnEl = document.getElementById('warning-badge');
-        if (warnEl) {
-            if (isTrap(currentNumber)) {
-                warnEl.innerText = "⚠️ Trap card";
-                warnEl.style.display = "block";
-            } else {
-                warnEl.style.display = "none";
-            }
-        }
-
-        document.getElementById('user-input').value = "";
-        document.getElementById('user-input').disabled = false;
-        document.getElementById('feedback-container').style.display = "none";
-        document.getElementById('submit-btn').disabled = false;
-        document.getElementById('hint-container').style.display = "none";
-
-        restoreInputsFromFeedback();
-        applyPanelVisibility();
-        updateButtonVisibility();
-        setTimeout(function() { document.getElementById('user-input').focus(); }, 50);
+        generateQuestion();
         saveState();
     }
 
@@ -2546,7 +2841,7 @@
         if (bucket === 'pending' && entries.length > 1) {
             actionHeader = "<button class='pin-all-btn' title='Move all pending to Pinned' onclick='pinAllPending()'>📌 All</button>";
         }
-        var html = "<table class='ref-table review-table'><tr><th>Number</th><th>Kanji</th><th>Rōmaji</th><th>Fails</th><th>" + actionHeader + "</th></tr>";
+        var html = "<table class='ref-table review-table'><tr><th>Number</th><th>Kanji</th><th>Rōmaji</th><th>Last wrong</th><th>Fails</th><th>" + actionHeader + "</th></tr>";
         for (var i = 0; i < entries.length; i++) {
             var item = entries[i];
             var entryIndex = mistakeLog.indexOf(item);
@@ -2555,6 +2850,7 @@
             html += "<td class='prompt-cell'>" + item.n.toLocaleString() + "</td>";
             html += "<td class='correct-cell'>" + (item.kanji || "") + "</td>";
             html += "<td class='correct-cell'>" + (item.romaji || "") + "</td>";
+            html += "<td class='wrong-cell'>" + escapeHtml(item.yours || "") + "</td>";
             html += "<td class='fail-cell'>" + (item.failCount > 1 ? "×" + item.failCount : "") + "</td>";
             html += "<td class='actions-cell'>";
             html += "<button onclick='speakLogEntry(" + entryIndex + ")' title='Hear answer'>🔊</button>";
@@ -2819,30 +3115,10 @@
     }
 
     // ============================================================
-    // AUDIT
+    // MISC
     // ============================================================
-    function auditCharacters() {
-        var allowed = /^[\u4E00-\u9FFF\u30070-9a-zA-ZāīūēōĀĪŪĒŌ\s,.']$/;
-        var issues = [];
-        function checkString(s, label) {
-            if (typeof s !== 'string' || !s) return;
-            for (var i = 0; i < s.length; i++) {
-                if (!allowed.test(s[i])) {
-                    issues.push(label + ': "' + s[i] + '" (U+' + s.charCodeAt(i).toString(16).toUpperCase() + ')');
-                }
-            }
-        }
-        var samples = [1, 7, 10, 15, 100, 300, 600, 800, 1000, 3000, 8000, 10000, 100000, 12345678, 123456789012];
-        for (var s = 0; s < samples.length; s++) {
-            checkString(convertNumberToJapaneseString(samples[s], "kanji"), "sample.kanji." + samples[s]);
-            checkString(convertNumberToJapaneseString(samples[s], "romaji"), "sample.romaji." + samples[s]);
-        }
-        if (issues.length > 0) {
-            console.warn('auditCharacters(): ' + issues.length + ' issue(s) found:', issues);
-        } else {
-            console.log('auditCharacters(): passed.');
-        }
-        return issues;
+    function escapeHtml(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     // ============================================================
@@ -2851,28 +3127,38 @@
     document.addEventListener('keydown', function(event) {
         var isFeedbackOpen = document.getElementById('feedback-container').style.display === 'block';
         var isHonourRevealed = document.getElementById('honour-system-controls').style.display === 'flex';
+        var isTyping = (document.activeElement && document.activeElement.tagName === "INPUT");
+        var isQuizView = document.getElementById('view-quiz').style.display !== 'none';
+        if (event.target.closest && event.target.closest('#settings-drawer')) return;
+
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+            if (!isQuizView || (isTyping && !isFeedbackOpen)) return;
             event.preventDefault();
             executeUndoAction();
             return;
         }
-        var isTyping = (event.target && event.target.tagName === 'INPUT');
-        if (isTyping && (event.key === ' ' || event.code === 'Space')) return;
-        if (!sessionStarted) {
+        if (!isQuizView) return;
+
+        if (!sessionStarted && !sessionComplete) {
             if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
                 event.preventDefault();
-                if (sessionComplete) startNewSessionFromComplete();
-                else startSession();
+                startSession();
             }
             return;
         }
-        if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
-            if (isFeedbackOpen) {
+        if (sessionComplete) {
+            if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
                 event.preventDefault();
-                handleNextWorkflow();
-                return;
+                startNewSessionFromComplete();
             }
-            if (productionMethod === 'honour') {
+            return;
+        }
+
+        if (isTyping && (event.key === ' ' || event.code === 'Space')) return;
+
+        if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
+            if (isFeedbackOpen) { event.preventDefault(); handleNextWorkflow(); return; }
+            if (getActiveMethod() === 'honour') {
                 event.preventDefault();
                 if (isHonourRevealed) assessHonour(true);
                 else revealAnswer();
@@ -2882,9 +3168,11 @@
                 event.preventDefault();
                 checkAnswer();
             }
+            return;
         }
-        if (isHonourRevealed && productionMethod === 'honour' && !isFeedbackOpen) {
-            if (event.key === '1') { event.preventDefault(); assessHonour(false); }
+
+        if (isHonourRevealed && getActiveMethod() === 'honour' && !isFeedbackOpen) {
+            if (event.key === '1' || event.key.toLowerCase() === 'x') { event.preventDefault(); assessHonour(false); }
             if (event.key === '2') { event.preventDefault(); assessHonour(true); }
         }
     });
@@ -2894,12 +3182,15 @@
     // ============================================================
     var touchStartX = 0;
     var touchStartY = 0;
+    var ignoreSwipe = false;
     document.addEventListener('touchstart', function(e) {
+        ignoreSwipe = document.getElementById('view-quiz').style.display === 'none' || !!e.target.closest('#settings-drawer, table, input, select, textarea');
         touchStartX = e.changedTouches[0].screenX;
         touchStartY = e.changedTouches[0].screenY;
     }, { passive: true });
 
     document.addEventListener('touchend', function(e) {
+        if (ignoreSwipe) return;
         var touchEndX = e.changedTouches[0].screenX;
         var touchEndY = e.changedTouches[0].screenY;
         var xDiff = touchEndX - touchStartX;
@@ -2915,15 +3206,16 @@
                     if (compBtn) compBtn.click();
                     return;
                 }
+                if (isTyping && !isFeedbackOpen) return;
                 if (isFeedbackOpen) handleNextWorkflow();
-                else if (productionMethod === 'type') checkAnswer();
-                else if (productionMethod === 'honour' && !isHonourOpen) revealAnswer();
-                else if (productionMethod === 'honour' && isHonourOpen) assessHonour(true);
+                else if (getActiveMethod() === 'type') checkAnswer();
+                else if (getActiveMethod() === 'honour' && !isHonourOpen) revealAnswer();
+                else if (getActiveMethod() === 'honour' && isHonourOpen) assessHonour(true);
             } else {
                 if (!sessionStarted || sessionComplete) return;
                 if (isTyping && !isFeedbackOpen) { document.getElementById('user-input').value = ""; return; }
                 if (isFeedbackOpen) executeUndoAction();
-                else if (productionMethod === 'honour' && isHonourOpen) assessHonour(false);
+                else if (getActiveMethod() === 'honour' && isHonourOpen) assessHonour(false);
             }
         }
     }, { passive: true });
@@ -2939,7 +3231,6 @@
         updateScoreboard();
         updatePlayModePill();
         updateAutoPinHint();
-        auditCharacters();
     };
 </script>
 <!-- polyglot-copyright -->
