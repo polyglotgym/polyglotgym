@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Japanese Counters</title>
+    <title>Japanese Counters (v2)</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -25,7 +25,7 @@
             color: var(--text-main);
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
             min-height: 100vh;
             margin: 0;
@@ -45,7 +45,7 @@
             position: relative;
             min-width: 0;
         }
-        #shutter-header-area { max-height: 200px; opacity: 1; overflow: hidden; transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.4s ease; }
+        #shutter-header-area { max-height: 2200px; opacity: 1; overflow: hidden; transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.4s ease; }
         #shutter-header-area.collapsed { max-height: 0px; opacity: 0; margin-bottom: 0px !important; pointer-events: none; }
         h1 { font-size: 1.4rem; margin-top: 0; text-align: center; color: var(--accent); margin-bottom: 0.5rem; letter-spacing: 0.5px; text-transform: uppercase; }
         .score-board {
@@ -53,13 +53,14 @@
             background-color: rgba(0,0,0,0.15);
             padding: 0.75rem;
             border-radius: 0.5rem 0.5rem 0 0;
-            margin-top: 1rem; margin-bottom: 0;
+            margin-top: 0; margin-bottom: 0;
             border: 1px solid var(--border); border-bottom: none;
             font-size: 0.85rem;
             flex-wrap: wrap; gap: 0.5rem; align-items: center;
         }
         .score-board-progress-row {
             display: flex; justify-content: center; align-items: center;
+            box-sizing: border-box;
             background-color: rgba(0,0,0,0.15);
             padding: 0.6rem 0.75rem;
             border-radius: 0 0 0.5rem 0.5rem;
@@ -212,76 +213,101 @@
             .score-item span, .score-item a { font-size: 0.82rem !important; }
             .mode-btn { font-size: 0.78rem !important; padding: 0.55rem 0.3rem !important; }
         }
+
+        /* === STANDARD: sticky progress, phone layout, shutter fold === */
+        html { scroll-padding-top: 4rem; }
+        .score-board-progress-row { position: sticky; top: 0; z-index: 20; background-color: #0d1620; box-shadow: 0 6px 12px -6px rgba(0,0,0,0.8); padding-left: 2.6rem; padding-right: 2.6rem; }
+        body:has(#shutter-header-area.collapsed) #drawer-toggle-btn,
+        body:has(#shutter-header-area.collapsed) #filter-status-line,
+        body:has(#shutter-header-area.collapsed) #settings-drawer,
+        body:has(#shutter-header-area.collapsed) .portal-shortcut-bar,
+        body:has(#shutter-header-area.collapsed) footer { display: none !important; }
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) .portal-shortcut-bar { display: flex !important; }
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) footer { display: block !important; }
+        body:has(#shutter-header-area.collapsed) .score-board { display: none !important; }
+        body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radius: 0.5rem; border-top: 1px solid var(--border); }
+        @media (max-width: 550px) {
+            .quiz-stage { display: flex; flex-direction: column; }
+            .quiz-stage > * { flex-shrink: 0; }
+            body:has(#shutter-header-area.collapsed) .quiz-stage { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
+            body:has(#shutter-header-area.collapsed) #panel-read-mode,
+            body:has(#shutter-header-area.collapsed) #panel-write-mode,
+            body:has(#shutter-header-area.collapsed) #start-btn-container,
+            body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
+        }
+        .text-input { min-width: 0; }
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
 <body>
 <div class="container">
-    <h1>Japanese Counters</h1>
+    <div id="shutter-header-area">
+        <h1>Japanese Counters</h1>
 
-    <div class="nav-tabs">
-        <button class="nav-btn active" id="tab-quiz" onclick="switchView('quiz')">🎯 Drills</button>
-        <button class="nav-btn" id="tab-guide" onclick="switchView('guide')">📚 Guide</button>
-        <button class="nav-btn" id="tab-review" onclick="switchView('review')">📝 Reviews (<span id="review-count">0</span>)</button>
+        <div class="nav-tabs">
+            <button class="nav-btn active" id="tab-quiz" onclick="switchView('quiz')">🎯 Drills</button>
+            <button class="nav-btn" id="tab-guide" onclick="switchView('guide')">📚 Guide</button>
+            <button class="nav-btn" id="tab-review" onclick="switchView('review')">📝 Reviews (<span id="review-count">0</span>)</button>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" id="dir-r" onclick="setDirection('read')">Read</button>
+            <button class="mode-btn" id="dir-w" onclick="setDirection('write')">Recall</button>
+        </div>
     </div>
 
     <div id="view-quiz">
-        <div id="shutter-header-area">
-            <div class="mode-selector">
-                <button class="mode-btn active" id="dir-r" onclick="setDirection('read')">Read</button>
-                <button class="mode-btn" id="dir-w" onclick="setDirection('write')">Recall</button>
+        <div class="quiz-stage">
+            <div class="score-board">
+                <div class="score-item">Correct: <span id="score-correct">0</span></div>
+                <div class="score-item">Checked: <span id="score-total">0</span></div>
+                <div class="score-item">Streak: <span id="score-streak">0</span> <span id="streak-emoji">🐣</span></div>
+                <div class="score-item">Known: <span id="score-known">0</span> / <span id="score-known-total">0</span></div>
+                <div class="drill-pill play-pill" id="play-mode-pill" style="display: none;">🎮 Play Mode</div>
+                <div class="drill-pill" id="drill-pill" style="display: none;">🎯 Drilling <span id="drill-count">0</span> · <a href="#" onclick="exitDrillToReview(); return false;">Exit</a></div>
             </div>
-        </div>
-
-        <div class="score-board">
-            <div class="score-item">Correct: <span id="score-correct">0</span></div>
-            <div class="score-item">Checked: <span id="score-total">0</span></div>
-            <div class="score-item">Streak: <span id="score-streak">0</span> <span id="streak-emoji">🐣</span></div>
-            <div class="score-item">Known: <span id="score-known">0</span> / <span id="score-known-total">0</span></div>
-            <div class="drill-pill play-pill" id="play-mode-pill" style="display: none;">🎮 Play Mode</div>
-            <div class="drill-pill" id="drill-pill" style="display: none;">🎯 Drilling <span id="drill-count">0</span> · <a href="#" onclick="exitDrillToReview(); return false;">Exit</a></div>
-        </div>
-        <div class="score-board-progress-row">
-            <div class="score-item" id="progress-box">Progress: <span id="deck-progress">0</span> / <span id="deck-total">--</span><span id="review-status-label"></span></div>
-            <button onclick="openOptionsPanel();" class="score-board-gear-btn">⚙️</button>
-        </div>
-
-        <div class="question-box">
-            <div class="counter-display-number" id="prompt-number">0</div>
-            <div class="counter-display-context" id="prompt-scenario">Loading...</div>
-            <div class="type-sub-badge" id="prompt-suffix-hint">Loading...</div>
-            <div class="warning-badge" id="warning-badge" style="display: none;">⚠️ Irregular euphony</div>
-            <button id="speak-btn" style="background-color: var(--border); color: var(--text-main); font-size: 0.8rem; padding: 0.35rem 0.75rem; border-radius: 0.25rem; border: none; cursor: pointer; display: none; margin-top: 0.5rem;" onclick="speakCounterText();">Listen 🔊</button>
-        </div>
-
-        <div id="panel-read-mode">
-            <div class="input-group">
-                <input type="text" class="text-input" id="user-input" placeholder="Type rōmaji & press Space or Enter" autocomplete="off" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
-                <button id="submit-btn" style="background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; padding: 0 1.5rem; cursor: pointer;" onclick="checkAnswer();">Check</button>
+            <div class="score-board-progress-row">
+                <div class="score-item" id="progress-box">Progress: <span id="deck-progress">0</span> / <span id="deck-total">--</span><span id="review-status-label"></span></div>
+                <button onclick="openOptionsPanel();" class="score-board-gear-btn">⚙️</button>
             </div>
-        </div>
 
-        <div id="panel-write-mode" style="display: none;">
-            <div class="input-group" id="btn-reveal-container">
-                <button id="reveal-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer;" onclick="revealCounterAnswer()">Reveal Answer →</button>
+            <div class="question-box">
+                <div class="counter-display-number" id="prompt-number">0</div>
+                <div class="counter-display-context" id="prompt-scenario">Loading...</div>
+                <div class="type-sub-badge" id="prompt-suffix-hint">Loading...</div>
+                <div class="warning-badge" id="warning-badge" style="display: none;">⚠️ Irregular euphony</div>
+                <button id="speak-btn" style="background-color: var(--border); color: var(--text-main); font-size: 0.8rem; padding: 0.35rem 0.75rem; border-radius: 0.25rem; border: none; cursor: pointer; display: none; margin-top: 0.5rem;" onclick="speakCounterText();">Listen 🔊</button>
             </div>
-            <div class="honour-group" id="honour-system-controls" style="display: none; margin-bottom: 1rem;">
-                <button class="honour-btn" style="background-color: var(--error);" onclick="assessHonour(false)">← Wrong ✖</button>
-                <button class="honour-btn" style="background-color: var(--success); color: #0f172a; font-weight: bold;" onclick="assessHonour(true)">Correct ✔ →</button>
-            </div>
-        </div>
 
-        <div id="start-btn-container" style="display: none;">
-            <div class="input-group">
-                <button id="start-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 1rem;" onclick="startSession();">▶ Start Session →</button>
+            <div id="panel-read-mode">
+                <div class="input-group">
+                    <input type="text" class="text-input" id="user-input" placeholder="Type rōmaji or kana..." autocomplete="off" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
+                    <button id="submit-btn" style="background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; padding: 0 1.5rem; cursor: pointer;" onclick="checkAnswer();">Check</button>
+                </div>
             </div>
-        </div>
 
-        <div id="feedback-container" style="display: none;">
-            <div id="feedback-message" class="feedback"></div>
-            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-                <button class="next-btn" id="next-btn" onclick="handleNextWorkflow();" style="flex: 2;">Next →</button>
-                <button class="next-btn" id="undo-btn" onclick="executeUndoAction();" style="flex: 1; background-color: var(--warning); color: #0f172a;">← Undo</button>
+            <div id="panel-write-mode" style="display: none;">
+                <div class="input-group" id="btn-reveal-container">
+                    <button id="reveal-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer;" onclick="revealCounterAnswer()">Reveal Answer →</button>
+                </div>
+                <div class="honour-group" id="honour-system-controls" style="display: none; margin-bottom: 1rem;">
+                    <button class="honour-btn" style="background-color: var(--error);" onclick="assessHonour(false)">← Wrong ✖</button>
+                    <button class="honour-btn" style="background-color: var(--success); color: #0f172a; font-weight: bold;" onclick="assessHonour(true)">Correct ✔ →</button>
+                </div>
+            </div>
+
+            <div id="start-btn-container" style="display: none;">
+                <div class="input-group">
+                    <button id="start-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 1rem;" onclick="startSession();">▶ Start Session →</button>
+                </div>
+            </div>
+
+            <div id="feedback-container" style="display: none;">
+                <div id="feedback-message" class="feedback"></div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <button class="next-btn" id="next-btn" onclick="handleNextWorkflow();" style="flex: 2;">Next →</button>
+                    <button class="next-btn" id="undo-btn" onclick="executeUndoAction();" style="flex: 1; background-color: var(--warning); color: #0f172a;">← Undo</button>
+                </div>
             </div>
         </div>
 
@@ -328,11 +354,11 @@
                 <label class="row-label selected" id="lbl-known-adaptive"><input type="radio" name="rad-known-mode" id="chk-known-adaptive" checked onchange="updateKnownMode('adaptive')">Adaptive</label>
                 <label class="row-label" id="lbl-known-sweep"><input type="radio" name="rad-known-mode" id="chk-known-sweep" onchange="updateKnownMode('sweep')">Full Sweep</label>
             </div>
-            <p class="mode-hint"><strong>Adaptive:</strong> skips known cards. <strong>Sweep:</strong> every card in the filter set, including known.</p>
+            <p class="mode-hint"><strong>Adaptive:</strong> skips known cards. <strong>Sweep:</strong> every card in the filter set, including known; favours cards you have missed.</p>
 
             <div class="grid-header-label">Session Deck Size:</div>
             <select id="deck-size-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
-                <option value="15" selected>15 cards (short drill)</option>
+                <option value="10" selected>10 cards (short drill)</option>
                 <option value="30">30 cards</option>
                 <option value="50">50 cards</option>
                 <option value="100">100 cards</option>
@@ -361,30 +387,44 @@
 
             <div class="settings-section-header">Progress</div>
 
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
+                <button onclick="saveBackup();" style="flex: 1; padding: 0.45rem; background: none; color: var(--accent); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold;">💾 Save backup</button>
+                <button onclick="chooseBackupFile();" style="flex: 1; padding: 0.45rem; background: none; color: var(--accent); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold;">📂 Restore backup</button>
+            </div>
+            <input type="file" id="backup-file-input" accept=".json,application/json" style="display: none;" onchange="restoreBackupFile(this.files[0])">
+            <p class="mode-hint">Your progress lives only in this browser. Save a backup file now and then: clearing the browser's data, or moving to a new phone, would otherwise erase it.</p>
+
             <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(244, 63, 94, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
         </div>
     </div>
 
     <div id="view-guide" style="display: none; max-height: 60vh; overflow-y: auto; padding-right: 0.5rem;">
-        <h3 style="color: var(--accent); margin-top: 0; text-align: center;">How to Use This App</h3>
+        <div style="color: var(--accent); margin-top: 0; text-align: center; font-weight: bold;">How to Use This App</div>
         <p style="font-size: 0.85rem; line-height: 1.6;">A drill for the Japanese <strong>counters</strong> (助数詞, jōsūshi) — the category-specific suffixes that attach to numbers depending on what's being counted. Six common categories (general, cylindrical, flat, people, small animals, books), 1–10 numbers, plus a small set of advanced numbers 11+ to test cross-scale euphony.</p>
+
+        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">New in this version</div>
+        <p style="font-size: 0.85rem; line-height: 1.6;"><strong>Backup:</strong> Save and Restore are in Options. <strong>Undo</strong> fully reverses an answer, including piles and the first-attempt record. <strong>Full Sweep</strong> favours cards you have missed. The default deck size is 10. Read mode accepts hiragana as well as rōmaji. Trap cards are now flagged accurately.</p>
 
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">The two directions</div>
         <ul style="margin: 0.5rem 0 0.75rem 0; padding-left: 1.2rem; font-size: 0.85rem; line-height: 1.6;">
-            <li><strong>Read</strong> — you see the Japanese counter (e.g. 三本), you type the rōmaji (<em>sanbon</em>).</li>
+            <li><strong>Read</strong> — you see the Japanese counter (e.g. 三本), you type the rōmaji (<em>sanbon</em>) or the hiragana reading.</li>
             <li><strong>Recall</strong> — you see the scenario ("3 long cylindrical objects"), you produce the Japanese form.</li>
         </ul>
 
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">The four piles</div>
         <p style="font-size: 0.85rem; line-height: 1.6;">Each (number × category) pair is one card, tracked through the same four-pile system as the rest of the suite:</p>
         <p style="font-size: 0.85rem; line-height: 1.6;"><strong>⚪ Active</strong> — still learning. Appears in every drill. <strong>🟡 Pending</strong> — recently missed. <strong>🔴 Pinned</strong> — watchlist, stays indefinitely. <strong>💚 Known</strong> — mastered, skipped in Adaptive mode.</p>
-        <p style="font-size: 0.85rem; line-height: 1.6;">In <strong>Adaptive</strong> mode, known cards are skipped — you drill the ones you haven't mastered. In <strong>Full Sweep</strong> mode, every card in your filter set is fair game. Failing a known card in Sweep demotes it back to Pending.</p>
+        <p style="font-size: 0.85rem; line-height: 1.6;">In <strong>Adaptive</strong> mode, known cards are skipped — you drill the ones you haven't mastered. In <strong>Full Sweep</strong> mode, every card in your filter set is fair game, and missed cards are favoured (weighted 1 to 5 by miss history). Failing a known card in Sweep demotes it back to Pending.</p>
 
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Production method</div>
-        <p style="font-size: 0.85rem; line-height: 1.6;">In <strong>Read</strong> mode, you can choose between <strong>Type Answer</strong> (default — type the rōmaji) and <strong>Self-Assess</strong> (say the answer aloud, press Reveal, mark yourself). In <strong>Recall</strong> mode, self-assessment is always used, since typing kanji is impractical.</p>
+        <p style="font-size: 0.85rem; line-height: 1.6;">In <strong>Read</strong> mode, you can choose between <strong>Type Answer</strong> (default — type the rōmaji or hiragana) and <strong>Self-Assess</strong> (say the answer aloud, press Reveal, mark yourself). In <strong>Recall</strong> mode, self-assessment is always used, since typing kanji is impractical.</p>
 
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Filters</div>
         <p style="font-size: 0.85rem; line-height: 1.6;">Filter by <strong>counter category</strong> (six checkboxes) and by <strong>number scale</strong> (basics 1–4, standard 5–10, advanced 11+). Narrowing the filters narrows both the deck and the Known denominator.</p>
+
+        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Undo and backup</div>
+        <p style="font-size: 0.85rem; line-height: 1.6;">Undo reverses the whole answer: scores, piles, the first-attempt record and miss history. Ctrl+Z and swipes work only on the quiz screen, not in Options, Reviews or tables.</p>
+        <p style="font-size: 0.85rem; line-height: 1.6;">Your progress lives only in this browser. In Options, <strong>Save backup</strong> downloads a JSON file; <strong>Restore backup</strong> loads one back. The backup file carries the app's own id, and another app's file is refused.</p>
 
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Recovery codes (supplementary)</div>
         <p style="font-size: 0.85rem; line-height: 1.6;">The Review tab has an export/import box. The current mistake log encodes to a compact string (e.g. <em>3_cylindrical;5_flat</em>). Paste a code and press <strong>Load Code 📥</strong> to drill exactly that set. With the four-pile SRS now in place, recovery codes are supplementary — the pile system does the day-to-day tracking automatically.</p>
@@ -392,7 +432,7 @@
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Hotkeys</div>
         <p style="font-size: 0.85rem; line-height: 1.6;"><strong>Space</strong> / <strong>Enter</strong> — start, submit, advance. <strong>1</strong> / <strong>X</strong> — mark wrong in self-assess mode. <strong>2</strong> — mark correct. <strong>Ctrl+Z</strong> — undo.</p>
 
-        <h3 style="color: var(--accent); margin-top: 2rem; text-align: center;">Counter Suffix Matrix</h3>
+        <div style="color: var(--accent); margin-top: 2rem; text-align: center; font-weight: bold;">Counter Suffix Matrix</div>
         <div style="width: 100%; overflow-x: auto; max-height: 50vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 0.35rem; background-color: rgba(0,0,0,0.15); padding-bottom: 0.5rem;">
             <table class="ref-table" style="min-width: 720px; width: 100%; border: none;">
                 <thead>
@@ -422,7 +462,7 @@
         </div>
 
         <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 1rem;">
-            <strong>⚠ Irregular euphony:</strong> 3, 6, 8, 10 in many counters trigger sound changes — sanbon (not sanhon), roppon (not rokuhon), happon (not hachihon), juppon. These are the "trap cards" flagged with a warning badge.
+            <strong>⚠ Irregular euphony:</strong> flagged per card. Cylindrical: 1, 3, 6, 8, 10. People: 1, 2, 4. Animals: 1, 3, 6, 8, 10. Books: 1, 8, 10. Advanced: 11 本, 14 人, 20 匹. General and flat have no euphony changes.
         </p>
         <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 0.5rem;">
             <strong>General counter (つ):</strong> only goes up to 10. Above 10 you must use a specific counter for the thing being counted. The "Advanced (11+)" scale in this app only drills specific-counter forms.
@@ -431,7 +471,7 @@
             <strong>People (人):</strong> 1 and 2 are fully irregular (hitori, futari). 4 is irregularly read <em>yonin</em> (not <em>shinin</em>).
         </p>
         <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 0.5rem;">
-            <strong>Typing tip:</strong> Macrons (ū, ō) are optional. <em>sanju</em>, <em>sanjū</em>, and <em>sanjuu</em> are all accepted.
+            <strong>Typing tip:</strong> Macrons (ū, ō) are optional. <em>sanju</em>, <em>sanjū</em>, and <em>sanjuu</em> are all accepted. Hiragana is also accepted in Read mode.
         </p>
     </div>
 
@@ -486,6 +526,7 @@
     var currentStreak = 0;
     var mistakeLog = [];
     var knownCards = {};
+    var cardHistory = {};
     var sessionFirstAttempts = {};
     var currentSessionDeck = [];
     var activeCardIndex = 0;
@@ -515,82 +556,86 @@
     var selectedScales = { basic: true, std: true, adv: false };
 
     var countersMasterMatrix = [
-        { num: 1, text: "one general object", ja: "一つ", kana: "ひとつ", romaji: "hitotsu", cat: "general", scale: "basic" },
-        { num: 2, text: "two general objects", ja: "二つ", kana: "ふたつ", romaji: "futatsu", cat: "general", scale: "basic" },
-        { num: 3, text: "three general objects", ja: "三つ", kana: "みっつ", romaji: "mittsu", cat: "general", scale: "basic" },
-        { num: 4, text: "four general objects", ja: "四つ", kana: "よっつ", romaji: "yottsu", cat: "general", scale: "basic" },
-        { num: 5, text: "five general objects", ja: "五つ", kana: "いつつ", romaji: "itsutsu", cat: "general", scale: "std" },
-        { num: 6, text: "six general objects", ja: "六つ", kana: "むっつ", romaji: "muttsu", cat: "general", scale: "std" },
-        { num: 7, text: "seven general objects", ja: "七つ", kana: "ななつ", romaji: "nanatsu", cat: "general", scale: "std" },
-        { num: 8, text: "eight general objects", ja: "八つ", kana: "やっつ", romaji: "yattsu", cat: "general", scale: "std" },
-        { num: 9, text: "nine general objects", ja: "九つ", kana: "ここのつ", romaji: "kokonotsu", cat: "general", scale: "std" },
-        { num: 10, text: "ten general objects", ja: "十", kana: "とお", romaji: "too", cat: "general", scale: "std" },
+        { num: 1, text: "one general object", ja: "一つ", kana: "ひとつ", romaji: "hitotsu", cat: "general", scale: "basic", trap: false },
+        { num: 2, text: "two general objects", ja: "二つ", kana: "ふたつ", romaji: "futatsu", cat: "general", scale: "basic", trap: false },
+        { num: 3, text: "three general objects", ja: "三つ", kana: "みっつ", romaji: "mittsu", cat: "general", scale: "basic", trap: false },
+        { num: 4, text: "four general objects", ja: "四つ", kana: "よっつ", romaji: "yottsu", cat: "general", scale: "basic", trap: false },
+        { num: 5, text: "five general objects", ja: "五つ", kana: "いつつ", romaji: "itsutsu", cat: "general", scale: "std", trap: false },
+        { num: 6, text: "six general objects", ja: "六つ", kana: "むっつ", romaji: "muttsu", cat: "general", scale: "std", trap: false },
+        { num: 7, text: "seven general objects", ja: "七つ", kana: "ななつ", romaji: "nanatsu", cat: "general", scale: "std", trap: false },
+        { num: 8, text: "eight general objects", ja: "八つ", kana: "やっつ", romaji: "yattsu", cat: "general", scale: "std", trap: false },
+        { num: 9, text: "nine general objects", ja: "九つ", kana: "ここのつ", romaji: "kokonotsu", cat: "general", scale: "std", trap: false },
+        { num: 10, text: "ten general objects", ja: "十", kana: "とお", romaji: "too", cat: "general", scale: "std", trap: false },
 
-        { num: 1, text: "1 long cylindrical object (bottle/pen)", ja: "一本", kana: "いっぽん", romaji: "ippon", cat: "cylindrical", scale: "basic" },
-        { num: 2, text: "2 long cylindrical objects (bottles/pens)", ja: "二本", kana: "にほん", romaji: "nihon", cat: "cylindrical", scale: "basic" },
-        { num: 3, text: "3 long cylindrical objects (bottles/pens)", ja: "三本", kana: "さんぼん", romaji: "sanbon", cat: "cylindrical", scale: "basic" },
-        { num: 4, text: "4 long cylindrical objects (bottles/pens)", ja: "四本", kana: "よんほん", romaji: "yonhon", cat: "cylindrical", scale: "basic" },
-        { num: 5, text: "5 long cylindrical objects (bottles/pens)", ja: "五本", kana: "ごほん", romaji: "gohon", cat: "cylindrical", scale: "std" },
-        { num: 6, text: "6 long cylindrical objects (bottles/pens)", ja: "六本", kana: "ろっぽん", romaji: "roppon", cat: "cylindrical", scale: "std" },
-        { num: 7, text: "7 long cylindrical objects (bottles/pens)", ja: "七本", kana: "ななほん", romaji: "nanahon", cat: "cylindrical", scale: "std" },
-        { num: 8, text: "8 long cylindrical objects (bottles/pens)", ja: "八本", kana: "はっぽん", romaji: "happon", cat: "cylindrical", scale: "std" },
-        { num: 9, text: "9 long cylindrical objects (bottles/pens)", ja: "九本", kana: "きゅうほん", romaji: "kyūhon", cat: "cylindrical", scale: "std" },
-        { num: 10, text: "10 long cylindrical objects (bottles/pens)", ja: "十本", kana: "じゅっぽん", romaji: "juppon", cat: "cylindrical", scale: "std" },
+        { num: 1, text: "1 long cylindrical object (bottle/pen)", ja: "一本", kana: "いっぽん", romaji: "ippon", cat: "cylindrical", scale: "basic", trap: true },
+        { num: 2, text: "2 long cylindrical objects (bottles/pens)", ja: "二本", kana: "にほん", romaji: "nihon", cat: "cylindrical", scale: "basic", trap: false },
+        { num: 3, text: "3 long cylindrical objects (bottles/pens)", ja: "三本", kana: "さんぼん", romaji: "sanbon", cat: "cylindrical", scale: "basic", trap: true },
+        { num: 4, text: "4 long cylindrical objects (bottles/pens)", ja: "四本", kana: "よんほん", romaji: "yonhon", cat: "cylindrical", scale: "basic", trap: false },
+        { num: 5, text: "5 long cylindrical objects (bottles/pens)", ja: "五本", kana: "ごほん", romaji: "gohon", cat: "cylindrical", scale: "std", trap: false },
+        { num: 6, text: "6 long cylindrical objects (bottles/pens)", ja: "六本", kana: "ろっぽん", romaji: "roppon", cat: "cylindrical", scale: "std", trap: true },
+        { num: 7, text: "7 long cylindrical objects (bottles/pens)", ja: "七本", kana: "ななほん", romaji: "nanahon", cat: "cylindrical", scale: "std", trap: false },
+        { num: 8, text: "8 long cylindrical objects (bottles/pens)", ja: "八本", kana: "はっぽん", romaji: "happon", cat: "cylindrical", scale: "std", trap: true },
+        { num: 9, text: "9 long cylindrical objects (bottles/pens)", ja: "九本", kana: "きゅうほん", romaji: "kyūhon", cat: "cylindrical", scale: "std", trap: false },
+        { num: 10, text: "10 long cylindrical objects (bottles/pens)", ja: "十本", kana: "じゅっぽん", romaji: "juppon", cat: "cylindrical", scale: "std", trap: true },
 
-        { num: 1, text: "1 sheet of paper/shirt", ja: "一枚", kana: "いちまい", romaji: "ichimai", cat: "flat", scale: "basic" },
-        { num: 2, text: "2 sheets of paper/shirts", ja: "二枚", kana: "にまい", romaji: "nimai", cat: "flat", scale: "basic" },
-        { num: 3, text: "3 sheets of paper/shirts", ja: "三枚", kana: "さんまい", romaji: "sanmai", cat: "flat", scale: "basic" },
-        { num: 4, text: "4 sheets of paper/shirts", ja: "四枚", kana: "よんまい", romaji: "yonmai", cat: "flat", scale: "basic" },
-        { num: 5, text: "5 sheets of paper/shirts", ja: "五枚", kana: "ごまい", romaji: "gomai", cat: "flat", scale: "std" },
-        { num: 6, text: "6 sheets of paper/shirts", ja: "六枚", kana: "ろくまい", romaji: "rokumai", cat: "flat", scale: "std" },
-        { num: 7, text: "7 sheets of paper/shirts", ja: "七枚", kana: "ななまい", romaji: "nanamai", cat: "flat", scale: "std" },
-        { num: 8, text: "8 sheets of paper/shirts", ja: "八枚", kana: "はちまい", romaji: "hachimai", cat: "flat", scale: "std" },
-        { num: 9, text: "9 sheets of paper/shirts", ja: "九枚", kana: "きゅうまい", romaji: "kyūmai", cat: "flat", scale: "std" },
-        { num: 10, text: "10 sheets of paper/shirts", ja: "十枚", kana: "じゅうまい", romaji: "jūmai", cat: "flat", scale: "std" },
+        { num: 1, text: "1 sheet of paper/shirt", ja: "一枚", kana: "いちまい", romaji: "ichimai", cat: "flat", scale: "basic", trap: false },
+        { num: 2, text: "2 sheets of paper/shirts", ja: "二枚", kana: "にまい", romaji: "nimai", cat: "flat", scale: "basic", trap: false },
+        { num: 3, text: "3 sheets of paper/shirts", ja: "三枚", kana: "さんまい", romaji: "sanmai", cat: "flat", scale: "basic", trap: false },
+        { num: 4, text: "4 sheets of paper/shirts", ja: "四枚", kana: "よんまい", romaji: "yonmai", cat: "flat", scale: "basic", trap: false },
+        { num: 5, text: "5 sheets of paper/shirts", ja: "五枚", kana: "ごまい", romaji: "gomai", cat: "flat", scale: "std", trap: false },
+        { num: 6, text: "6 sheets of paper/shirts", ja: "六枚", kana: "ろくまい", romaji: "rokumai", cat: "flat", scale: "std", trap: false },
+        { num: 7, text: "7 sheets of paper/shirts", ja: "七枚", kana: "ななまい", romaji: "nanamai", cat: "flat", scale: "std", trap: false },
+        { num: 8, text: "8 sheets of paper/shirts", ja: "八枚", kana: "はちまい", romaji: "hachimai", cat: "flat", scale: "std", trap: false },
+        { num: 9, text: "9 sheets of paper/shirts", ja: "九枚", kana: "きゅうまい", romaji: "kyūmai", cat: "flat", scale: "std", trap: false },
+        { num: 10, text: "10 sheets of paper/shirts", ja: "十枚", kana: "じゅうまい", romaji: "jūmai", cat: "flat", scale: "std", trap: false },
 
-        { num: 1, text: "1 person", ja: "一人", kana: "ひとり", romaji: "hitori", cat: "people", scale: "basic" },
-        { num: 2, text: "2 people", ja: "二人", kana: "ふたり", romaji: "futari", cat: "people", scale: "basic" },
-        { num: 3, text: "3 people", ja: "三人", kana: "さんにん", romaji: "sannin", cat: "people", scale: "basic" },
-        { num: 4, text: "4 people", ja: "四人", kana: "よにん", romaji: "yonin", cat: "people", scale: "basic" },
-        { num: 5, text: "5 people", ja: "五人", kana: "ごにん", romaji: "gonin", cat: "people", scale: "std" },
-        { num: 6, text: "6 people", ja: "六人", kana: "ろくにん", romaji: "rokunin", cat: "people", scale: "std" },
-        { num: 7, text: "7 people", ja: "七人", kana: "ななにん", romaji: "nananin", cat: "people", scale: "std" },
-        { num: 8, text: "8 people", ja: "八人", kana: "はちにん", romaji: "hachinin", cat: "people", scale: "std" },
-        { num: 9, text: "9 people", ja: "九人", kana: "きゅうにん", romaji: "kyūnin", cat: "people", scale: "std" },
-        { num: 10, text: "10 people", ja: "十人", kana: "じゅうにん", romaji: "jūnin", cat: "people", scale: "std" },
+        { num: 1, text: "1 person", ja: "一人", kana: "ひとり", romaji: "hitori", cat: "people", scale: "basic", trap: true },
+        { num: 2, text: "2 people", ja: "二人", kana: "ふたり", romaji: "futari", cat: "people", scale: "basic", trap: true },
+        { num: 3, text: "3 people", ja: "三人", kana: "さんにん", romaji: "sannin", cat: "people", scale: "basic", trap: false },
+        { num: 4, text: "4 people", ja: "四人", kana: "よにん", romaji: "yonin", cat: "people", scale: "basic", trap: true },
+        { num: 5, text: "5 people", ja: "五人", kana: "ごにん", romaji: "gonin", cat: "people", scale: "std", trap: false },
+        { num: 6, text: "6 people", ja: "六人", kana: "ろくにん", romaji: "rokunin", cat: "people", scale: "std", trap: false },
+        { num: 7, text: "7 people", ja: "七人", kana: "ななにん", romaji: "nananin", cat: "people", scale: "std", trap: false },
+        { num: 8, text: "8 people", ja: "八人", kana: "はちにん", romaji: "hachinin", cat: "people", scale: "std", trap: false },
+        { num: 9, text: "9 people", ja: "九人", kana: "きゅうにん", romaji: "kyūnin", cat: "people", scale: "std", trap: false },
+        { num: 10, text: "10 people", ja: "十人", kana: "じゅうにん", romaji: "jūnin", cat: "people", scale: "std", trap: false },
 
-        { num: 1, text: "1 small animal (dog/cat/rabbit)", ja: "一匹", kana: "いっぴき", romaji: "ippiki", cat: "animals", scale: "basic" },
-        { num: 2, text: "2 small animals (dogs/cats)", ja: "二匹", kana: "にひき", romaji: "nihiki", cat: "animals", scale: "basic" },
-        { num: 3, text: "3 small animals (dogs/cats)", ja: "三匹", kana: "さんびき", romaji: "sanbiki", cat: "animals", scale: "basic" },
-        { num: 4, text: "4 small animals (dogs/cats)", ja: "四匹", kana: "よんひき", romaji: "yonhiki", cat: "animals", scale: "basic" },
-        { num: 5, text: "5 small animals (dogs/cats)", ja: "五匹", kana: "ごひき", romaji: "gohiki", cat: "animals", scale: "std" },
-        { num: 6, text: "6 small animals (dogs/cats)", ja: "六匹", kana: "ろっぴき", romaji: "roppiki", cat: "animals", scale: "std" },
-        { num: 7, text: "7 small animals (dogs/cats)", ja: "七匹", kana: "ななひき", romaji: "nanahiki", cat: "animals", scale: "std" },
-        { num: 8, text: "8 small animals (dogs/cats)", ja: "八匹", kana: "はっぴき", romaji: "happiki", cat: "animals", scale: "std" },
-        { num: 9, text: "9 small animals (dogs/cats)", ja: "九匹", kana: "きゅうひき", romaji: "kyūhiki", cat: "animals", scale: "std" },
-        { num: 10, text: "10 small animals (dogs/cats)", ja: "十匹", kana: "じゅっぴき", romaji: "juppiki", cat: "animals", scale: "std" },
+        { num: 1, text: "1 small animal (dog/cat/rabbit)", ja: "一匹", kana: "いっぴき", romaji: "ippiki", cat: "animals", scale: "basic", trap: true },
+        { num: 2, text: "2 small animals (dogs/cats)", ja: "二匹", kana: "にひき", romaji: "nihiki", cat: "animals", scale: "basic", trap: false },
+        { num: 3, text: "3 small animals (dogs/cats)", ja: "三匹", kana: "さんびき", romaji: "sanbiki", cat: "animals", scale: "basic", trap: true },
+        { num: 4, text: "4 small animals (dogs/cats)", ja: "四匹", kana: "よんひき", romaji: "yonhiki", cat: "animals", scale: "basic", trap: false },
+        { num: 5, text: "5 small animals (dogs/cats)", ja: "五匹", kana: "ごひき", romaji: "gohiki", cat: "animals", scale: "std", trap: false },
+        { num: 6, text: "6 small animals (dogs/cats)", ja: "六匹", kana: "ろっぴき", romaji: "roppiki", cat: "animals", scale: "std", trap: true },
+        { num: 7, text: "7 small animals (dogs/cats)", ja: "七匹", kana: "ななひき", romaji: "nanahiki", cat: "animals", scale: "std", trap: false },
+        { num: 8, text: "8 small animals (dogs/cats)", ja: "八匹", kana: "はっぴき", romaji: "happiki", cat: "animals", scale: "std", trap: true },
+        { num: 9, text: "9 small animals (dogs/cats)", ja: "九匹", kana: "きゅうひき", romaji: "kyūhiki", cat: "animals", scale: "std", trap: false },
+        { num: 10, text: "10 small animals (dogs/cats)", ja: "十匹", kana: "じゅっぴき", romaji: "juppiki", cat: "animals", scale: "std", trap: true },
 
-        { num: 1, text: "1 book/magazine", ja: "一冊", kana: "いっさつ", romaji: "issatsu", cat: "books", scale: "basic" },
-        { num: 2, text: "2 books/magazines", ja: "二冊", kana: "にさつ", romaji: "nisatsu", cat: "books", scale: "basic" },
-        { num: 3, text: "3 books/magazines", ja: "三冊", kana: "さんさつ", romaji: "sansatsu", cat: "books", scale: "basic" },
-        { num: 4, text: "4 books/magazines", ja: "四冊", kana: "よんさつ", romaji: "yonsatsu", cat: "books", scale: "basic" },
-        { num: 5, text: "5 books/magazines", ja: "五冊", kana: "ごさつ", romaji: "gosatsu", cat: "books", scale: "std" },
-        { num: 6, text: "6 books/magazines", ja: "六冊", kana: "ろくさつ", romaji: "rokusatsu", cat: "books", scale: "std" },
-        { num: 7, text: "7 books/magazines", ja: "七冊", kana: "ななさつ", romaji: "nanasatsu", cat: "books", scale: "std" },
-        { num: 8, text: "8 books/magazines", ja: "八冊", kana: "はっさつ", romaji: "hassatsu", cat: "books", scale: "std" },
-        { num: 9, text: "9 books/magazines", ja: "九冊", kana: "きゅうさつ", romaji: "kyūsatsu", cat: "books", scale: "std" },
-        { num: 10, text: "10 books/magazines", ja: "十冊", kana: "じゅっさつ", romaji: "jussatsu", cat: "books", scale: "std" },
+        { num: 1, text: "1 book/magazine", ja: "一冊", kana: "いっさつ", romaji: "issatsu", cat: "books", scale: "basic", trap: true },
+        { num: 2, text: "2 books/magazines", ja: "二冊", kana: "にさつ", romaji: "nisatsu", cat: "books", scale: "basic", trap: false },
+        { num: 3, text: "3 books/magazines", ja: "三冊", kana: "さんさつ", romaji: "sansatsu", cat: "books", scale: "basic", trap: false },
+        { num: 4, text: "4 books/magazines", ja: "四冊", kana: "よんさつ", romaji: "yonsatsu", cat: "books", scale: "basic", trap: false },
+        { num: 5, text: "5 books/magazines", ja: "五冊", kana: "ごさつ", romaji: "gosatsu", cat: "books", scale: "std", trap: false },
+        { num: 6, text: "6 books/magazines", ja: "六冊", kana: "ろくさつ", romaji: "rokusatsu", cat: "books", scale: "std", trap: false },
+        { num: 7, text: "7 books/magazines", ja: "七冊", kana: "ななさつ", romaji: "nanasatsu", cat: "books", scale: "std", trap: false },
+        { num: 8, text: "8 books/magazines", ja: "八冊", kana: "はっさつ", romaji: "hassatsu", cat: "books", scale: "std", trap: true },
+        { num: 9, text: "9 books/magazines", ja: "九冊", kana: "きゅうさつ", romaji: "kyūsatsu", cat: "books", scale: "std", trap: false },
+        { num: 10, text: "10 books/magazines", ja: "十冊", kana: "じゅっさつ", romaji: "jussatsu", cat: "books", scale: "std", trap: true },
 
-        { num: 11, text: "11 long cylindrical objects (pens)", ja: "十一本", kana: "じゅういっぽん", romaji: "jūippon", cat: "cylindrical", scale: "adv" },
-        { num: 12, text: "12 sheets of paper", ja: "十二枚", kana: "じゅうにまい", romaji: "jūnimai", cat: "flat", scale: "adv" },
-        { num: 14, text: "14 people", ja: "十四人", kana: "じゅうよにん", romaji: "jūyonin", cat: "people", scale: "adv" },
-        { num: 15, text: "15 books", ja: "十五冊", kana: "じゅうごさつ", romaji: "jūgosatsu", cat: "books", scale: "adv" },
-        { num: 20, text: "20 small animals", ja: "二十匹", kana: "にじゅっぴき", romaji: "nijuppiki", cat: "animals", scale: "adv" }
+        { num: 11, text: "11 long cylindrical objects (pens)", ja: "十一本", kana: "じゅういっぽん", romaji: "jūippon", cat: "cylindrical", scale: "adv", trap: true },
+        { num: 12, text: "12 sheets of paper", ja: "十二枚", kana: "じゅうにまい", romaji: "jūnimai", cat: "flat", scale: "adv", trap: false },
+        { num: 14, text: "14 people", ja: "十四人", kana: "じゅうよにん", romaji: "jūyonin", cat: "people", scale: "adv", trap: true },
+        { num: 15, text: "15 books", ja: "十五冊", kana: "じゅうごさつ", romaji: "jūgosatsu", cat: "books", scale: "adv", trap: false },
+        { num: 20, text: "20 small animals", ja: "二十匹", kana: "にじゅっぴき", romaji: "nijuppiki", cat: "animals", scale: "adv", trap: true }
     ];
 
     // ============================================================
     // HELPERS
     // ============================================================
+    function escapeHtml(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
     function cardKey(item) { return item.num + "_" + item.cat; }
     function entryKey(entry) { return entry.key || (entry.num + "_" + entry.cat); }
 
@@ -606,8 +651,7 @@
     }
 
     function isTrapCounter(item) {
-        // Irregular euphony at 3, 6, 8, 10 in many counters
-        return (item.num === 3 || item.num === 6 || item.num === 8 || item.num === 10);
+        return !!(item && item.trap);
     }
 
     function buildCard(item) {
@@ -618,7 +662,8 @@
             ja: item.ja,
             kana: item.kana,
             romaji: item.romaji,
-            text: item.text
+            text: item.text,
+            trap: !!item.trap
         };
     }
 
@@ -653,6 +698,50 @@
             lastSeen: Date.now(),
             card: buildCard(item)
         };
+    }
+
+    // ============================================================
+    // ANSWER ACCEPTANCE
+    // ============================================================
+    function katakanaToHiragana(s) {
+        return String(s).replace(/[\u30A1-\u30F6]/g, function(ch) {
+            return String.fromCharCode(ch.charCodeAt(0) - 0x60);
+        });
+    }
+
+    function normaliseKanaInput(s) {
+        return katakanaToHiragana(String(s == null ? "" : s).toLowerCase().replace(/[\s\-]+/g, ""));
+    }
+
+    function normaliseCounterRomaji(s) {
+        var x = String(s == null ? "" : s).toLowerCase().trim();
+        x = x.replace(/[\s\-]+/g, "");
+        x = x.replace(/ā/g, "a").replace(/ī/g, "i").replace(/ū/g, "u").replace(/ē/g, "e").replace(/ō/g, "o");
+        x = x.replace(/ou/g, "o").replace(/oo/g, "o").replace(/uu/g, "u");
+        return x;
+    }
+
+    function getRomajiVariants(item) {
+        var list = [item.romaji];
+        if (item.num === 10) {
+            if (item.cat === "cylindrical") list.push("jippon");
+            if (item.cat === "animals") list.push("jippiki");
+            if (item.cat === "books") list.push("jissatsu");
+            if (item.cat === "general") list.push("tou", "too");
+        }
+        if (item.num === 7 && item.cat === "people") list.push("shichinin");
+        return list;
+    }
+
+    function isAnswerCorrect(userInput, item) {
+        var normR = normaliseCounterRomaji(userInput);
+        var variants = getRomajiVariants(item);
+        for (var i = 0; i < variants.length; i++) {
+            if (normR === normaliseCounterRomaji(variants[i])) return true;
+        }
+        var normK = normaliseKanaInput(userInput);
+        if (normK && normK === normaliseKanaInput(item.kana)) return true;
+        return false;
     }
 
     // ============================================================
@@ -714,6 +803,31 @@
     }
 
     // ============================================================
+    // MISS HISTORY / WEIGHTING
+    // ============================================================
+    function recordCardHistory(key, isCorrect) {
+        var h = cardHistory[key];
+        if (!h) { h = { seen: 0, missed: 0 }; cardHistory[key] = h; }
+        h.seen++;
+        if (!isCorrect) { h.missed++; h.lastMiss = Date.now(); }
+    }
+
+    function cardWeight(card) {
+        var key = cardKey(card);
+        var h = cardHistory[key];
+        var misses = h ? (h.missed || 0) : 0;
+        var e = findLogEntry(key);
+        if (e && (e.failCount || 0) > misses) misses = e.failCount;
+        return 1 + Math.min(misses, 4);
+    }
+
+    function weightedShuffle(deck) {
+        var keyed = deck.map(function(c) { return { c: c, k: Math.pow(Math.random(), 1 / cardWeight(c)) }; });
+        keyed.sort(function(a, b) { return b.k - a.k; });
+        return keyed.map(function(x) { return x.c; });
+    }
+
+    // ============================================================
     // SRS UPDATE
     // ============================================================
     function handleLogUpdate(item, isCorrect, userInput) {
@@ -724,6 +838,7 @@
         var isFirstAttempt = !(key in sessionFirstAttempts);
         if (!isFirstAttempt) return { mode: 'not-first-attempt' };
         sessionFirstAttempts[key] = isCorrect;
+        recordCardHistory(key, isCorrect);
 
         var result = { mode: 'no-change' };
 
@@ -1008,9 +1123,14 @@
     // ============================================================
     // VOICE
     // ============================================================
+    function speakNow(utterance) {
+        var synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(function() { synth.speak(utterance); }, 80); }
+        else { synth.speak(utterance); }
+    }
+
     function speakCounterText() {
         if (!currentPromptObj || !currentPromptObj.kana) return;
-        window.speechSynthesis.cancel();
         var utterance = new SpeechSynthesisUtterance(currentPromptObj.kana);
         utterance.lang = "ja-JP";
         utterance.rate = 0.85;
@@ -1019,13 +1139,12 @@
             return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('ja');
         });
         if (googleJa) utterance.voice = googleJa;
-        window.speechSynthesis.speak(utterance);
+        speakNow(utterance);
     }
 
     function speakLogEntry(entryIndex) {
         var entry = mistakeLog[entryIndex];
         if (!entry || !entry.card || !entry.card.kana) return;
-        window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(entry.card.kana);
         u.lang = "ja-JP";
         u.rate = 0.85;
@@ -1034,7 +1153,7 @@
             return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('ja');
         });
         if (googleJa) u.voice = googleJa;
-        window.speechSynthesis.speak(u);
+        speakNow(u);
     }
 
     // ============================================================
@@ -1229,6 +1348,8 @@
     }
 
     function toggleSettingsDrawer() {
+        var inp = document.getElementById('user-input');
+        if (inp) inp.blur();
         var drawer = document.getElementById('settings-drawer');
         var btn = document.getElementById('drawer-toggle-btn');
         if (drawer.style.display === "block") {
@@ -1286,8 +1407,10 @@
             currentSessionDeck[k] = temp;
         }
 
+        if (knownMode === "sweep") currentSessionDeck = weightedShuffle(currentSessionDeck);
+
         var sizeSel = document.getElementById('deck-size-selector');
-        var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 15;
+        var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 10;
         if (currentSessionDeck.length > maxDeckSize) currentSessionDeck = currentSessionDeck.slice(0, maxDeckSize);
 
         if (currentSessionDeck.length === 0) {
@@ -1382,6 +1505,7 @@
         if (sessionStarted) return;
         if (currentSessionDeck.length === 0) return;
         sessionStarted = true;
+        collapseHeaderShutter();
         document.getElementById('start-btn-container').style.display = "none";
         applyPanelVisibility();
         updateDrillPill();
@@ -1429,6 +1553,8 @@
         var speakBtn = document.getElementById('speak-btn');
         var warnBadge = document.getElementById('warning-badge');
 
+        speakBtn.style.display = "none";
+
         if (warnBadge) {
             if (isTrapCounter(currentPromptObj)) {
                 warnBadge.innerText = "⚠️ Irregular euphony";
@@ -1454,7 +1580,6 @@
 
             suffixHint.style.display = "block";
             suffixHint.innerText = categoryLabel(currentPromptObj.cat);
-            speakBtn.style.display = "block";
         } else {
             numDisplay.style.display = "none";
             numDisplay.innerText = "";
@@ -1466,7 +1591,6 @@
 
             suffixHint.style.display = "block";
             suffixHint.innerText = "Recall the Japanese counter form";
-            speakBtn.style.display = "none";
         }
 
         setTimeout(function() {
@@ -1495,8 +1619,9 @@
     function checkAnswer() {
         if (currentQuizDirection !== 'read' || productionMethod !== 'type') return;
         var inputField = document.getElementById('user-input');
-        var userInput = inputField.value.trim().toLowerCase();
-        if (userInput === "") return;
+        var rawInput = inputField.value.trim();
+        if (rawInput === "") return;
+        var snap = captureUndoSnapshot();
 
         collapseHeaderShutter();
         var feedbackContainer = document.getElementById('feedback-container');
@@ -1511,20 +1636,17 @@
         var correctKana = currentPromptObj.kana;
         var correctJa = currentPromptObj.ja;
 
+        var isCorrect = isAnswerCorrect(rawInput, currentPromptObj);
+
         userActionHistory.push({
+            snap: snap,
             streakBefore: currentStreak,
             correctBefore: totalCorrect,
             questionsBefore: totalQuestions - 1,
             activeCardIndexBefore: activeCardIndex,
-            sessionCorrectBefore: sessionCorrect,
-            sessionCurrentStreakBefore: sessionCurrentStreak,
-            promptBefore: Object.assign({}, currentPromptObj),
-            wasCardPushed: false
+            wasCardPushed: !isCorrect,
+            promptBefore: Object.assign({}, currentPromptObj)
         });
-
-        var cleanInput = userInput.replace(/uu/g, "u");
-        var cleanTarget = correctRomaji.replace(/ū/g, "u");
-        var isCorrect = (userInput === correctRomaji || cleanInput === cleanTarget);
 
         if (isCorrect) {
             totalCorrect++; currentStreak++;
@@ -1535,7 +1657,7 @@
             sessionCurrentStreak = 0;
         }
 
-        var logResult = handleLogUpdate(currentPromptObj, isCorrect, userInput);
+        var logResult = handleLogUpdate(currentPromptObj, isCorrect, rawInput);
         var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
 
         if (isCorrect) {
@@ -1543,10 +1665,10 @@
             feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br><strong>" + correctJa + "</strong> (" + correctKana + ") = '<strong>" + correctRomaji + "</strong>'." + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>Answer: <strong>" + correctJa + "</strong> (" + correctKana + ") = '<strong>" + correctRomaji + "</strong>'." + logUpdateMessage(logResult) + unpinHtml;
+            var youTypedLine = "<br><small style=\"color:var(--text-muted);\">You typed: \"" + escapeHtml(rawInput) + "\"</small>";
+            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>Answer: <strong>" + correctJa + "</strong> (" + correctKana + ") = '<strong>" + correctRomaji + "</strong>'." + youTypedLine + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentPromptObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
-            userActionHistory[userActionHistory.length - 1].wasCardPushed = true;
         }
 
         activeCardIndex++;
@@ -1554,6 +1676,7 @@
         updateScoreboard();
         feedbackContainer.style.display = "block";
         hideInputsForFeedback();
+        document.getElementById('speak-btn').style.display = "block";
         if (autoSpeakSetting) setTimeout(speakCounterText, 200);
         setTimeout(function() {
             var nb = document.getElementById('next-btn');
@@ -1588,6 +1711,7 @@
 
     function assessHonour(isCorrect) {
         if (!currentPromptObj) return;
+        var snap = captureUndoSnapshot();
         totalQuestions++;
         sessionTotal++;
 
@@ -1595,19 +1719,14 @@
         var feedbackMessage = document.getElementById('feedback-message');
         document.getElementById('honour-system-controls').style.display = "none";
 
-        var correctRomaji = currentPromptObj.romaji;
-        var correctKana = currentPromptObj.kana;
-        var correctJa = currentPromptObj.ja;
-
         userActionHistory.push({
+            snap: snap,
             streakBefore: currentStreak,
             correctBefore: totalCorrect,
             questionsBefore: totalQuestions - 1,
             activeCardIndexBefore: activeCardIndex,
-            sessionCorrectBefore: sessionCorrect,
-            sessionCurrentStreakBefore: sessionCurrentStreak,
-            promptBefore: Object.assign({}, currentPromptObj),
-            wasCardPushed: false
+            wasCardPushed: !isCorrect,
+            promptBefore: Object.assign({}, currentPromptObj)
         });
 
         if (isCorrect) {
@@ -1625,13 +1744,12 @@
 
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍<br><strong>" + correctJa + "</strong> = '<strong>" + correctRomaji + "</strong>'." + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚<br>Correct answer was <strong>" + correctJa + "</strong> (" + correctKana + ") = '<strong>" + correctRomaji + "</strong>'." + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentPromptObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
-            userActionHistory[userActionHistory.length - 1].wasCardPushed = true;
         }
 
         activeCardIndex++;
@@ -1639,6 +1757,7 @@
         updateScoreboard();
         feedbackContainer.style.display = "block";
         hideInputsForFeedback();
+        document.getElementById('speak-btn').style.display = "block";
         if (autoSpeakSetting) setTimeout(speakCounterText, 200);
         setTimeout(function() {
             var nb = document.getElementById('next-btn');
@@ -1650,6 +1769,30 @@
     // ============================================================
     // UNDO
     // ============================================================
+    function captureUndoSnapshot() {
+        return {
+            mistakeLog: JSON.stringify(mistakeLog),
+            knownCards: JSON.stringify(knownCards),
+            cardHistory: JSON.stringify(cardHistory),
+            first: JSON.stringify(sessionFirstAttempts),
+            sessionCorrect: sessionCorrect, sessionTotal: sessionTotal,
+            sessionCurrentStreak: sessionCurrentStreak, sessionBestStreak: sessionBestStreak,
+            sessionRecoveredCount: sessionRecoveredCount, sessionKnownCount: sessionKnownCount
+        };
+    }
+
+    function restoreUndoSnapshot(s) {
+        if (!s) return;
+        mistakeLog = JSON.parse(s.mistakeLog);
+        knownCards = JSON.parse(s.knownCards);
+        cardHistory = JSON.parse(s.cardHistory);
+        sessionFirstAttempts = JSON.parse(s.first);
+        sessionCorrect = s.sessionCorrect; sessionTotal = s.sessionTotal;
+        sessionCurrentStreak = s.sessionCurrentStreak; sessionBestStreak = s.sessionBestStreak;
+        sessionRecoveredCount = s.sessionRecoveredCount; sessionKnownCount = s.sessionKnownCount;
+        updateLogBadges();
+    }
+
     function executeUndoAction() {
         if (userActionHistory.length === 0) return;
         if (sessionComplete) {
@@ -1663,15 +1806,14 @@
             var nextBtn = document.getElementById('next-btn');
             if (nextBtn && nextBtn.parentElement) nextBtn.parentElement.style.display = "";
             var shutterEl = document.getElementById('shutter-header-area');
-            if (shutterEl) shutterEl.classList.remove('collapsed');
+            if (shutterEl) shutterEl.classList.add('collapsed');
         }
         var previousState = userActionHistory.pop();
+        restoreUndoSnapshot(previousState.snap);
         currentStreak = previousState.streakBefore;
         totalCorrect = previousState.correctBefore;
         totalQuestions = previousState.questionsBefore;
         activeCardIndex = previousState.activeCardIndexBefore;
-        if (typeof previousState.sessionCorrectBefore === "number") sessionCorrect = previousState.sessionCorrectBefore;
-        if (typeof previousState.sessionCurrentStreakBefore === "number") sessionCurrentStreak = previousState.sessionCurrentStreakBefore;
         if (previousState.wasCardPushed) {
             currentSessionDeck.pop();
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
@@ -1683,6 +1825,11 @@
     }
 
     function handleNextWorkflow() {
+        if (sessionComplete) {
+            var compBtn = document.querySelector('.completion-btn.primary');
+            if (compBtn) compBtn.click();
+            return;
+        }
         if (activeCardIndex >= currentSessionDeck.length) {
             triggerCompletionState();
             return;
@@ -1892,16 +2039,17 @@
         if (bucket === 'pending' && entries.length > 1) {
             actionHeader = "<button class='pin-all-btn' title='Move all pending to Pinned' onclick='pinAllPending()'>📌 All</button>";
         }
-        var html = "<table class='ref-table review-table'><tr><th>Counter</th><th>Number</th><th>Japanese</th><th>Rōmaji</th><th>Fails</th><th>" + actionHeader + "</th></tr>";
+        var html = "<table class='ref-table review-table'><tr><th>Counter</th><th>Number</th><th>Japanese</th><th>Rōmaji</th><th>Last wrong</th><th>Fails</th><th>" + actionHeader + "</th></tr>";
         for (var i = 0; i < entries.length; i++) {
             var item = entries[i];
             var entryIndex = mistakeLog.indexOf(item);
             var isPinned = item.status === "pinned";
             html += "<tr>";
-            html += "<td class='prompt-cell'>" + categoryLabel(item.cat) + "</td>";
+            html += "<td class='prompt-cell'>" + escapeHtml(categoryLabel(item.cat)) + "</td>";
             html += "<td>" + item.num + "</td>";
-            html += "<td class='correct-cell'>" + (item.jaAnswer || "") + "</td>";
-            html += "<td class='correct-cell'>" + (item.correct || "") + "</td>";
+            html += "<td class='correct-cell'>" + escapeHtml(item.jaAnswer || "") + "</td>";
+            html += "<td class='correct-cell'>" + escapeHtml(item.correct || "") + "</td>";
+            html += "<td class='wrong-cell'>" + escapeHtml(item.yours || "") + "</td>";
             html += "<td class='fail-cell'>" + (item.failCount > 1 ? "×" + item.failCount : "") + "</td>";
             html += "<td class='actions-cell'>";
             html += "<button onclick='speakLogEntry(" + entryIndex + ")' title='Hear answer'>🔊</button>";
@@ -2148,13 +2296,14 @@
                 direction: currentQuizDirection,
                 productionMethod: productionMethod,
                 endless: isEndlessMode,
-                deckSize: sizeSel ? sizeSel.value : "15",
+                deckSize: sizeSel ? sizeSel.value : "10",
                 knownMode: knownMode,
                 playMode: playMode,
                 pinnedInRotation: pinnedInRotation,
                 autoPinThreshold: autoPinThreshold,
                 autoSpeak: autoSpeakSetting,
                 reviewTab: reviewTab,
+                cardHistory: cardHistory,
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
                 cardUniverseTotal: countersMasterMatrix.length,
@@ -2171,7 +2320,8 @@
             }
             var raw = localStorage.getItem('jap_counters_state');
             if (!raw) return;
-            var state = JSON.parse(raw);
+            var state;
+            try { state = JSON.parse(raw); } catch (bad) { localStorage.setItem('jap_counters_state_unreadable', raw); return; }
 
             if (state.categories) {
                 for (var key in state.categories) {
@@ -2278,6 +2428,10 @@
                 knownCards = state.knownCards;
             }
 
+            if (state.cardHistory && typeof state.cardHistory === "object") {
+                cardHistory = state.cardHistory;
+            }
+
             if (Array.isArray(state.mistakes)) {
                 mistakeLog = state.mistakes;
                 migrateLog();
@@ -2307,6 +2461,47 @@
         }
     }
 
+    function saveBackup() {
+        saveState();
+        var raw = null;
+        try { raw = localStorage.getItem('jap_counters_state'); } catch (e) {}
+        if (!raw) { alert("There is no progress to back up yet."); return; }
+        var wrapper = { app: "japanese-counters", format: 1, savedAt: new Date().toISOString(), state: JSON.parse(raw) };
+        var blob = new Blob([JSON.stringify(wrapper)], { type: "application/json" });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "japanese-counters-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000);
+    }
+
+    function chooseBackupFile() {
+        var inp = document.getElementById('backup-file-input');
+        if (inp) { inp.value = ""; inp.click(); }
+    }
+
+    function restoreBackupFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function() {
+            var data;
+            try { data = JSON.parse(reader.result); } catch (e) { alert("That file couldn't be read as a backup."); return; }
+            if (!data || data.app !== "japanese-counters" || !data.state || typeof data.state !== "object") { alert("That doesn't look like a Japanese Counters backup file."); return; }
+            var s = data.state;
+            var nKnown = Object.keys(s.knownCards || {}).length;
+            var nLog = Array.isArray(s.mistakes) ? s.mistakes.length : 0;
+            var when = data.savedAt ? String(data.savedAt).slice(0, 10) : "date unknown";
+            if (!confirm("Restore this backup (saved " + when + ")?\n\nIt will replace your current progress with " + nKnown + " known cards and " + nLog + " cards in the review log.")) return;
+            try {
+                var current = localStorage.getItem('jap_counters_state');
+                if (current) localStorage.setItem('jap_counters_state_before_restore', current);
+                localStorage.setItem('jap_counters_state', JSON.stringify(s));
+            } catch (e) { alert("Couldn't write the restored progress."); return; }
+            location.reload();
+        };
+        reader.readAsText(file);
+    }
+
     function resetAllProgress() {
         if (!confirm("Clear all progress, scores, and review log?")) return;
         try {
@@ -2319,6 +2514,7 @@
         currentStreak = 0;
         mistakeLog = [];
         knownCards = {};
+        cardHistory = {};
         sessionFirstAttempts = {};
         sessionRecoveredCount = 0;
         sessionKnownCount = 0;
@@ -2334,7 +2530,7 @@
         applyFilterCheckboxes();
 
         var sizeSel = document.getElementById('deck-size-selector');
-        if (sizeSel) sizeSel.value = "15";
+        if (sizeSel) sizeSel.value = "10";
 
         productionMethod = "type";
         var lblType = document.getElementById('lbl-method-type');
@@ -2374,6 +2570,9 @@
         if (drawer) drawer.style.display = "none";
         if (btn) btn.innerText = "⚙️ Options & Filters ▾";
 
+        var nextBtn = document.getElementById('next-btn');
+        if (nextBtn && nextBtn.parentElement) nextBtn.parentElement.style.display = "";
+
         userActionHistory = [];
         updateScoreboard();
         updateLogBadges();
@@ -2383,47 +2582,22 @@
     }
 
     // ============================================================
-    // AUDIT
-    // ============================================================
-    function auditCharacters() {
-        var allowed = /^[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\u30FC\u3001\u3002\u300C\u300D\u30FB\sa-zA-ZāīūēōĀĪŪĒŌ0-9,.'-]$/;
-        var issues = [];
-        function checkString(s, label) {
-            if (typeof s !== 'string' || !s) return;
-            for (var i = 0; i < s.length; i++) {
-                if (!allowed.test(s[i])) {
-                    issues.push(label + ': "' + s[i] + '" (U+' + s.charCodeAt(i).toString(16).toUpperCase() + ')');
-                }
-            }
-        }
-        for (var i = 0; i < countersMasterMatrix.length; i++) {
-            var item = countersMasterMatrix[i];
-            var label = item.num + "_" + item.cat;
-            checkString(item.ja, label + '.ja');
-            checkString(item.kana, label + '.kana');
-            checkString(item.romaji, label + '.romaji');
-        }
-        if (issues.length > 0) {
-            console.warn('auditCharacters(): ' + issues.length + ' issue(s) found:', issues);
-        } else {
-            console.log('auditCharacters(): passed.');
-        }
-        return issues;
-    }
-
-    // ============================================================
     // KEYBOARD
     // ============================================================
     document.addEventListener('keydown', function(event) {
         var isFeedbackOpen = document.getElementById('feedback-container').style.display === 'block';
         var isHonourOpen = document.getElementById('honour-system-controls').style.display === 'flex';
         var isTyping = (document.activeElement && document.activeElement.tagName === "INPUT");
+        var isQuizView = document.getElementById('view-quiz').style.display !== 'none';
+        if (event.target.closest && event.target.closest('#settings-drawer')) return;
 
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+            if (!isQuizView || (isTyping && !isFeedbackOpen)) return;
             event.preventDefault();
             executeUndoAction();
             return;
         }
+        if (!isQuizView) return;
 
         if (sessionComplete) {
             if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
@@ -2479,11 +2653,14 @@
     // ============================================================
     var touchStartX = 0;
     var touchStartY = 0;
+    var ignoreSwipe = false;
     document.addEventListener('touchstart', function(e) {
+        ignoreSwipe = document.getElementById('view-quiz').style.display === 'none' || !!e.target.closest('#settings-drawer, table, input, select, textarea');
         touchStartX = e.changedTouches[0].screenX;
         touchStartY = e.changedTouches[0].screenY;
     }, { passive: true });
     document.addEventListener('touchend', function(e) {
+        if (ignoreSwipe) return;
         var touchEndX = e.changedTouches[0].screenX;
         var touchEndY = e.changedTouches[0].screenY;
         var xDiff = touchEndX - touchStartX;
@@ -2526,7 +2703,6 @@
         updateScoreboard();
         updatePlayModePill();
         updateAutoPinHint();
-        auditCharacters();
     };
 </script>
 <!-- polyglot-copyright -->
