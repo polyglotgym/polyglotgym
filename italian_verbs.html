@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Italian Verbs (v5)</title>
+    <title>Italian Verbs</title>
     <style>
         :root {
             --bg-color: #071a0f;
@@ -389,7 +389,7 @@
         </div>
         <div class="guide-scroll">
             <div id="guide-user-content" class="guide-body">
-                <h3 style="color: var(--accent); margin: 0 0 1rem 0; text-align: center; font-size: 1.15rem;">How to Use This App</h3>
+                <div style="color: var(--accent); margin: 0 0 1rem 0; text-align: center; font-size: 1.15rem; font-weight: bold;">How to Use This App</div>
 
                 <div class="guide-subsection" style="margin-top: 0;">What this is</div>
                 <p>A <strong>high-intensity drill tool</strong> for one thing: Italian verb conjugation. Not vocabulary. Not a course. Not spaced repetition.</p>
@@ -410,7 +410,7 @@
                 <div class="guide-pile"><span class="guide-pile-label">⚪ Active</span><span class="guide-pile-desc">Cards you're still working through. These appear in every drill session. A card is Active if it's new (never shown) <em>or</em> if you've failed it once and corrected it. Both kinds live here because they need the same thing: one clean pass to graduate.</span></div>
                 <div class="guide-pile"><span class="guide-pile-label">🟡 Pending</span><span class="guide-pile-desc">Cards you've recently missed. These also appear in drill sessions, mixed in with Active, but they're called out separately because you can drill them deliberately. Pending cards are rare in the general rotation, so the <em>Drill Pending</em> button exists to bring them to the front. Pin individually with 📍, or use the <strong>📌 All</strong> button above the table to pin every pending card at once. Clicking ✖ on any row removes it from the log entirely — the card returns to Active. If you set the auto-pin threshold to 1 in Options, Pending is skipped entirely — every mistake goes straight to Pinned.</span></div>
                 <div class="guide-pile"><span class="guide-pile-label">🔴 Pinned</span><span class="guide-pile-desc">Your watchlist. These stay in the deck indefinitely and <em>never</em> auto-clear. Add a card by clicking 📍 on any row, or let the auto-pin threshold do it (default: after 3 total fails). To retire a pinned card, choose one of two row actions: <strong>📤</strong> returns it to Active (one correct first attempt will graduate it to Known), or <strong>✅</strong> retires it straight to Known if you already know it. The bulk buttons below the table apply the same two actions to every pinned card at once, and <strong>📋 Copy</strong> dumps the whole pinned list to your clipboard as tab-separated text — handy for pasting into a spreadsheet.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">💚 Known</span><span class="guide-pile-desc">Mastered. Once a card is Known, it's skipped in Adaptive mode. To see it again, switch to Full Sweep, or use Forget All to reset the whole known pile.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">💚 Known</span><span class="guide-pile-desc">Mastered. Once a card is Known, it's skipped in Adaptive mode. To see it again, switch to Full Sweep, or use <em>Forget Filtered Known</em> on the Known tab in Reviews to send the Known cards under your current filters back to Active.</span></div>
 
                 <div class="guide-subsection">How cards move between piles</div>
                 <p>Cards change state based on your <strong>first answer in each session</strong> — not on the tenth attempt after five wrong ones:</p>
@@ -445,7 +445,7 @@
                     <li><strong>Listening</strong> — you hear the Italian form and identify which person and tense it is. This is where you <em>recognise</em>.</li>
                 </ul>
                 <p>The app does <strong>not</strong> distinguish between the two for progress tracking. A card is one card: if you get <em>parlo</em> right in production, it counts the same as getting it right when listening. One mental form, one card. A miss in either mode counts as a miss. You can type the ending in Production or use the "Honour" mode (self-assessment — be honest!). Listening is self-assessed only.</p>
-                <p>If you want to test a specific modality only — say listening — switch to Listening, turn on Play Mode, and drill. Nothing is recorded, but you get the practice.</p>
+                <p>If you want to test a specific modality only — say listening — switch to Listening, turn on Play Mode, and drill. Your piles and Reviews are not touched, but you get the practice.</p>
 
                 <div class="guide-subsection">Accent handling</div>
                 <p>Italian's accent marks distinguish real pairs — <em>e</em> (and) vs <em>è</em> (is), <em>si</em> (oneself) vs <em>sì</em> (yes), <em>da</em> (from) vs <em>dà</em> (gives), <em>ne</em> (of it) vs <em>né</em> (neither), <em>se</em> (if) vs <em>sé</em> (himself), <em>la</em> (the/her) vs <em>là</em> (there), <em>li</em> (them) vs <em>lì</em> (there). Two modes are available:</p>
@@ -489,13 +489,14 @@
 
                 <div class="guide-subsection">Hotkeys</div>
                 <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode). Swipes and Ctrl+Z work only on the Drills screen.</p>
+                <p><strong>Swipes.</strong> Swipe right to check your answer, reveal it, or move on to the next card (on the start screen it starts the session). Swipe left to undo the last answer, or to mark a card incorrect in self-assess mode. While the typing box is active, a right swipe does nothing and a left swipe clears the box.</p>
                 <p><strong>Ctrl+Z</strong> undoes the last answer for the scoreboard and session queue. It also reverses the pile change that answer caused (Pending, Pinned or Known) and the session score, so a mis-tap leaves no trace.</p>
 
                 <div class="guide-subsection">Backing up your progress</div>
                 <p>Your progress is stored only in this browser. Clearing the browser's data, or moving to a new phone, would erase it. In Options, <strong>Save backup</strong> downloads a small file and <strong>Restore backup</strong> loads one back in, replacing the current progress. Save one now and then.</p>
 
                 <div class="guide-subsection">Unpinning inline</div>
-                <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo reverses the answer and its pile change, but not an inline unpin.</p>
+                <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo puts the card back exactly as it was before you answered it, which includes re-pinning it.</p>
 
                 <div class="guide-subsection">Copying the Pinned list</div>
                 <p>On the Pinned tab in Reviews, the <strong>📋 Copy</strong> button dumps the whole pinned list to your clipboard as tab-separated text (headers + one row per card: Prompt, Correct, Last wrong, Fails). Paste into any spreadsheet for offline study.</p>
@@ -508,7 +509,7 @@
                 <p>Consistency is the way to make progress — try to drill a session each day. One 15-card Adaptive session of 5–10 minutes will cover the whole deck in a couple of months.</p>
                 <p><strong>Every third or fourth session.</strong> Instead of the normal Adaptive session, go to Reviews and hit <strong>Drill Pending</strong>. This is where you patch the holes. Pending cards don't come up often enough in the general rotation, so drilling them deliberately matters.</p>
                 <p><strong>Occasionally.</strong> Drill Pinned if it's growing. Run Full Sweep if you want a spot-check. Use the filters to isolate a specific tense or verb class when you want a targeted session.</p>
-                <p><strong>When you're tired.</strong> Turn on 🎮 Play Mode. Nothing gets recorded — no state changes, no log entries, no known cards added. Useful for a low-stakes warm-up, or for testing yourself without committing (especially useful on unknown verb tenses).</p>
+                <p><strong>When you're tired.</strong> Turn on 🎮 Play Mode. Your piles are left alone — no state changes, no log entries, no known cards added. (The lifetime Correct, Checked and Streak numbers still count your answers.) Useful for a low-stakes warm-up, or for testing yourself without committing (especially useful on unknown verb tenses).</p>
                 <p>Remember, there are no rules (other than grammatical ones), so you could drill the whole deck in a day if you really want to!</p>
 
                 <div class="guide-subsection">Why no continuous tenses?</div>
@@ -525,7 +526,7 @@
             </div>
 
             <div id="guide-conj-content" style="display: none;">
-                <h3 style="color: var(--accent); margin-top: 0; text-align: center;">Presente</h3>
+                <div style="color: var(--accent); margin: 0 0 1rem 0; text-align: center; font-size: 1.15rem; font-weight: bold;">Presente</div>
                 <table class="ref-table">
                     <tr><th>Class</th><th>io</th><th>tu</th><th>lui / lei</th><th>noi</th><th>voi</th><th>loro</th></tr>
                     <tr><td>-ARE</td><td>-o</td><td>-i</td><td>-a</td><td>-iamo</td><td>-ate</td><td>-ano</td></tr>
@@ -537,7 +538,7 @@
                     <strong>Note:</strong> The <em>noi</em> form is identical for all four classes (-iamo). The <em>voi</em> form is shared by -IRE and -ISC (-ite).
                 </p>
 
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Imperfetto</h3>
+                <div style="color: var(--accent); margin: 1.5rem 0 1rem 0; text-align: center; font-size: 1.15rem; font-weight: bold;">Imperfetto</div>
                 <table class="ref-table">
                     <tr><th>Class</th><th>io</th><th>tu</th><th>lui / lei</th><th>noi</th><th>voi</th><th>loro</th></tr>
                     <tr><td>-ARE</td><td>-avo</td><td>-avi</td><td>-ava</td><td>-avamo</td><td>-avate</td><td>-avano</td></tr>
@@ -548,7 +549,7 @@
                     <strong>Note:</strong> <em>Essere</em> has a fully irregular imperfect. Three others — <em>fare</em> (facevo), <em>dire</em> (dicevo), <em>bere</em> (bevevo) — use a Latin-inherited stem.
                 </p>
 
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Passato Remoto</h3>
+                <div style="color: var(--accent); margin: 1.5rem 0 1rem 0; text-align: center; font-size: 1.15rem; font-weight: bold;">Passato Remoto</div>
                 <table class="ref-table">
                     <tr><th>Class</th><th>io</th><th>tu</th><th>lui / lei</th><th>noi</th><th>voi</th><th>loro</th></tr>
                     <tr><td>-ARE</td><td>-ai</td><td>-asti</td><td>-ò</td><td>-ammo</td><td>-aste</td><td>-arono</td></tr>
@@ -559,7 +560,7 @@
                     <strong>Note:</strong> The -ERE class has two accepted sets of endings (-ei / -etti); both are correct.
                 </p>
 
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Passato Prossimo (Compound)</h3>
+                <div style="color: var(--accent); margin: 1.5rem 0 1rem 0; text-align: center; font-size: 1.15rem; font-weight: bold;">Passato Prossimo (Compound)</div>
                 <table class="ref-table">
                     <tr><th>Auxiliary</th><th>io</th><th>tu</th><th>lui / lei</th><th>noi</th><th>voi</th><th>loro</th></tr>
                     <tr><td>avere</td><td>ho</td><td>hai</td><td>ha</td><td>abbiamo</td><td>avete</td><td>hanno</td></tr>
@@ -569,14 +570,14 @@
                     <strong>Formation:</strong> auxiliary + past participle. With <em>avere</em> the participle stays in <strong>-o</strong>. With <em>essere</em> it agrees with the subject — <em>-o</em>, <em>-a</em>, <em>-i</em>, <em>-e</em>. Use the <strong>Speaker Gender</strong> setting.
                 </p>
 
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Auxiliary Selection</h3>
+                <div style="color: var(--accent); margin: 1.5rem 0 1rem 0; text-align: center; font-size: 1.15rem; font-weight: bold;">Auxiliary Selection</div>
                 <table class="ref-table">
                     <tr><th>aux</th><th>Verbs in this deck</th></tr>
                     <tr><td>essere</td><td>andare, venire, partire, stare, essere</td></tr>
                     <tr><td>avere</td><td>everything else</td></tr>
                 </table>
 
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Futuro Semplice</h3>
+                <div style="color: var(--accent); margin: 1.5rem 0 1rem 0; text-align: center; font-size: 1.15rem; font-weight: bold;">Futuro Semplice</div>
                 <table class="ref-table">
                     <tr><th>Class</th><th>io</th><th>tu</th><th>lui / lei</th><th>noi</th><th>voi</th><th>loro</th></tr>
                     <tr><td>-ARE / -ERE</td><td>-erò</td><td>-erai</td><td>-erà</td><td>-eremo</td><td>-erete</td><td>-eranno</td></tr>
@@ -586,7 +587,7 @@
                     <strong>Note:</strong> -ARE and -ERE share the same future endings. Contracted future stems: <em>andare → andrò</em>, <em>avere → avrò</em>, <em>fare → farò</em>, <em>stare → starò</em>, <em>venire → verrò</em>, <em>dire → dirò</em>, <em>bere → berrò</em>, <em>potere → potrò</em>, <em>volere → vorrò</em>.
                 </p>
 
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Condizionale Presente</h3>
+                <div style="color: var(--accent); margin: 1.5rem 0 1rem 0; text-align: center; font-size: 1.15rem; font-weight: bold;">Condizionale Presente</div>
                 <table class="ref-table">
                     <tr><th>Class</th><th>io</th><th>tu</th><th>lui / lei</th><th>noi</th><th>voi</th><th>loro</th></tr>
                     <tr><td>-ARE / -ERE</td><td>-erei</td><td>-eresti</td><td>-erebbe</td><td>-eremmo</td><td>-ereste</td><td>-erebbero</td></tr>
@@ -596,7 +597,7 @@
                     <strong>Note:</strong> The conditional uses the same stem as the future.
                 </p>
 
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Collisions & Syncretism</h3>
+                <div style="color: var(--accent); margin: 1.5rem 0 1rem 0; text-align: center; font-size: 1.15rem; font-weight: bold;">Collisions & Syncretism</div>
                 <table class="ref-table">
                     <tr><th>Form</th><th>Which person(s)</th></tr>
                     <tr><td><em>-iamo</em> (presente)</td><td>Identical across all four classes.</td></tr>
@@ -604,7 +605,7 @@
                     <tr><td>Pres <em>io / loro</em> of <em>essere</em></td><td>Both are <em>sono</em> — a two-way collision.</td></tr>
                 </table>
 
-                <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Irregular Verbs</h3>
+                <div style="color: var(--accent); margin: 1.5rem 0 1rem 0; text-align: center; font-size: 1.15rem; font-weight: bold;">Irregular Verbs</div>
                 <table class="ref-table">
                     <tr><th>Verb</th><th>Meaning</th><th>Aux</th><th>Where it's irregular</th></tr>
                     <tr><td>essere</td><td>to be</td><td>essere</td><td>Every tense except pp</td></tr>
@@ -1330,7 +1331,7 @@
             case 'pending-wrong': return '<br><small style="color:#fbbf24;">🟡 Still Pending (fail #' + result.failCount + ')</small>';
             case 'no-change': return '<br><small style="color:var(--text-muted);">— no state change</small>';
             case 'not-first-attempt': return '<br><small style="color:var(--text-muted);">Already answered this session — pile unchanged</small>';
-            case 'play': return '<br><small style="color:#d8b4fe;">🎮 Play mode — progress not recorded</small>';
+            case 'play': return '<br><small style="color:#d8b4fe;">🎮 Play mode — piles and Reviews not changed</small>';
             default: return '';
         }
     }
@@ -2383,6 +2384,7 @@
     }
 
     function checkAnswer() {
+        if (sessionComplete || !sessionStarted) return;
         if (currentQuizDirection !== 'read') return;
         cancelPendingInfinitive();
         var inputField = document.getElementById('user-input');
@@ -2568,6 +2570,7 @@
     function triggerCompletionState() {
         var _gb2 = document.getElementById('verb-gender-badge'); if (_gb2) _gb2.style.display = "none";
         sessionComplete = true; sessionStarted = false;
+        ['panel-read-mode', 'panel-write-mode'].forEach(function(id) { var el = document.getElementById(id); if (el) el.classList.add('hidden-during-feedback'); });
         var accuracy = sessionTotal > 0 ? Math.round(sessionCorrect / sessionTotal * 100) : 0;
         var remainingPending = mistakeLog.filter(function(e) { return e.status === "pending"; }).length;
         var universeTotal = masterVerbDictionary.length * 6 * subjectPronounsArray.length;
@@ -2638,7 +2641,7 @@
                 '</div>' +
                 '<div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.25rem;">' + sessionCorrect + ' / ' + sessionTotal + ' correct this run</div>' +
                 '<div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem;">' + counts.known + ' / ' + counts.total + ' known under current filters</div>' +
-                (playMode ? '<div style="font-size:0.75rem; color:#d8b4fe; margin-bottom:0.5rem;">🎮 Play mode active — progress not recorded</div>' : '') +
+                (playMode ? '<div style="font-size:0.75rem; color:#d8b4fe; margin-bottom:0.5rem;">🎮 Play mode active — piles and Reviews not changed</div>' : '') +
             '</div>';
         var nextBtn2 = document.getElementById('next-btn');
         if (nextBtn2) nextBtn2.style.display = "none";
