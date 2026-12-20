@@ -226,7 +226,7 @@
 
         <div id="panel-read-mode">
             <div class="input-group">
-                <input type="text" class="text-input" id="user-input" placeholder="Type the full conjugated form..." autocomplete="off" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
+                <input type="text" class="text-input" id="user-input" placeholder="Type the full form..." autocomplete="off" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
                 <button id="submit-btn" style="background-color: var(--accent); color: #0d0c10; font-weight: bold; border: none; border-radius: 0.5rem; padding: 0 1.5rem; cursor: pointer;" onclick="checkAnswer();">Check</button>
             </div>
         </div>
@@ -455,6 +455,7 @@
 
                 <div class="guide-subsection" style="margin-top: 0;">Adaptive vs Full Sweep</div>
                 <p><strong>Adaptive</strong> (default) draws from Active + Pending + Pinned, skipping Known. <strong>Full Sweep</strong> draws from everything (including Pinned), useful for a check-up. Failing a Known card in Sweep demotes it back to Pending.</p>
+                <p>Full Sweep <strong>favours cards you have missed</strong>: the more often you have got a card wrong, the earlier it is likely to appear in the deck (up to five times as likely as a card you have never missed). Adaptive picks cards evenly.</p>
 
                 <div class="guide-subsection">Production vs listening</div>
                 <ul>
@@ -462,11 +463,9 @@
                     <li><strong>Listening</strong> — you hear the form, you identify person and tense. Self-assess (honour).</li>
                 </ul>
 
-                <div class="guide-subsection">Ambiguous English glosses</div>
-                <p>Some English verbs have identical present and past forms ("I put" covers both). For these, the gloss adds a <strong>(present)</strong> or <strong>(past)</strong> tag so you can tell which tense is being asked. In this deck, <em>poner</em> is the main case.</p>
-
                 <div class="guide-subsection">Accent handling</div>
                 <p>The subjunctive has multiple accent-bearing forms: <em>habléis, comáis, tengáis</em> (present vosotros); <em>habláramos, comiéramos</em> (imperfect nosotros); <em>hayáis, hubiéramos</em> (compound). Lenient mode forgives them; strict requires them.</p>
+                <p><strong>What lenient lets through.</strong> Because it ignores accents, lenient mode treats a few real Spanish words as the same thing: <em>dé</em> and <em>de</em>, <em>esté</em> and <em>este</em>, <em>estés</em> and <em>estes</em>. Typing the unaccented form for these counts as correct in lenient mode only; use Strict when you want to tell them apart.</p>
 
                 <div class="guide-subsection">Show verb/tense on card</div>
                 <p>When off, the Spanish metadata line (verb, tense, meaning) is hidden in Production mode. The English gloss and subject label stay visible. Listening mode ignores this setting.</p>
@@ -488,6 +487,7 @@
                 <div class="guide-subsection">Hotkeys</div>
                 <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode).</p>
                 <p><strong>Ctrl+Z</strong> undoes the last answer for the scoreboard and session queue. It also reverses the pile change that answer caused (Pending, Pinned or Known) and the session score, so a mis-tap leaves no trace.</p>
+                <p><strong>Swipes</strong> (phone): swipe <strong>right</strong> to check your answer, reveal it or move to the next card (on the start screen it starts the session); swipe <strong>left</strong> to undo the last answer or, in self-assess mode, to mark an answer incorrect. Swipes work only on the drill screen, not in Options, Reviews or the tables. While the typing box is active a right swipe does nothing and a left swipe clears the box.</p>
 
                 <div class="guide-subsection">Backing up your progress</div>
 <p>Your progress is stored only in this browser. Clearing the browser's data, or moving to a new phone, would erase it. In Options, <strong>Save backup</strong> downloads a small file and <strong>Restore backup</strong> loads one back in, replacing the current progress. Save one now and then.</p>
@@ -558,11 +558,12 @@
                     <tr><td>abrir</td><td>abierto</td></tr>
                     <tr><td>volver</td><td>vuelto</td></tr>
                     <tr><td>ver</td><td>visto</td></tr>
-                    <tr><td>ser</td><td>sido</td></tr>
-                    <tr><td>ir</td><td>ido</td></tr>
                     <tr><td>leer</td><td>leído</td></tr>
                     <tr><td>oír</td><td>oído</td></tr>
                 </table>
+                <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 0.4rem;">
+                    <strong>Note:</strong> <em>leído</em> and <em>oído</em> are regular -ido participles; the accent only marks the vowel break. <em>Sido</em> (ser) and <em>ido</em> (ir) are regular too.
+                </p>
 
                 <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Special Stem Families</h3>
                 <table class="ref-table" style="font-size: 0.78rem;">
@@ -894,8 +895,8 @@
           english: { base: "be", third: "is", past: "was", enPP: "been",
                      pastOverride: { yo: "was", tu: "were", el: "was", nosotros: "were", vosotros: "were", ellos: "were" } },
           participle: "sido",
-          tenseHints: { subj_pres: "Fully irregular", subj_impf: "Fully irregular", subj_pp: "Irregular participle", subj_plu: "Irregular participle" },
-          tenseDetails: { subj_pres: "sea, seas, sea, seamos, seáis, sean", subj_impf: "fuera, fueras, fuera, fuéramos, fuerais, fueran (same as ir)", subj_pp: "sido", subj_plu: "sido" },
+          tenseHints: { subj_pres: "Fully irregular", subj_impf: "Fully irregular" },
+          tenseDetails: { subj_pres: "sea, seas, sea, seamos, seáis, sean", subj_impf: "fuera, fueras, fuera, fuéramos, fuerais, fueran (same as ir)" },
           subj_pres: { yo: "sea", tu: "seas", el: "sea", nosotros: "seamos", vosotros: "seáis", ellos: "sean" },
           subj_impf: { yo: "fuera", tu: "fueras", el: "fuera", nosotros: "fuéramos", vosotros: "fuerais", ellos: "fueran" } },
         { verb: "Estar", types: ["irreg"], meaning: "to be (location/state)",
@@ -2083,6 +2084,7 @@
 
     function checkAnswer() {
         if (currentQuizDirection !== 'read') return;
+        if (sessionComplete || !sessionStarted) return;
         cancelPendingInfinitive();
         var inputField = document.getElementById('user-input');
         var userInput = inputField.value.trim();
@@ -2241,6 +2243,7 @@
         var warningBadge = document.getElementById('verb-stem-warning-badge'); if (warningBadge) warningBadge.style.display = "none";
         document.getElementById('verb-track-badge').innerText = "";
         document.getElementById('btn-reveal-container').style.display = "none";
+        ['panel-read-mode', 'panel-write-mode'].forEach(function(id) { var el = document.getElementById(id); if (el) el.classList.add('hidden-during-feedback'); });
         document.getElementById('honour-system-controls').style.display = "none";
 
         var feedbackContainer = document.getElementById('feedback-container');

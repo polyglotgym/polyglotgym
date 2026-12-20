@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Japanese Kana</title>
+    <title>Japanese Kana (v2)</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -25,7 +25,7 @@
             color: var(--text-main);
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
             min-height: 100vh;
             margin: 0;
@@ -46,7 +46,7 @@
             min-width: 0;
         }
         #shutter-header-area {
-            max-height: 500px;
+            max-height: 2200px;
             opacity: 1;
             overflow: hidden;
             transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.4s ease;
@@ -70,7 +70,7 @@
             background-color: rgba(0,0,0,0.15);
             padding: 0.75rem;
             border-radius: 0.5rem 0.5rem 0 0;
-            margin-top: 1rem;
+            margin-top: 0;
             margin-bottom: 0;
             border: 1px solid var(--border);
             border-bottom: none;
@@ -116,10 +116,10 @@
             transition: color 0.3s ease;
         }
         .nav-tabs {
-            display: flex;
-            justify-content: center;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 0.5rem;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1rem;
             border-bottom: 1px solid var(--border);
             padding-bottom: 0.5rem;
         }
@@ -441,75 +441,100 @@
             .mode-btn { font-size: 0.72rem !important; }
             .score-item span, .score-item a { font-size: 0.82rem !important; }
         }
+
+        /* === STANDARD: sticky progress, phone layout, shutter fold === */
+        html { scroll-padding-top: 4rem; }
+        .score-board-progress-row { position: sticky; top: 0; z-index: 20; background-color: #0d1620; box-shadow: 0 6px 12px -6px rgba(0,0,0,0.8); padding-left: 2.6rem; padding-right: 2.6rem; }
+        body:has(#shutter-header-area.collapsed) #drawer-toggle-btn,
+        body:has(#shutter-header-area.collapsed) #filter-status-line,
+        body:has(#shutter-header-area.collapsed) #settings-drawer,
+        body:has(#shutter-header-area.collapsed) .portal-shortcut-bar,
+        body:has(#shutter-header-area.collapsed) footer { display: none !important; }
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) .portal-shortcut-bar { display: flex !important; }
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) footer { display: block !important; }
+        body:has(#shutter-header-area.collapsed) .score-board { display: none !important; }
+        body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radius: 0.5rem; border-top: 1px solid var(--border); }
+        @media (max-width: 550px) {
+            .quiz-stage { display: flex; flex-direction: column; }
+            .quiz-stage > * { flex-shrink: 0; }
+            body:has(#shutter-header-area.collapsed) .quiz-stage { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
+            body:has(#shutter-header-area.collapsed) #panel-read-mode,
+            body:has(#shutter-header-area.collapsed) #panel-write-mode,
+            body:has(#shutter-header-area.collapsed) #start-btn-container,
+            body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
+        }
+        .text-input { min-width: 0; }
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
 <body>
 <div class="container">
-    <h1>JAPANESE KANA</h1>
+    <div id="shutter-header-area">
+        <h1>JAPANESE KANA</h1>
 
-    <div class="nav-tabs">
-        <button class="nav-btn active" id="tab-quiz" onclick="switchView('quiz')">🎯 Drills</button>
-        <button class="nav-btn" id="tab-guide" onclick="switchView('guide')">📚 Guide</button>
-        <button class="nav-btn" id="tab-review" onclick="switchView('review')">📝 Reviews (<span id="review-count">0</span>)</button>
+        <div class="nav-tabs">
+            <button class="nav-btn active" id="tab-quiz" onclick="switchView('quiz')">🎯 Drills</button>
+            <button class="nav-btn" id="tab-guide" onclick="switchView('guide')">📚 Guide</button>
+            <button class="nav-btn" id="tab-review" onclick="switchView('review')">📝 Reviews (<span id="review-count">0</span>)</button>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" id="dir-r" onclick="setDirection('read')">Read</button>
+            <button class="mode-btn" id="dir-w" onclick="setDirection('write')">Write</button>
+        </div>
     </div>
 
     <div id="view-quiz">
-        <div id="shutter-header-area">
-            <div class="mode-selector">
-                <button class="mode-btn active" id="dir-r" onclick="setDirection('read')">Read</button>
-                <button class="mode-btn" id="dir-w" onclick="setDirection('write')">Write</button>
+        <div class="quiz-stage">
+            <div class="score-board">
+                <div class="score-item">Correct: <span id="score-correct">0</span></div>
+                <div class="score-item">Checked: <span id="score-total">0</span></div>
+                <div class="score-item">Streak: <span id="score-streak">0</span> <span id="streak-emoji">🐣</span></div>
+                <div class="score-item">Known: <span id="score-known">0</span> / <span id="score-known-total">0</span></div>
+                <div class="drill-pill play-pill" id="play-mode-pill" style="display: none;">🎮 Play Mode</div>
+                <div class="drill-pill" id="drill-pill" style="display: none;">🎯 Drilling <span id="drill-count">0</span> · <a href="#" onclick="exitDrillToReview(); return false;">Exit</a></div>
             </div>
-        </div>
-
-        <div class="score-board">
-            <div class="score-item">Correct: <span id="score-correct">0</span></div>
-            <div class="score-item">Checked: <span id="score-total">0</span></div>
-            <div class="score-item">Streak: <span id="score-streak">0</span> <span id="streak-emoji">🐣</span></div>
-            <div class="score-item">Known: <span id="score-known">0</span> / <span id="score-known-total">0</span></div>
-            <div class="drill-pill play-pill" id="play-mode-pill" style="display: none;">🎮 Play Mode</div>
-            <div class="drill-pill" id="drill-pill" style="display: none;">🎯 Drilling <span id="drill-count">0</span> · <a href="#" onclick="exitDrillToReview(); return false;">Exit</a></div>
-        </div>
-        <div class="score-board-progress-row">
-            <div class="score-item" id="progress-box">Progress: <span id="deck-progress">0</span> / <span id="deck-total">--</span><span id="review-status-label"></span></div>
-            <button onclick="openOptionsPanel();" class="score-board-gear-btn">⚙️</button>
-        </div>
-
-        <div class="question-box">
-            <div class="kana-display" id="char-display">Loading...</div>
-            <div class="type-sub-badge" id="type-sub-display" style="display: none;"></div>
-            <div class="warning-badge" id="warning-badge" style="display: none;"></div>
-            <button id="speak-btn" style="background-color: #334155; color: var(--text-main); font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 0.25rem; border: none; cursor: pointer; display: none; margin-top: 0.5rem;" onclick="speakKanaCharacter();">Listen 🔊</button>
-        </div>
-
-        <div id="panel-read-mode">
-            <div class="input-group">
-                <input type="text" class="text-input" id="user-input" placeholder="Type Rōmaji & press Space or Enter" autocomplete="off" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
-                <button id="submit-btn" onclick="checkAnswer();">Check</button>
+            <div class="score-board-progress-row">
+                <div class="score-item" id="progress-box">Progress: <span id="deck-progress">0</span> / <span id="deck-total">--</span><span id="review-status-label"></span></div>
+                <button onclick="openOptionsPanel();" class="score-board-gear-btn">⚙️</button>
             </div>
-        </div>
 
-        <div id="panel-write-mode" style="display: none;">
-            <div class="input-group" id="btn-reveal-container">
-                <button id="reveal-btn" onclick="revealWriteAnswer()">Reveal Answer →</button>
+            <div class="question-box">
+                <div class="kana-display" id="char-display">Loading...</div>
+                <div class="type-sub-badge" id="type-sub-display" style="display: none;"></div>
+                <div class="warning-badge" id="warning-badge" style="display: none;"></div>
+                <button id="speak-btn" style="background-color: #334155; color: var(--text-main); font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 0.25rem; border: none; cursor: pointer; display: none; margin-top: 0.5rem;" onclick="speakKanaCharacter();">Listen 🔊</button>
             </div>
-            <div class="honour-group" id="honour-system-controls" style="display: none; margin-bottom: 1rem;">
-                <button class="honour-btn" style="background-color: var(--error); color: var(--text-main);" onclick="assessHonour(false)">← Wrong ✖</button>
-                <button class="honour-btn" style="background-color: var(--success); color: #0f172a; font-weight: bold;" onclick="assessHonour(true)">Correct ✔ →</button>
-            </div>
-        </div>
 
-        <div id="start-btn-container" style="display: none;">
-            <div class="input-group">
-                <button id="start-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 1rem;" onclick="startSession();">▶ Start Session →</button>
+            <div id="panel-read-mode">
+                <div class="input-group">
+                    <input type="text" class="text-input" id="user-input" placeholder="Type rōmaji..." autocomplete="off" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
+                    <button id="submit-btn" onclick="checkAnswer();">Check</button>
+                </div>
             </div>
-        </div>
 
-        <div id="feedback-container" style="display: none;">
-            <div id="feedback-message" class="feedback"></div>
-            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-                <button class="next-btn" id="next-btn" onclick="handleNextWorkflow();" style="flex: 2;">Next Character →</button>
-                <button class="next-btn" id="undo-btn" onclick="executeUndoAction();" style="flex: 1; background-color: var(--warning); color: #0f172a;">← Undo</button>
+            <div id="panel-write-mode" style="display: none;">
+                <div class="input-group" id="btn-reveal-container">
+                    <button id="reveal-btn" onclick="revealWriteAnswer()">Reveal Answer →</button>
+                </div>
+                <div class="honour-group" id="honour-system-controls" style="display: none; margin-bottom: 1rem;">
+                    <button class="honour-btn" style="background-color: var(--error); color: var(--text-main);" onclick="assessHonour(false)">← Wrong ✖</button>
+                    <button class="honour-btn" style="background-color: var(--success); color: #0f172a; font-weight: bold;" onclick="assessHonour(true)">Correct ✔ →</button>
+                </div>
+            </div>
+
+            <div id="start-btn-container" style="display: none;">
+                <div class="input-group">
+                    <button id="start-btn" style="width: 100%; height: 2.8rem; background-color: var(--accent); color: #0f172a; font-weight: bold; border: none; border-radius: 0.5rem; cursor: pointer; font-size: 1rem;" onclick="startSession();">▶ Start Session →</button>
+                </div>
+            </div>
+
+            <div id="feedback-container" style="display: none;">
+                <div id="feedback-message" class="feedback"></div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <button class="next-btn" id="next-btn" onclick="handleNextWorkflow();" style="flex: 2;">Next Character →</button>
+                    <button class="next-btn" id="undo-btn" onclick="executeUndoAction();" style="flex: 1; background-color: var(--warning); color: #0f172a;">← Undo</button>
+                </div>
             </div>
         </div>
 
@@ -567,11 +592,11 @@
                 <label class="row-label selected" id="lbl-known-adaptive"><input type="radio" name="rad-known-mode" id="chk-known-adaptive" checked onchange="updateKnownMode('adaptive')">Adaptive</label>
                 <label class="row-label" id="lbl-known-sweep"><input type="radio" name="rad-known-mode" id="chk-known-sweep" onchange="updateKnownMode('sweep')">Full Sweep</label>
             </div>
-            <p class="mode-hint"><strong>Adaptive:</strong> skips known cards. <strong>Sweep:</strong> every card in the filter set, including known.</p>
+            <p class="mode-hint"><strong>Adaptive:</strong> skips known cards. <strong>Sweep:</strong> every card in the filter set, including known; favours cards you have missed.</p>
 
             <div class="grid-header-label">Session Deck Size:</div>
             <select id="deck-size-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
-                <option value="15" selected>15 cards (short drill)</option>
+                <option value="10" selected>10 cards (short drill)</option>
                 <option value="25">25 cards</option>
                 <option value="50">50 cards</option>
                 <option value="100">100 cards</option>
@@ -600,6 +625,13 @@
 
             <div class="settings-section-header">Progress</div>
 
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
+                <button onclick="saveBackup();" style="flex: 1; padding: 0.45rem; background: none; color: var(--accent); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold;">💾 Save backup</button>
+                <button onclick="chooseBackupFile();" style="flex: 1; padding: 0.45rem; background: none; color: var(--accent); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold;">📂 Restore backup</button>
+            </div>
+            <input type="file" id="backup-file-input" accept=".json,application/json" style="display: none;" onchange="restoreBackupFile(this.files[0])">
+            <p class="mode-hint">Your progress lives only in this browser. Save a backup file now and then: clearing the browser's data, or moving to a new phone, would otherwise erase it.</p>
+
             <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(244, 63, 94, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
         </div>
     </div>
@@ -607,6 +639,9 @@
     <div id="view-guide" style="display: none; max-height: 60vh; overflow-y: auto; padding-right: 0.5rem;">
         <h3 style="color: var(--accent); margin-top: 0; text-align: center;">How to Use This App</h3>
         <p style="font-size: 0.85rem; line-height: 1.6;">A drill for <strong>reading and writing the two Japanese kana syllabaries</strong> — hiragana and katakana — plus the voiced/plosive variants (dakuten and handakuten). 72 characters per alphabet, plus the small-tsu modifier.</p>
+
+        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">New in this version</div>
+        <p style="font-size: 0.85rem; line-height: 1.6;"><strong>Backup:</strong> Save and Restore are in Options. <strong>Undo</strong> fully reverses an answer, including piles and the first-attempt record. <strong>Full Sweep</strong> favours cards you have missed. The default deck size is 10.</p>
 
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">The two directions</div>
         <ul style="margin: 0.5rem 0 0.75rem 0; padding-left: 1.2rem; font-size: 0.85rem; line-height: 1.6;">
@@ -617,16 +652,20 @@
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">The four piles</div>
         <p style="font-size: 0.85rem; line-height: 1.6;">Each (alphabet × character) pair is one card, tracked through the same four-pile system as the rest of the suite:</p>
         <p style="font-size: 0.85rem; line-height: 1.6;"><strong>⚪ Active</strong> — still learning. Appears in every drill. <strong>🟡 Pending</strong> — recently missed. <strong>🔴 Pinned</strong> — watchlist, stays indefinitely. <strong>💚 Known</strong> — mastered, skipped in Adaptive mode.</p>
-        <p style="font-size: 0.85rem; line-height: 1.6;">In <strong>Adaptive</strong> mode, known cards are skipped — you drill the ones you haven't mastered. In <strong>Full Sweep</strong> mode, every card in your filter set is fair game. Failing a known card in Sweep demotes it back to Pending.</p>
+        <p style="font-size: 0.85rem; line-height: 1.6;">In <strong>Adaptive</strong> mode, known cards are skipped — you drill the ones you haven't mastered. In <strong>Full Sweep</strong> mode, every card in your filter set is fair game, and missed cards are favoured (weighted 1 to 5 by miss history). Failing a known card in Sweep demotes it back to Pending.</p>
 
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Alphabet and rows</div>
         <p style="font-size: 0.85rem; line-height: 1.6;">Pick <strong>Hiragana</strong>, <strong>Katakana</strong>, or <strong>Mixed</strong> in Options. Then filter by consonant row (A-O, K, S, T, N, H, M, Y, R, W/N) and by diacritic type (voiced, plosive, small tsu). Narrowing the filters narrows both the deck and the Known denominator.</p>
 
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Rōmaji variants</div>
-        <p style="font-size: 0.85rem; line-height: 1.6;">Both Hepburn (<em>shi, chi, tsu, fu, ji</em>) and Kunrei-shiki (<em>si, ti, tu, hu, zi</em>) rōmaji are accepted. Macrons are optional (<em>jū</em> = <em>ju</em> = <em>juu</em>). The small tsu (っ/ッ) is also accepted as <em>xtsu / ltsu / xtu / ltu</em>.</p>
+        <p style="font-size: 0.85rem; line-height: 1.6;">Both Hepburn (<em>shi, chi, tsu, fu, ji</em>) and Kunrei-shiki (<em>si, ti, tu, hu, zi</em>) rōmaji are accepted. Macrons are optional (<em>jū</em> = <em>ju</em> = <em>juu</em>). The small tsu (っ/ッ) is also accepted as <em>xtsu / ltsu / xtu / ltu</em>. を accepts <em>wo</em> or <em>o</em>, and づ accepts <em>zu</em>, <em>du</em> or <em>dzu</em>.</p>
 
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Production method</div>
         <p style="font-size: 0.85rem; line-height: 1.6;">In <strong>Read</strong> mode, choose <strong>Type Answer</strong> (default — type the rōmaji) or <strong>Self-Assess</strong> (say it aloud, press Reveal, mark yourself). In <strong>Write</strong> mode, self-assessment is always used, since typing kana directly isn't practical without an IME.</p>
+
+        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Undo and backup</div>
+        <p style="font-size: 0.85rem; line-height: 1.6;">Undo reverses the whole answer: scores, piles, the first-attempt record and miss history. Ctrl+Z and swipes work only on the quiz screen, not in Options, Reviews or tables.</p>
+        <p style="font-size: 0.85rem; line-height: 1.6;">Your progress lives only in this browser. In Options, <strong>Save backup</strong> downloads a JSON file; <strong>Restore backup</strong> loads one back. The backup file carries the app's own id, and another app's file is refused.</p>
 
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Recovery codes (supplementary)</div>
         <p style="font-size: 0.85rem; line-height: 1.6;">The Review tab has an export/import box. The current mistake log encodes to a compact string of characters (e.g. <em>あ;し;ア</em>). Paste a code and press <strong>Load Code 📥</strong> to drill exactly that set. With the four-pile SRS now in place, recovery codes are supplementary — the pile system does the day-to-day tracking automatically.</p>
@@ -746,6 +785,7 @@
     var currentStreak = 0;
     var mistakeLog = [];
     var knownCards = {};
+    var cardHistory = {};
     var sessionFirstAttempts = {};
     var currentSessionDeck = [];
     var activeCardIndex = 0;
@@ -847,8 +887,6 @@
         { hira: "っ", kata: "ッ", romaji: "tsu", row: "sokuon" }
     ];
 
-    // Per-character rōmaji overrides for Hepburn / Kunrei variants
-    // and for the ji/zu shared cases where the kana distinction is preserved in Kunrei.
     var ROMAJI_OVERRIDES = {
         "し": ["shi", "si"], "シ": ["shi", "si"],
         "ち": ["chi", "ti"], "チ": ["chi", "ti"],
@@ -857,7 +895,8 @@
         "じ": ["ji", "zi"], "ジ": ["ji", "zi"],
         "ぢ": ["ji", "di"], "ヂ": ["ji", "di"],
         "ず": ["zu"], "ズ": ["zu"],
-        "づ": ["zu", "du"], "ヅ": ["zu", "du"],
+        "づ": ["zu", "du", "dzu"], "ヅ": ["zu", "du", "dzu"],
+        "を": ["wo", "o"], "ヲ": ["wo", "o"],
         "っ": ["tsu", "tu", "xtsu", "ltsu", "xtu", "ltu"],
         "ッ": ["tsu", "tu", "xtsu", "ltsu", "xtu", "ltu"]
     };
@@ -867,6 +906,10 @@
     // ============================================================
     function cancelPendingSpeak() {
         if (pendingSpeakTimer) { clearTimeout(pendingSpeakTimer); pendingSpeakTimer = null; }
+    }
+
+    function escapeHtml(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     function cardKey(card) {
@@ -972,7 +1015,6 @@
 
         if (!char) return null;
         if (!type) {
-            // Infer from character range
             var code = char.charCodeAt(0);
             if (code >= 0x3040 && code <= 0x309F) type = "Hiragana";
             else if (code >= 0x30A0 && code <= 0x30FF) type = "Katakana";
@@ -1020,6 +1062,31 @@
     }
 
     // ============================================================
+    // MISS HISTORY / WEIGHTING
+    // ============================================================
+    function recordCardHistory(key, isCorrect) {
+        var h = cardHistory[key];
+        if (!h) { h = { seen: 0, missed: 0 }; cardHistory[key] = h; }
+        h.seen++;
+        if (!isCorrect) { h.missed++; h.lastMiss = Date.now(); }
+    }
+
+    function cardWeight(card) {
+        var key = cardKey(card);
+        var h = cardHistory[key];
+        var misses = h ? (h.missed || 0) : 0;
+        var e = findLogEntry(key);
+        if (e && (e.failCount || 0) > misses) misses = e.failCount;
+        return 1 + Math.min(misses, 4);
+    }
+
+    function weightedShuffle(deck) {
+        var keyed = deck.map(function(c) { return { c: c, k: Math.pow(Math.random(), 1 / cardWeight(c)) }; });
+        keyed.sort(function(a, b) { return b.k - a.k; });
+        return keyed.map(function(x) { return x.c; });
+    }
+
+    // ============================================================
     // SRS UPDATE
     // ============================================================
     function handleLogUpdate(card, isCorrect, userInput) {
@@ -1030,6 +1097,7 @@
         var isFirstAttempt = !(key in sessionFirstAttempts);
         if (!isFirstAttempt) return { mode: 'not-first-attempt' };
         sessionFirstAttempts[key] = isCorrect;
+        recordCardHistory(key, isCorrect);
 
         var result = { mode: 'no-change' };
 
@@ -1324,11 +1392,15 @@
     // ============================================================
     // VOICE
     // ============================================================
+    function speakNow(utterance) {
+        var synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(function() { synth.speak(utterance); }, 80); }
+        else { synth.speak(utterance); }
+    }
+
     function speakKanaCharacter() {
         if (!currentKanaObj || !currentKanaObj.char) return;
         if (currentKanaObj.row === 'sokuon') return;
-        if (currentKanaObj.char === "🎉 Done!") return;
-        window.speechSynthesis.cancel();
         var utterance = new SpeechSynthesisUtterance(currentKanaObj.char);
         utterance.lang = "ja-JP";
         utterance.rate = 0.85;
@@ -1337,14 +1409,13 @@
             return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('ja');
         });
         if (googleJa) utterance.voice = googleJa;
-        window.speechSynthesis.speak(utterance);
+        speakNow(utterance);
     }
 
     function speakLogEntry(entryIndex) {
         var entry = mistakeLog[entryIndex];
         if (!entry || !entry.character) return;
         if (entry.row === 'sokuon') return;
-        window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(entry.character);
         u.lang = "ja-JP";
         u.rate = 0.85;
@@ -1353,7 +1424,7 @@
             return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('ja');
         });
         if (googleJa) u.voice = googleJa;
-        window.speechSynthesis.speak(u);
+        speakNow(u);
     }
 
     // ============================================================
@@ -1365,6 +1436,10 @@
         document.getElementById('view-review').style.display = target === 'review' ? 'block' : 'none';
         document.querySelectorAll('.nav-btn').forEach(function(btn) { btn.classList.remove('active'); });
         document.getElementById('tab-' + target).classList.add('active');
+        var drawer = document.getElementById('settings-drawer');
+        var btn = document.getElementById('drawer-toggle-btn');
+        if (drawer) drawer.style.display = "none";
+        if (btn) btn.innerText = "⚙️ Options & Filters ▾";
         var shutter = document.getElementById('shutter-header-area');
         if (shutter) shutter.classList.remove('collapsed');
         if (target === 'review') renderReviewList();
@@ -1491,6 +1566,8 @@
     }
 
     function toggleSettingsDrawer() {
+        var inp = document.getElementById('user-input');
+        if (inp) inp.blur();
         var drawer = document.getElementById('settings-drawer');
         var btn = document.getElementById('drawer-toggle-btn');
         if (drawer.style.display === "block") {
@@ -1599,8 +1676,10 @@
             currentSessionDeck[k] = temp;
         }
 
+        if (knownMode === "sweep") currentSessionDeck = weightedShuffle(currentSessionDeck);
+
         var sizeSel = document.getElementById('deck-size-selector');
-        var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 15;
+        var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 10;
         if (currentSessionDeck.length > maxDeckSize) currentSessionDeck = currentSessionDeck.slice(0, maxDeckSize);
 
         if (currentSessionDeck.length === 0) {
@@ -1692,6 +1771,7 @@
         if (sessionStarted) return;
         if (currentSessionDeck.length === 0) return;
         sessionStarted = true;
+        collapseHeaderShutter();
         document.getElementById('start-btn-container').style.display = "none";
         applyPanelVisibility();
         updateDrillPill();
@@ -1749,7 +1829,7 @@
                 speakBtn.style.display = "none";
             } else {
                 subBadge.style.display = "none";
-                speakBtn.style.display = (currentKanaObj.row === 'sokuon') ? "none" : "block";
+                speakBtn.style.display = "none";
             }
         } else {
             if (currentKanaObj.row === 'sokuon') {
@@ -1792,6 +1872,7 @@
         var inputField = document.getElementById('user-input');
         var userInput = inputField.value.trim();
         if (userInput === "") return;
+        var snap = captureUndoSnapshot();
 
         collapseHeaderShutter();
         var feedbackContainer = document.getElementById('feedback-container');
@@ -1809,20 +1890,14 @@
             if (cleanInput === accepted[i]) { isCorrect = true; break; }
         }
 
-        var srsSnapshot = {
-            mistakeLog: JSON.parse(JSON.stringify(mistakeLog)),
-            knownCards: JSON.parse(JSON.stringify(knownCards))
-        };
         userActionHistory.push({
+            snap: snap,
             streakBefore: currentStreak,
             correctBefore: totalCorrect,
             questionsBefore: totalQuestions - 1,
             activeCardIndexBefore: activeCardIndex,
-            sessionCorrectBefore: sessionCorrect,
-            sessionCurrentStreakBefore: sessionCurrentStreak,
             wasCardPushed: !isCorrect,
             wasCorrect: isCorrect,
-            srsSnapshot: srsSnapshot,
             kanaSnapshot: Object.assign({}, currentKanaObj)
         });
 
@@ -1862,9 +1937,9 @@
         feedbackContainer.style.display = "block";
         hideInputsForFeedback();
 
-        if (autoSpeakSetting && !isCorrect === false) {
-            // speak only on correct to reinforce
-        }
+        var speakBtnAfter = document.getElementById('speak-btn');
+        if (speakBtnAfter && currentKanaObj.row !== 'sokuon') speakBtnAfter.style.display = 'block';
+
         if (autoSpeakSetting && isCorrect && currentKanaObj.row !== 'sokuon') {
             setTimeout(speakKanaCharacter, 200);
         }
@@ -1909,6 +1984,7 @@
 
     function assessHonour(isCorrect) {
         if (!currentKanaObj) return;
+        var snap = captureUndoSnapshot();
         totalQuestions++;
         sessionTotal++;
 
@@ -1916,20 +1992,14 @@
         var feedbackMessage = document.getElementById('feedback-message');
         document.getElementById('honour-system-controls').style.display = "none";
 
-        var srsSnapshot = {
-            mistakeLog: JSON.parse(JSON.stringify(mistakeLog)),
-            knownCards: JSON.parse(JSON.stringify(knownCards))
-        };
         userActionHistory.push({
+            snap: snap,
             streakBefore: currentStreak,
             correctBefore: totalCorrect,
             questionsBefore: totalQuestions - 1,
             activeCardIndexBefore: activeCardIndex,
-            sessionCorrectBefore: sessionCorrect,
-            sessionCurrentStreakBefore: sessionCurrentStreak,
             wasCardPushed: !isCorrect,
             wasCorrect: isCorrect,
-            srsSnapshot: srsSnapshot,
             kanaSnapshot: Object.assign({}, currentKanaObj)
         });
 
@@ -1946,26 +2016,12 @@
         var logResult = handleLogUpdate(currentKanaObj, isCorrect, yoursLabel);
         var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
 
-        var isReadMode = (currentQuizDirection === 'read');
-
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            if (currentKanaObj.row === 'sokuon') {
-                feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍<br><strong>" + currentKanaObj.char + "</strong> represents the glottal pause / double consonant modifier." + logUpdateMessage(logResult) + unpinHtml;
-            } else if (isReadMode) {
-                feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍<br><strong>" + currentKanaObj.char + "</strong> is pronounced '<strong>" + currentKanaObj.romaji + "</strong>'." + logUpdateMessage(logResult) + unpinHtml;
-            } else {
-                feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍<br>You drew '<strong>" + currentKanaObj.romaji + "</strong>' → <strong>" + currentKanaObj.char + "</strong>." + logUpdateMessage(logResult) + unpinHtml;
-            }
+            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            if (currentKanaObj.row === 'sokuon') {
-                feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚<br>Small Tsu is written <strong>" + currentKanaObj.char + "</strong> and typed '<strong>tsu</strong>' or '<strong>xtsu</strong>'.<br><small>This card has been moved to the end of the session deck to practice again!</small>" + logUpdateMessage(logResult) + unpinHtml;
-            } else if (isReadMode) {
-                feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚<br><strong>" + currentKanaObj.char + "</strong> is pronounced '<strong>" + currentKanaObj.romaji + "</strong>'.<br><small>This card has been moved to the end of the session deck to practice again!</small>" + logUpdateMessage(logResult) + unpinHtml;
-            } else {
-                feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚<br>'<strong>" + currentKanaObj.romaji + "</strong>' is drawn as <strong>" + currentKanaObj.char + "</strong>.<br><small>This card has been moved to the end of the session deck to practice again!</small>" + logUpdateMessage(logResult) + unpinHtml;
-            }
+            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentKanaObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
@@ -1990,6 +2046,30 @@
     // ============================================================
     // UNDO
     // ============================================================
+    function captureUndoSnapshot() {
+        return {
+            mistakeLog: JSON.stringify(mistakeLog),
+            knownCards: JSON.stringify(knownCards),
+            cardHistory: JSON.stringify(cardHistory),
+            first: JSON.stringify(sessionFirstAttempts),
+            sessionCorrect: sessionCorrect, sessionTotal: sessionTotal,
+            sessionCurrentStreak: sessionCurrentStreak, sessionBestStreak: sessionBestStreak,
+            sessionRecoveredCount: sessionRecoveredCount, sessionKnownCount: sessionKnownCount
+        };
+    }
+
+    function restoreUndoSnapshot(s) {
+        if (!s) return;
+        mistakeLog = JSON.parse(s.mistakeLog);
+        knownCards = JSON.parse(s.knownCards);
+        cardHistory = JSON.parse(s.cardHistory);
+        sessionFirstAttempts = JSON.parse(s.first);
+        sessionCorrect = s.sessionCorrect; sessionTotal = s.sessionTotal;
+        sessionCurrentStreak = s.sessionCurrentStreak; sessionBestStreak = s.sessionBestStreak;
+        sessionRecoveredCount = s.sessionRecoveredCount; sessionKnownCount = s.sessionKnownCount;
+        updateLogBadges();
+    }
+
     function executeUndoAction() {
         if (userActionHistory.length === 0) return;
         cancelPendingSpeak();
@@ -2009,16 +2089,11 @@
         }
 
         var previousState = userActionHistory.pop();
+        restoreUndoSnapshot(previousState.snap);
         currentStreak = previousState.streakBefore;
         totalCorrect = previousState.correctBefore;
         totalQuestions = previousState.questionsBefore;
         activeCardIndex = previousState.activeCardIndexBefore;
-        if (typeof previousState.sessionCorrectBefore === "number") sessionCorrect = previousState.sessionCorrectBefore;
-        if (typeof previousState.sessionCurrentStreakBefore === "number") sessionCurrentStreak = previousState.sessionCurrentStreakBefore;
-        if (previousState.srsSnapshot) {
-            mistakeLog = previousState.srsSnapshot.mistakeLog;
-            knownCards = previousState.srsSnapshot.knownCards;
-        }
         if (previousState.wasCardPushed) {
             currentSessionDeck.pop();
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
@@ -2242,15 +2317,16 @@
         if (bucket === 'pending' && entries.length > 1) {
             actionHeader = "<button class='pin-all-btn' title='Move all pending to Pinned' onclick='pinAllPending()'>📌 All</button>";
         }
-        var html = "<table class='ref-table review-table'><tr><th>Kana</th><th>Type</th><th>Rōmaji</th><th>Fails</th><th>" + actionHeader + "</th></tr>";
+        var html = "<table class='ref-table review-table'><tr><th>Kana</th><th>Type</th><th>Rōmaji</th><th>Last wrong</th><th>Fails</th><th>" + actionHeader + "</th></tr>";
         for (var i = 0; i < entries.length; i++) {
             var item = entries[i];
             var entryIndex = mistakeLog.indexOf(item);
             var isPinned = item.status === "pinned";
             html += "<tr>";
-            html += "<td class='prompt-cell' style='font-size:1.4rem;'>" + (item.character || "") + "</td>";
-            html += "<td>" + (item.type || "") + "</td>";
-            html += "<td class='correct-cell'>" + (item.correct || "") + "</td>";
+            html += "<td class='prompt-cell' style='font-size:1.4rem;'>" + escapeHtml(item.character || "") + "</td>";
+            html += "<td>" + escapeHtml(item.type || "") + "</td>";
+            html += "<td class='correct-cell'>" + escapeHtml(item.correct || "") + "</td>";
+            html += "<td class='wrong-cell'>" + escapeHtml(item.yours || "") + "</td>";
             html += "<td class='fail-cell'>" + (item.failCount > 1 ? "×" + item.failCount : "") + "</td>";
             html += "<td class='actions-cell'>";
             html += "<button onclick='speakLogEntry(" + entryIndex + ")' title='Hear answer'>🔊</button>";
@@ -2456,7 +2532,6 @@
             var token = tokens[i].trim();
             if (!token) continue;
 
-            // New format: char only (e.g. あ, ア)
             if (token.length === 1 || (token.charCodeAt(0) >= 0x3040 && token.charCodeAt(0) <= 0x30FF)) {
                 var code = token.charCodeAt(0);
                 var alpha = (code >= 0x3040 && code <= 0x309F) ? "hiragana" : ((code >= 0x30A0 && code <= 0x30FF) ? "katakana" : null);
@@ -2473,7 +2548,6 @@
                 continue;
             }
 
-            // Legacy format: H:shi / K:a
             var parts = token.split(":");
             if (parts.length !== 2) continue;
             var prefix = parts[0].trim().toUpperCase();
@@ -2535,13 +2609,14 @@
                 direction: currentQuizDirection,
                 productionMethod: readProductionMethod,
                 endless: isEndlessMode,
-                deckSize: sizeSel ? sizeSel.value : "15",
+                deckSize: sizeSel ? sizeSel.value : "10",
                 knownMode: knownMode,
                 playMode: playMode,
                 pinnedInRotation: pinnedInRotation,
                 autoPinThreshold: autoPinThreshold,
                 autoSpeak: autoSpeakSetting,
                 reviewTab: reviewTab,
+                cardHistory: cardHistory,
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
                 cardUniverseTotal: kanaMasterDeck.length * getActiveAlphabets().length,
@@ -2558,7 +2633,8 @@
             }
             var raw = localStorage.getItem('jap_kana_state');
             if (!raw) return;
-            var state = JSON.parse(raw);
+            var state;
+            try { state = JSON.parse(raw); } catch (bad) { localStorage.setItem('jap_kana_state_unreadable', raw); return; }
 
             if (state.rows) {
                 var rowKeys = ["a","k","s","t","n","h","m","y","r","w","dakuten","handakuten","sokuon"];
@@ -2670,6 +2746,10 @@
                 knownCards = state.knownCards;
             }
 
+            if (state.cardHistory && typeof state.cardHistory === "object") {
+                cardHistory = state.cardHistory;
+            }
+
             if (Array.isArray(state.mistakes)) {
                 mistakeLog = state.mistakes;
                 migrateLog();
@@ -2680,6 +2760,47 @@
             updatePlayModePill();
             updateAutoPinHint();
         } catch (e) {}
+    }
+
+    function saveBackup() {
+        saveState();
+        var raw = null;
+        try { raw = localStorage.getItem('jap_kana_state'); } catch (e) {}
+        if (!raw) { alert("There is no progress to back up yet."); return; }
+        var wrapper = { app: "japanese-kana", format: 1, savedAt: new Date().toISOString(), state: JSON.parse(raw) };
+        var blob = new Blob([JSON.stringify(wrapper)], { type: "application/json" });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "japanese-kana-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000);
+    }
+
+    function chooseBackupFile() {
+        var inp = document.getElementById('backup-file-input');
+        if (inp) { inp.value = ""; inp.click(); }
+    }
+
+    function restoreBackupFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function() {
+            var data;
+            try { data = JSON.parse(reader.result); } catch (e) { alert("That file couldn't be read as a backup."); return; }
+            if (!data || data.app !== "japanese-kana" || !data.state || typeof data.state !== "object") { alert("That doesn't look like a Japanese Kana backup file."); return; }
+            var s = data.state;
+            var nKnown = Object.keys(s.knownCards || {}).length;
+            var nLog = Array.isArray(s.mistakes) ? s.mistakes.length : 0;
+            var when = data.savedAt ? String(data.savedAt).slice(0, 10) : "date unknown";
+            if (!confirm("Restore this backup (saved " + when + ")?\n\nIt will replace your current progress with " + nKnown + " known cards and " + nLog + " cards in the review log.")) return;
+            try {
+                var current = localStorage.getItem('jap_kana_state');
+                if (current) localStorage.setItem('jap_kana_state_before_restore', current);
+                localStorage.setItem('jap_kana_state', JSON.stringify(s));
+            } catch (e) { alert("Couldn't write the restored progress."); return; }
+            location.reload();
+        };
+        reader.readAsText(file);
     }
 
     function resetAllProgress() {
@@ -2694,6 +2815,7 @@
         currentStreak = 0;
         mistakeLog = [];
         knownCards = {};
+        cardHistory = {};
         sessionFirstAttempts = {};
         sessionRecoveredCount = 0;
         sessionKnownCount = 0;
@@ -2740,7 +2862,7 @@
         if (lblEndless) lblEndless.classList.remove('selected');
 
         var sizeSel = document.getElementById('deck-size-selector');
-        if (sizeSel) sizeSel.value = "15";
+        if (sizeSel) sizeSel.value = "10";
 
         var kA = document.getElementById('chk-known-adaptive'); if (kA) kA.checked = true;
         var kS = document.getElementById('chk-known-sweep'); if (kS) kS.checked = false;
@@ -2760,6 +2882,9 @@
         if (drawer) drawer.style.display = "none";
         if (btn) btn.innerText = "⚙️ Options & Filters ▾";
 
+        var nextBtn = document.getElementById('next-btn');
+        if (nextBtn && nextBtn.parentElement) nextBtn.parentElement.style.display = "";
+
         userActionHistory = [];
         updateScoreboard();
         updateLogBadges();
@@ -2769,39 +2894,22 @@
     }
 
     // ============================================================
-    // AUDIT
-    // ============================================================
-    function auditCharacters() {
-        var hira = /^[\u3040-\u309F\u309D\u309E]+$/;
-        var kata = /^[\u30A0-\u30FF\u30FD\u30FE]+$/;
-        var issues = [];
-        for (var i = 0; i < kanaMasterDeck.length; i++) {
-            var item = kanaMasterDeck[i];
-            if (!hira.test(item.hira)) issues.push("hira[" + i + "]: " + item.hira);
-            if (!kata.test(item.kata)) issues.push("kata[" + i + "]: " + item.kata);
-            if (!/^[a-z]+$/.test(item.romaji)) issues.push("romaji[" + i + "]: " + item.romaji);
-        }
-        if (issues.length > 0) {
-            console.warn('auditCharacters(): ' + issues.length + ' issue(s):', issues);
-        } else {
-            console.log('auditCharacters(): passed.');
-        }
-        return issues;
-    }
-
-    // ============================================================
     // KEYBOARD
     // ============================================================
     document.addEventListener('keydown', function(event) {
         var isFeedbackOpen = document.getElementById('feedback-container').style.display === 'block';
         var isHonourOpen = document.getElementById('honour-system-controls').style.display === 'flex';
         var isTyping = (document.activeElement && document.activeElement.tagName === "INPUT");
+        var isQuizView = document.getElementById('view-quiz').style.display !== 'none';
+        if (event.target.closest && event.target.closest('#settings-drawer')) return;
 
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+            if (!isQuizView || (isTyping && !isFeedbackOpen)) return;
             event.preventDefault();
             executeUndoAction();
             return;
         }
+        if (!isQuizView) return;
 
         if (sessionComplete) {
             if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
@@ -2857,11 +2965,14 @@
     // ============================================================
     var touchStartX = 0;
     var touchStartY = 0;
+    var ignoreSwipe = false;
     document.addEventListener('touchstart', function(e) {
+        ignoreSwipe = document.getElementById('view-quiz').style.display === 'none' || !!e.target.closest('#settings-drawer, table, input, select, textarea');
         touchStartX = e.changedTouches[0].screenX;
         touchStartY = e.changedTouches[0].screenY;
     }, { passive: true });
     document.addEventListener('touchend', function(e) {
+        if (ignoreSwipe) return;
         var touchEndX = e.changedTouches[0].screenX;
         var touchEndY = e.changedTouches[0].screenY;
         var xDiff = touchEndX - touchStartX;
@@ -2904,7 +3015,6 @@
         updateScoreboard();
         updatePlayModePill();
         updateAutoPinHint();
-        auditCharacters();
     };
 </script>
 <!-- polyglot-copyright -->

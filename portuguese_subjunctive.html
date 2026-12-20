@@ -529,6 +529,7 @@
                 <div class="guide-subsection">Hotkeys</div>
                 <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode).</p>
                 <p><strong>Ctrl+Z</strong> undoes the last answer for the scoreboard and session queue. It also reverses the pile change that answer caused (Pending, Pinned or Known) and the session score, so a mis-tap leaves no trace.</p>
+                <p><strong>Swipes</strong> (phone): swipe <strong>right</strong> to check your answer, reveal it or move to the next card (on the start screen it starts the session); swipe <strong>left</strong> to undo the last answer or, in self-assess mode, to mark an answer incorrect. Swipes work only on the drill screen, not in Options, Reviews or the tables. While the typing box is active a right swipe does nothing and a left swipe clears the box.</p>
 
                 <div class="guide-subsection">Backing up your progress</div>
                 <p>Your progress is stored only in this browser. Clearing the browser's data, or moving to a new phone, would erase it. In Options, <strong>Save backup</strong> downloads a small file and <strong>Restore backup</strong> loads one back in, replacing the current progress. Save one now and then.</p>
@@ -2337,6 +2338,7 @@
 
     function checkAnswer() {
         if (currentQuizDirection !== 'read') return;
+        if (sessionComplete || !sessionStarted) return;
         cancelPendingInfinitive();
         var inputField = document.getElementById('user-input');
         var userInput = inputField.value.trim();
@@ -2501,6 +2503,7 @@
         var warningBadge = document.getElementById('verb-stem-warning-badge'); if (warningBadge) warningBadge.style.display = "none";
         document.getElementById('verb-track-badge').innerText = "";
         document.getElementById('btn-reveal-container').style.display = "none";
+        ['panel-read-mode', 'panel-write-mode'].forEach(function(id) { var el = document.getElementById(id); if (el) el.classList.add('hidden-during-feedback'); });
         document.getElementById('honour-system-controls').style.display = "none";
 
         var feedbackContainer = document.getElementById('feedback-container');
