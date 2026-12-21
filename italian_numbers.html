@@ -326,7 +326,7 @@
             <option value="9999" id="deck-size-full-option">All selected cards (109)</option>
         </select>
 
-        <div class="settings-section-header">Display</div><div class="row-grid"><label class="row-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()">Colour accented letters</label></div>
+        <div class="settings-section-header">Display</div><div class="grid-header-label">Number style:</div><div class="row-grid" style="grid-template-columns: repeat(2, 1fr);"><label class="row-label selected" id="lbl-num-en"><input type="radio" name="rad-num" id="chk-num-en" checked onchange="updateNumberStyle('en')">English 1,100</label><label class="row-label" id="lbl-num-local"><input type="radio" name="rad-num" id="chk-num-local" onchange="updateNumberStyle('local')">Italian 1.100</label></div><div class="row-grid"><label class="row-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()">Colour accented letters</label></div>
         <div class="settings-section-header">Progress</div>
 
         <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
@@ -672,6 +672,7 @@
 var filters = { s0: true, s1: true, s2: true, s3: true, standard: true, tricky: true, years: true };
 var cardHistory = {};
 var purpleAccents = true;
+var numberStyle = 'en';
 var isLoadingState = false;
     var accentMode = "lenient";
     var autoSpeakSetting = true;
@@ -923,7 +924,21 @@ var isLoadingState = false;
     }
 
     function wordForm(card) { return numberToItalian(card.n); }
-    function numberForm(card) { return card.year ? String(card.n) : card.n.toLocaleString(); }
+    function groupDigits(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, numberStyle === 'local' ? '.' : ','); }
+    function numberForm(card) { return card.year ? String(card.n) : groupDigits(card.n); }
+    function applyNumberStyle() {
+        ['en','local'].forEach(function(k) {
+            document.getElementById('chk-num-' + k).checked = numberStyle === k;
+            document.getElementById('lbl-num-' + k).classList.toggle('selected', numberStyle === k);
+        });
+        mistakeLog.forEach(function(e) { var c = buildCardFromEntry(e); if (c) e.prompt = numberForm(c); });
+    }
+    function updateNumberStyle(k) {
+        numberStyle = k; applyNumberStyle(); renderReviewList(); saveState();
+        if (!sessionStarted) return;
+        var el = document.getElementById('num-prompt-display'), t = el.innerText;
+        if (currentQuizDirection === 'production' && /^[\d.,]+$/.test(t)) el.innerText = numberForm(currentCard);
+    }
 
     function setFilters(on) {
         for (var k in filters) { filters[k] = on ? on.indexOf(k) !== -1 : true;
@@ -968,7 +983,7 @@ var isLoadingState = false;
             if (!e.status) e.status = "pending";
             if (!e.key) e.key = key;
             var c = buildCardFromEntry(e); if (c) e.prompt = numberForm(c);
-            if (!e.prompt) e.prompt = e.n.toLocaleString();
+            if (!e.prompt) e.prompt = groupDigits(e.n);
             if (!e.correct) e.correct = numberToItalian(e.n);
             if (typeof e.yours !== 'string') e.yours = "";
             // Active entries are preserved (no skip)
@@ -1249,6 +1264,7 @@ var isLoadingState = false;
                 filters: filters,
                 cardHistory: cardHistory,
                 purpleAccents: purpleAccents,
+                numberStyle: numberStyle,
                 deckSize: sizeSel ? sizeSel.value : "10",
                 accentMode: accentMode,
                 autoSpeak: autoSpeakSetting,
@@ -1299,6 +1315,7 @@ var isLoadingState = false;
             }
             if (state.filters) setFilters(Object.keys(state.filters).filter(function(k) { return state.filters[k]; }));
             else if (state.cardSet && state.cardSet !== 'all') setFilters(['s0','s1','s2','s3', state.cardSet]);
+            if (state.numberStyle === 'en' || state.numberStyle === 'local') { numberStyle = state.numberStyle; applyNumberStyle(); }
             if (typeof state.purpleAccents === 'boolean') { purpleAccents = state.purpleAccents; applyPurple(); }
             if (state.deckSize) { var d = document.getElementById('deck-size-selector'); if (d) d.value = state.deckSize; }
             if (state.accentMode === 'strict' || state.accentMode === 'lenient') {
