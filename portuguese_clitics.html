@@ -24,8 +24,8 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             font-size: 1rem;
             background-color: var(--bg-color); color: var(--text-main);
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; overflow-x: hidden;
+            display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
+             margin: 0; padding: 20px; box-sizing: border-box; overflow-x: hidden;
             overflow-anchor: none;
         }
         .container {
@@ -57,7 +57,7 @@
         .row-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin-top: 0.3rem; margin-bottom: 0.8rem; }
         .row-label { display: flex; align-items: center; justify-content: center; background-color: rgba(255,255,255,0.01); border: 1px solid var(--border); border-radius: 0.35rem; padding: 0.45rem; font-size: 0.8rem; cursor: pointer; text-align: center; user-select: none; }
         .row-label input { display: none; }
-        .row-label.selected { background-color: rgba(161, 98, 7, 0.2); border-color: var(--accent); color: var(--text-main); font-weight: bold; }
+        .row-label.selected { background-color: rgba(245, 158, 11, 0.15); border-color: var(--accent); color: var(--text-main); font-weight: bold; }
         .question-box { background-color: rgba(0,0,0,0.5); padding: 2rem 1.5rem; border-radius: 0.5rem; text-align: center; margin-bottom: 1.5rem; border: 1px solid var(--border); min-height: 11rem; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.25rem; position: relative; }
         .prompt-main { font-size: 1.7rem; font-weight: bold; color: var(--text-main); line-height: 1.25; font-family: Georgia, serif; overflow-wrap: break-word; }
         .prompt-sub { font-size: 0.9rem; color: var(--accent); font-weight: 500; margin-top: 0.4rem; min-height: 1.5rem; overflow-wrap: break-word; }
@@ -78,9 +78,9 @@
         .portal-shortcut-bar a { color: var(--accent); text-decoration: none; font-size: 0.85rem; font-weight: bold; display: flex; align-items: center; gap: 0.4rem; transition: opacity 0.2s; }
         .portal-shortcut-bar a:hover { opacity: 0.8; }
         .portal-shortcut-bar .terminal-label { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase; }
-        .warning-badge { background-color: rgba(234, 179, 8, 0.15); border: 1px dashed var(--warning); color: #facc15; font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 0.25rem; font-weight: bold; margin-top: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px; max-width: 95%; line-height: 1.35; }
-        .cat-badge { display: inline-block; font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; background-color: rgba(161, 98, 7, 0.2); border: 1px solid var(--accent); color: var(--warning); margin-bottom: 0.5rem; }
-        .drill-pill { font-size: 0.75rem; background-color: rgba(234, 179, 8, 0.18); border: 1px solid var(--warning); color: var(--warning); padding: 0.25rem 0.6rem; border-radius: 1rem; font-weight: bold; }
+        .warning-badge { background-color: rgba(245, 158, 11, 0.15); border: 1px dashed var(--warning); color: #fbbf24; font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 0.25rem; font-weight: bold; margin-top: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px; max-width: 95%; line-height: 1.35; }
+        .cat-badge { display: inline-block; font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; background-color: rgba(245, 158, 11, 0.15); border: 1px solid var(--warning); color: #fbbf24; margin-bottom: 0.5rem; }
+        .drill-pill { font-size: 0.75rem; background-color: rgba(245, 158, 11, 0.18); border: 1px solid var(--warning); color: var(--warning); padding: 0.25rem 0.6rem; border-radius: 1rem; font-weight: bold; }
         .drill-pill a { color: var(--warning); text-decoration: underline; margin-left: 0.35rem; }
         .play-pill { background-color: rgba(168, 85, 247, 0.18) !important; border-color: #a855f7 !important; color: #d8b4fe !important; }
         .drill-all-btn { width: 100%; margin-bottom: 1rem; padding: 0.6rem; background-color: var(--accent); color: #0d0c10; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
@@ -137,23 +137,101 @@
         .guide-pile-label { font-weight: bold; color: var(--text-main); margin-right: 0.35rem; }
         .guide-pile-desc { color: var(--text-main); font-size: 0.88rem; }
         .guide-scroll ul { margin: 0.5rem 0 0.75rem 0; padding-left: 1.2rem; }
-        .trap-callout { background: rgba(234, 179, 8, 0.08); border-left: 3px solid var(--warning); padding: 0.75rem 1rem; border-radius: 0.25rem; margin: 0.75rem 0; font-size: 0.85rem; }
-        .trap-callout strong { color: #facc15; }
+        .trap-callout { background: rgba(245, 158, 11, 0.08); border-left: 3px solid var(--warning); padding: 0.75rem 1rem; border-radius: 0.25rem; margin: 0.75rem 0; font-size: 0.85rem; }
+        .trap-callout strong { color: #fbbf24; }
 
+        /* === MOBILE FIXES === */
         @media (max-width: 550px) {
             .container { padding: 1rem; }
-            .score-board { flex-wrap: wrap !important; justify-content: center !important; font-size: 0.9rem !important; padding: 0.5rem 0.75rem !important; gap: 0.4rem 0.75rem !important; line-height: 1.4 !important; }
+            .score-board {
+                flex-wrap: wrap !important;
+                justify-content: center !important;
+                font-size: 0.9rem !important;
+                padding: 0.5rem 0.75rem !important;
+                gap: 0.4rem 0.75rem !important;
+                line-height: 1.4 !important;
+            }
             .score-item { font-size: 0.75rem !important; white-space: nowrap !important; }
             .score-item span, .score-item a { font-size: 0.85rem !important; }
-            .score-board-progress-row { display: flex; justify-content: center; align-items: center; background-color: rgba(0,0,0,0.4); padding: 0.6rem 0.75rem; border-radius: 0 0 0.5rem 0.5rem; margin-top: 0; margin-bottom: 1rem; border: 1px solid var(--border); border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; position: relative; }
-            .score-board-progress-row .score-item { font-size: 0.9rem !important; text-align: center; }
-            .score-board-gear-btn { font-size: 1rem; background: none; color: var(--text-main); padding: 0.2rem 0.5rem; cursor: pointer; border: none; position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); }
-            #review-status-label { display: block !important; width: 100% !important; text-align: center !important; font-size: 0.75rem !important; color: var(--warning) !important; margin-top: 0.25rem !important; font-style: italic !important; }
-            .question-box { padding: 1.25rem 1rem !important; min-height: auto !important; justify-content: flex-start !important; padding-top: 1.5rem !important; }
-            .prompt-main { font-size: 1.4rem !important; }
+            .score-board-progress-row {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                background-color: rgba(0,0,0,0.4);
+                padding: 0.6rem 0.75rem;
+                border-radius: 0 0 0.5rem 0.5rem;
+                margin-top: 0;
+                margin-bottom: 1rem;
+                border: 1px solid var(--border);
+                border-top: 1px solid rgba(255,255,255,0.05);
+                font-size: 0.85rem;
+                position: relative;
+            }
+            .score-board-progress-row .score-item {
+                font-size: 0.9rem !important;
+                text-align: center;
+            }
+            .score-board-gear-btn {
+                font-size: 1rem;
+                background: none;
+                color: var(--text-main);
+                padding: 0.2rem 0.5rem;
+                cursor: pointer;
+                border: none;
+                position: absolute;
+                right: 0.75rem;
+                top: 50%;
+                transform: translateY(-50%);
+            }
+            #review-status-label {
+                display: block !important;
+                width: 100% !important;
+                text-align: center !important;
+                font-size: 0.75rem !important;
+                color: var(--warning) !important;
+                margin-top: 0.25rem !important;
+                font-style: italic !important;
+            }
+            .question-box {
+                padding: 1.25rem 1rem !important;
+                min-height: auto !important;
+                justify-content: flex-start !important;
+                padding-top: 1.5rem !important;
+            }
+            .prompt-main { font-size: 1.5rem !important; }
             .prompt-sub { font-size: 0.85rem !important; }
         }
+
         .hidden-during-feedback { display: none !important; }
+            /* v2 layout changes */
+        html { scroll-padding-top: 4rem; }
+        .score-board-progress-row { position: sticky; top: 0; z-index: 20; background-color: #070d18; box-shadow: 0 6px 12px -6px rgba(0,0,0,0.8); padding-left: 2.6rem; padding-right: 2.6rem; }
+        /* v3: while the header is folded away (a drill is running), hide everything below the card */
+        body:has(#shutter-header-area.collapsed) #drawer-toggle-btn,
+        body:has(#shutter-header-area.collapsed) #filter-status-line,
+        body:has(#shutter-header-area.collapsed) #settings-drawer,
+        body:has(#shutter-header-area.collapsed) .portal-shortcut-bar,
+        body:has(#shutter-header-area.collapsed) footer { display: none !important; }
+        /* ...but bring the hub link and footer back on the finish screen */
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) .portal-shortcut-bar { display: flex !important; }
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) footer { display: block !important; }
+        /* v4: scoreboard folds away during a drill, so the Progress strip is the top of the page */
+        body:has(#shutter-header-area.collapsed) .score-board { display: none !important; }
+        body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radius: 0.5rem; border-top: 1px solid var(--border); }
+        /* v4: phone layout, buttons low (the typing box stays under the card so the keyboard doesn't cover it) */
+        @media (max-width: 550px) {
+            .quiz-stage { display: flex; flex-direction: column; }
+            .quiz-stage > * { flex-shrink: 0; }
+            body:has(#shutter-header-area.collapsed) .quiz-stage { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
+            body:has(#shutter-header-area.collapsed) #panel-write-mode,
+            body:has(#shutter-header-area.collapsed) #start-btn-container,
+            body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
+        }
+        .hidden-during-feedback { display: none !important; }
+            .text-input { min-width: 0; }
+        .acc { color: #c084fc; }
+        .acc.on-colour { color: #ffffff; }
+        body.no-purple .acc { color: inherit; }
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
@@ -173,6 +251,7 @@
     </div>
 
     <div id="view-quiz">
+<div class="quiz-stage">
         <div class="score-board">
             <div class="score-item">Correct: <span id="score-correct">0</span></div>
             <div class="score-item">Checked: <span id="score-total">0</span></div>
@@ -195,7 +274,7 @@
             <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem; margin-bottom: 0.25rem;">
                 <button id="speak-btn" style="background-color: var(--border); color: var(--text-main); font-size: 0.8rem; padding: 0.35rem 0.75rem; border-radius: 0.25rem; border: none; cursor: pointer;" onclick="speakCurrentAnswer();">Listen 🔊</button>
             </div>
-            <div class="sub-badge" id="track-badge">Type the Portuguese form</div>
+            <div class="sub-badge" id="track-badge">Type the Portuguese clitic form</div>
         </div>
 
         <div id="panel-read-mode">
@@ -232,7 +311,6 @@
 
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
-
     <div class="settings-drawer" id="settings-drawer">
 
         <div class="settings-section-header">Deck Content</div>
@@ -241,7 +319,7 @@
         <select id="card-set-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
             <option value="all" selected>All cards</option>
             <option value="traps">Traps only</option>
-            <option value="no-traps">Skip traps</option>
+            <option value="no-traps">Skip traps (core patterns only)</option>
         </select>
 
         <div class="grid-header-label">Active Categories:</div>
@@ -264,22 +342,24 @@
             <option value="20">20 cards</option>
             <option value="30">30 cards</option>
             <option value="50">50 cards</option>
-            <option value="9999" id="deck-size-full-option">All selected cards (252)</option>
+            <option value="9999" id="deck-size-full-option">All selected cards (180)</option>
         </select>
+
+        <div class="settings-section-header">Display</div><div class="row-grid"><label class="row-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()">Colour accented letters</label></div>
 
         <div class="settings-section-header">Answering</div>
 
         <div class="grid-header-label">Production Input Method:</div>
         <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
             <label class="row-label selected" id="lbl-method-type"><input type="radio" name="rad-method" id="chk-method-type" checked onchange="updateProductionMethod('type')">Type answer</label>
-            <label class="row-label" id="lbl-method-honour"><input type="radio" name="rad-method" id="chk-method-honour" onchange="updateProductionMethod('honour')">Honour</label>
+            <label class="row-label" id="lbl-method-honour"><input type="radio" name="rad-method" id="chk-method-honour" onchange="updateProductionMethod('honour')">Honour (self-assess)</label>
         </div>
         <p class="mode-hint">Applies only in English → Portuguese direction.</p>
 
         <div class="grid-header-label">Comprehension Input Method:</div>
         <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
             <label class="row-label selected" id="lbl-comp-method-type"><input type="radio" name="rad-comp-method" id="chk-comp-method-type" checked onchange="updateComprehensionMethod('type')">Type answer</label>
-            <label class="row-label" id="lbl-comp-method-honour"><input type="radio" name="rad-comp-method" id="chk-comp-method-honour" onchange="updateComprehensionMethod('honour')">Honour</label>
+            <label class="row-label" id="lbl-comp-method-honour"><input type="radio" name="rad-comp-method" id="chk-comp-method-honour" onchange="updateComprehensionMethod('honour')">Honour (self-assess)</label>
         </div>
         <p class="mode-hint">Applies only in Portuguese → English direction.</p>
 
@@ -289,17 +369,24 @@
             <label class="row-label" id="lbl-comp-mode-listening"><input type="radio" name="rad-comp-mode" id="chk-comp-mode-listening" onchange="updateComprehensionPromptMode('listening')">Listening 🔊</label>
             <label class="row-label" id="lbl-comp-mode-both"><input type="radio" name="rad-comp-mode" id="chk-comp-mode-both" onchange="updateComprehensionPromptMode('both')">Both</label>
         </div>
+        <p class="mode-hint">Reading: text only. Listening: audio only. Both: text + audio. Comprehension direction only.</p>
 
         <div class="grid-header-label">Accent Handling:</div>
         <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
-            <label class="row-label selected" id="lbl-accent-lenient"><input type="radio" name="rad-accent" id="chk-accent-lenient" checked onchange="updateAccentMode('lenient')">Lenient</label>
-            <label class="row-label" id="lbl-accent-strict"><input type="radio" name="rad-accent" id="chk-accent-strict" onchange="updateAccentMode('strict')">Strict</label>
+            <label class="row-label selected" id="lbl-accent-lenient"><input type="radio" name="rad-accent" id="chk-accent-lenient" checked onchange="updateAccentMode('lenient')">Lenient (forgiven)</label>
+            <label class="row-label" id="lbl-accent-strict"><input type="radio" name="rad-accent" id="chk-accent-strict" onchange="updateAccentMode('strict')">Strict (required)</label>
         </div>
-        <p class="mode-hint">Lenient: da-lo passes for dá-lo. Hyphens always optional.</p>
+        <p class="mode-hint">Lenient: compralo passes for cómpralo.</p>
 
         <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
             <label class="row-label selected" id="lbl-opt-auto-speak"><input type="checkbox" id="chk-opt-auto-speak" checked onchange="updateAutoSpeak()">Auto-speak Portuguese</label>
         </div>
+        <p class="mode-hint">Plays the Portuguese <em>answer</em> after checking. Comprehension prompt audio is set separately by Prompt Mode.</p>
+
+        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+            <label class="row-label" id="lbl-opt-detailed-traps"><input type="checkbox" id="chk-opt-detailed-traps" onchange="updateDetailedTraps()">Detailed trap hints before answering</label>
+        </div>
+        <p class="mode-hint">Off: shows just "Trap card" (recommended). On: names the specific trap before you answer. Feedback always shows the full explanation.</p>
 
         <div class="settings-section-header">Session Piles</div>
 
@@ -313,11 +400,6 @@
         <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
             <label class="row-label" id="lbl-opt-play-mode"><input type="checkbox" id="chk-opt-play-mode" onchange="updatePlayMode()">🎮 Play mode</label>
         </div>
-
-        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
-            <label class="row-label" id="lbl-opt-detailed-traps"><input type="checkbox" id="chk-opt-detailed-traps" onchange="updateDetailedTraps()">Detailed trap hints</label>
-        </div>
-        <p class="mode-hint">Off: shows "Trap card". On: names the specific trap. Feedback always shows full explanation.</p>
 
         <div class="grid-header-label">Auto-pin after fails:</div>
         <select id="auto-pin-selector" onchange="setAutoPinThreshold(this.value)" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-bottom: 0.4rem;">
@@ -336,7 +418,259 @@
 
         <div class="settings-section-header">Progress</div>
 
+        <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem;"><button onclick="saveBackup()" style="flex:1; padding:0.45rem; background:none; color:var(--accent); border:1px solid var(--border); border-radius:0.35rem; cursor:pointer;">Save backup</button><button onclick="chooseBackupFile()" style="flex:1; padding:0.45rem; background:none; color:var(--accent); border:1px solid var(--border); border-radius:0.35rem; cursor:pointer;">Restore backup</button></div>
+        <input type="file" id="backup-file-input" accept=".json" style="display:none" onchange="restoreBackupFile(this.files[0])">
         <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
+    </div>
+        </div>
+
+    <div id="view-guide" style="display: none;">
+        <div class="guide-subtabs">
+            <button class="guide-subtab-btn active" id="guide-subtab-user" onclick="setGuideTab('user')">📖 User Guide</button>
+            <button class="guide-subtab-btn" id="guide-subtab-ref" onclick="setGuideTab('ref')">📚 Reference</button>
+        </div>
+        <div class="guide-scroll">
+            <div id="guide-user-content" class="guide-body">
+                <div style="color: var(--accent); font-weight: bold; font-size: 1.05rem; margin: 1.5rem 0 0.5rem;">How to Use This App</div>
+
+                <div class="guide-subsection" style="margin-top: 0;">What this is</div>
+                <p>A drill for <strong>Portuguese clitic pronouns</strong> — the small pronouns (<em>me, te, o, a, lhe, nos</em>) that replace objects. Portuguese placement is <strong>the opposite of Spanish</strong> for finite verbs: European Portuguese normally puts the clitic <em>after</em> the verb (<em>compro-o</em>), not before (<em>o compro</em>). It also has mesoclisis (<em>dar-te-ei</em>) and a full contraction system (<em>mo, lho, no-lo</em>), neither of which Spanish has.</p>
+                <p>234 cards across five categories: <strong>Direct</strong> (96), <strong>Indirect</strong> (48), <strong>Contractions</strong> (36), <strong>Mesoclisis</strong> (34), <strong>Modal</strong> (20).</p>
+                <p class="guide-tagline">European Portuguese clitics, drilled to automaticity.</p>
+
+                <div class="guide-subsection">The two directions</div>
+                <ul>
+                    <li><strong>English → Portuguese</strong> — see the meaning, produce the Portuguese form. Production.</li>
+                    <li><strong>Portuguese → English</strong> — see or hear the form, identify the meaning. Comprehension.</li>
+                </ul>
+                <p>Progress is shared. Modal cards show both valid placements in comprehension so you see the equivalence directly.</p>
+
+                <div class="guide-subsection">The four piles</div>
+                <div class="guide-pile"><span class="guide-pile-label">⚪ Active</span><span class="guide-pile-desc">Cards you're still working through.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">🟡 Pending</span><span class="guide-pile-desc">Cards you've recently missed. Drill these deliberately.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">🔴 Pinned</span><span class="guide-pile-desc">Your watchlist. Stays in rotation forever.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">💚 Known</span><span class="guide-pile-desc">Mastered. Skipped in Adaptive mode.</span></div>
+
+                <div class="guide-subsection">Input methods and prompt modes</div>
+                <p><strong>Production</strong> (English → Portuguese) has two input methods: <em>Type answer</em> (default — type the Portuguese form) and <em>Honour</em> (self-assess — reveal the answer, then mark yourself correct or wrong).</p>
+                <p><strong>Comprehension</strong> (Portuguese → English) has the same two input methods (type or honour), plus an independent <strong>prompt mode</strong>:</p>
+                <ul>
+                    <li><strong>Reading</strong> — you see the Portuguese text. No prompt audio. Good for fast visual recognition.</li>
+                    <li><strong>Listening</strong> — you hear the audio, but the Portuguese text is hidden. Good for ear training — this is the closest drill to real conversation.</li>
+                    <li><strong>Both</strong> — you see the text and hear the audio together. Good for reinforcement.</li>
+                </ul>
+                <p>Combined with type vs honour, that's six comprehension configurations. <strong>Listening + Honour</strong> gives you a pure ear-training drill; <strong>Reading + Type</strong> gives you a fast recognition drill; the other four sit on the spectrum between.</p>
+                <p>Click <em>Listen 🔊</em> at any time to replay the Portuguese prompt — useful when the listening mode audio didn't play or you want a second hearing. The <em>Auto-speak Portuguese</em> toggle controls <em>answer</em> audio only (played after checking); prompt audio is governed by prompt mode.</p>
+
+                <div class="guide-subsection">Pinned cards in rotation</div>
+                <p>By default, pinned cards appear in Adaptive sessions just like Active and Pending cards. If you'd rather complete the main deck without the watchlist taking up session slots, turn off <strong>Pinned cards in rotation</strong> in Options. Pinned cards will then be excluded from Adaptive sessions until you re-enable the toggle.</p>
+                <p><strong>Full Sweep is unaffected</strong> — it remains literally everything, pinned or not, so the toggle never hides a card from a check-up drill. Explicit drills (Drill Pinned, Drill All Reviews, or the Pinned-tab Drill) also ignore the toggle: they always draw what you asked for.</p>
+                <p><strong>⚠️ Caveat with auto-pin.</strong> If pinned rotation is off and auto-pin is enabled, wrong answers will silently disappear into the Pinned pile after the threshold. Watch the Reviews badge, or re-enable the toggle periodically.</p>
+
+                <div class="guide-section-header">Drilling</div>
+
+                <div class="guide-subsection" style="margin-top: 0;">Deck size</div>
+                <p>Change the deck size in the drawer for shorter or longer sessions — 10 is a good default; 30 makes a focused study block.</p>
+                <p><strong>All selected cards (N)</strong> drills every card matching your current filters, whatever the count. N updates as you change the card set, categories, or verb isolate, so you can see the size of the drill before you start. In Adaptive mode, known cards are skipped — the number you actually drill may be lower than N. If pinned rotation is off, pinned cards are skipped too. Switch to Full Sweep if you want to see every one.</p>
+
+                <div class="guide-subsection">Unpinning inline</div>
+                <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo reverses the answer and its pile change.</p>
+
+                <div class="guide-subsection">Copying the Pinned list</div>
+                <p>On the Pinned tab in Reviews, the <strong>📋 Copy</strong> button dumps the whole pinned list to your clipboard as tab-separated text (headers + one row per card: Prompt, Correct, Last wrong, Fails). Paste into any spreadsheet for offline study.</p>
+
+                <div class="guide-section-header">The Portuguese Clitic System</div>
+
+                <div class="guide-subsection" style="margin-top: 0;">Direct vs indirect pronouns</div>
+                <p><strong>Direct objects</strong> answer "what?" — <em>o, a, os, as</em> ("it / them"). <strong>Indirect objects</strong> answer "to/for whom?" — <em>lhe, lhes</em> ("to him/her/them"). First- and second-person pronouns (<em>me, te, nos, vos</em>) work as both.</p>
+                <p>When they combine, indirect goes first and contracts (see the Contractions section below).</p>
+
+                <div class="guide-subsection">Placement: the Portuguese inversion</div>
+                <p>This is the biggest adjustment for a Spanish speaker. In European Portuguese:</p>
+                <div class="trap-callout">
+                    <strong>Default placement is enclisis</strong> — the clitic comes <em>after</em> the verb. <em>Compro-o</em>, not <em>o compro</em>.
+                </div>
+                <p>Proclisis (before the verb) happens only when triggered:</p>
+                <ul>
+                    <li><strong>Negation</strong>: <em>não o compro</em></li>
+                    <li><strong>Subordinating conjunction</strong> (<em>que, se, porque, quando</em>): <em>sei que o vi</em></li>
+                    <li><strong>WH-words</strong> (<em>quem, que, onde, quando</em>): <em>quem te disse?</em></li>
+                    <li><strong>Quantified subject</strong> (<em>todos, alguém, ninguém</em>): <em>todos se lavaram</em></li>
+                    <li><strong>Certain adverbs</strong> (<em>sempre, também, já, ainda</em>): <em>sempre te disse</em></li>
+                </ul>
+                <p>The deck drills the default enclisis for statements and imperatives, proclisis for negatives (via <em>não</em>), and the future/conditional rule (mesoclisis) separately.</p>
+
+                <div class="guide-subsection">The allomorph rule</div>
+                <p><em>o/a/os/as</em> take different forms after certain endings:</p>
+                <ul>
+                    <li><strong>After a vowel</strong>: keep <em>o/a/os/as</em> — <em>compro-o</em>, <em>dá-o</em>, <em>compra-o</em></li>
+                    <li><strong>After -r, -s, or -z</strong>: become <em>lo/la/los/las</em>, with the consonant dropped — <em>comprar → comprá-lo</em>, <em>diz → di-lo</em>, <em>traz → trá-lo</em></li>
+                    <li><strong>After a nasal (-ão, -õe, -m)</strong>: become <em>no/na/nos/nas</em> — <em>põe → põe-no</em>, <em>tem → tem-no</em></li>
+                </ul>
+                <p><em>lhe/lhes</em> never change form. They just hyphenate: <em>dou-lhe</em>, <em>diz-lhes</em>.</p>
+
+                <div class="guide-subsection">Contractions</div>
+                <p>Indirect + direct combine into a single cluster:</p>
+                <ul>
+                    <li><em>me + o → mo</em> ("it to me")</li>
+                    <li><em>te + o → to</em> ("it to you")</li>
+                    <li><em>lhe + o → lho</em> (also <em>lhes + o → lho</em>)</li>
+                    <li><em>nos + o → no-lo</em> ("it to us")</li>
+                    <li><em>vos + o → vo-lo</em> (archaic — reference only)</li>
+                </ul>
+                <p>Affirmative: hyphenate to the verb — <em>dá-mo</em>, <em>diz-lho</em>. Negative: two words after <em>não</em> — <em>não mo dês</em>, <em>não lho digas</em>.</p>
+
+                <div class="guide-subsection">Mesoclisis</div>
+                <p>In the <strong>future</strong> and <strong>conditional</strong>, when no proclisis trigger is present, the clitic goes <strong>inside</strong> the verb:</p>
+                <ul>
+                    <li><em>dar-te-ei</em> / <em>dar-te-ia</em> (with <em>lhe</em>: no r-drop)</li>
+                    <li><em>comprá-lo-ei</em> / <em>comprá-lo-ia</em> (with <em>o</em>: drop r, acute accent, -lo)</li>
+                    <li><em>di-lo-ei</em> (dizer, irregular stem + r-drop)</li>
+                    <li><em>fá-lo-ei</em> (fazer, irregular stem + r-drop)</li>
+                    <li><em>trá-lo-ei</em> (trazer, irregular stem + r-drop)</li>
+                    <li><em>tê-lo-ei</em> (ter, closed <em>ê</em>, r-drop)</li>
+                </ul>
+                <p>With a proclisis trigger, proclisis wins: <em>não te darei</em>, not <em>não dar-te-ei</em>.</p>
+
+                <div class="guide-subsection">Modal + infinitive</div>
+                <p>With <em>querer</em> or <em>poder</em> + infinitive, both placements are valid:</p>
+                <ul>
+                    <li><em>Quero comprá-lo</em> (attached to infinitive)</li>
+                    <li><em>Quero-o comprar</em> (before the infinitive)</li>
+                </ul>
+                <p>Modal cards accept either. Feedback shows both. With two-clitic modals (<em>Quero dar-to</em>), only the attached form is drilled — the proclitic double-placement is very awkward and rare.</p>
+
+                <div class="guide-subsection">The tu / você trap</div>
+                <p>The deck drills <strong>tu</strong> imperative forms throughout. <em>Tu</em> takes 2nd-person clitics (<em>te, to, ta</em>). <em>Você</em> is grammatically third-person, so it takes third-person clitics (<em>o, a, lhe</em>).</p>
+                <ul>
+                    <li>"I see you (tu)" = <em>Vejo-te</em></li>
+                    <li>"I see you (você)" = <em>Vejo-o</em> (not <em>Vejo-te</em>)</li>
+                </ul>
+                <p>English speakers reach for <em>te</em> when they hear "you", but <em>você</em> demands third-person forms. The deck drills tu only, so you'll build the tu habit first. The guide flags the você trap for when you meet it in the wild.</p>
+
+                <div class="guide-subsection">European vs Brazilian</div>
+                <p>This app drills <strong>European Portuguese</strong>. Brazilian Portuguese uses a different placement system:</p>
+                <ul>
+                    <li>BP default is <strong>proclisis</strong> in speech: <em>Me dá isso</em>, not <em>Dá-me isso</em></li>
+                    <li>Enclisis sounds literary in BP</li>
+                    <li>Mesoclisis is essentially absent from modern BP</li>
+                    <li>The contraction system (<em>mo, lho</em>) is less common in speech</li>
+                </ul>
+                <p>If you're learning BP: mentally map EP enclisis → BP proclisis. The <em>forms</em> are largely the same; only the <em>placement</em> differs. </p>
+
+                <div class="guide-subsection">vós</div>
+                <p><em>vós</em> is archaic in EP (liturgy and some dialects) and absent from BP. The reference tables show the contractions (<em>vo-lo, vo-la</em>); the deck doesn't drill them.</p>
+
+                <div class="guide-subsection">Trap cards</div>
+                <p>By default, trap cards show a generic "⚠️ Trap card" badge before you answer. Turn on <strong>Detailed trap hints</strong> to see the specific trap named. Feedback always shows the full explanation.</p>
+
+                <div class="guide-section-header">What's not covered</div>
+                <ul>
+                    <li><strong>Reflexive verbs as objects</strong> (<em>lavar-se</em>) — separate skill</li>
+                    <li><strong>Se impersonal / passive</strong> (<em>vende-se</em>) — different grammar</li>
+                    <li><strong>Possessives</strong> (<em>vosso/vossa</em>) — not clitics</li>
+                    <li><strong>Inflected infinitive with clitics</strong> — reference only</li>
+                    <li><strong>BP substitutions</strong> (<em>a gente, você, vocês</em>) — guide only</li>
+                </ul>
+
+                <div class="guide-section-header">Suggested Workflow</div>
+                <p><strong>Start with Direct.</strong> Get the enclisis default automatic and the -lo/-no allomorphs familiar.</p>
+                <p><strong>Then Indirect.</strong> <em>lhe/lhes</em> don't change form, so it's cleaner. Focus on placement.</p>
+                <p><strong>Then Contractions.</strong> The mo/lho/no-lo grid is the biggest mental jump.</p>
+                <p><strong>Then Mesoclisis.</strong> Future/conditional only; r-drop for <em>o/a</em>; no drop for <em>lhe</em>.</p>
+                <p><strong>Then Modal.</strong> Both placements valid. This category is the most "advanced" only because it combines everything else.</p>
+                <p><strong>Every third or fourth session.</strong> Hit <strong>Drill Pending</strong> in the Reviews tab.</p>
+                <p><strong>When you're tired.</strong> Turn on 🎮 Play Mode. Nothing gets recorded.</p>
+
+                <div class="guide-section-header">Hotkeys</div>
+                <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode), <strong>Ctrl+Z</strong> to undo the last answer.</p>
+            <div class="guide-section-header">Completion</div>
+                <p><strong>Complete the deck</strong> — all 234 cards known, nothing pending, nothing pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
+            <div style="color: var(--accent); font-weight: bold; font-size: 1.05rem; margin: 1.5rem 0 0.5rem;">Coloured accents, Undo and backup</div><p>Accented letters (including ã, õ and ç) are coloured in questions, answers and Reviews: purple in white text, white in coloured text (switch off in Options). Undo fully reverses an answer. Save backup and Restore backup in Options keep a copy of your progress. Full Sweep favours cards you have missed.</p>
+<div class="guide-subsection">Swipes</div><p>On the drill screen, swipe right to check, reveal or move on (on the start screen it starts the session). Swipe left to undo, or to mark yourself wrong in self-assess. While the typing box is active, a right swipe does nothing and a left swipe clears the box.</p>
+<div class="guide-subsection">Lenient and Strict accents</div><p>Lenient (the default) ignores accents, so <em>da-o</em> passes for <em>dá-o</em> and <em>te-lo-ei</em> for <em>tê-lo-ei</em>. Strict tells them apart. The hyphen is required in both.</p>
+<div class="guide-subsection">About the prompts</div><p><em>Lhe</em> means “to” or “for” him/her, so prompts say “I sell to him/her” or “I buy for him/her”.</p>
+</div>
+
+            <div id="guide-ref-content" style="display: none;">
+                <div style="color: var(--accent); font-weight: bold; font-size: 1.05rem; margin: 1.5rem 0 0.5rem;">Clitic Pronouns</div>
+                <table class="ref-table">
+                    <tr><th>Person</th><th>Direct</th><th>Indirect</th><th>Reflexive</th></tr>
+                    <tr><td>1sg</td><td>me</td><td>me</td><td>me</td></tr>
+                    <tr><td>2sg</td><td>te</td><td>te</td><td>te</td></tr>
+                    <tr><td>3sg</td><td>o / a</td><td>lhe</td><td>se</td></tr>
+                    <tr><td>1pl</td><td>nos</td><td>nos</td><td>nos</td></tr>
+                    <tr><td>2pl</td><td>vos</td><td>vos</td><td>vos</td></tr>
+                    <tr><td>3pl</td><td>os / as</td><td>lhes</td><td>se</td></tr>
+                </table>
+
+                <div style="color: var(--accent); font-weight: bold; font-size: 1.05rem; margin: 1.5rem 0 0.5rem;">Contractions (Indirect + Direct)</div>
+                <table class="ref-table">
+                    <tr><th>Indirect</th><th>+ o</th><th>+ a</th><th>+ os</th><th>+ as</th></tr>
+                    <tr><td>me</td><td>mo</td><td>ma</td><td>mos</td><td>mas</td></tr>
+                    <tr><td>te</td><td>to</td><td>ta</td><td>tos</td><td>tas</td></tr>
+                    <tr><td>lhe</td><td>lho</td><td>lha</td><td>lhos</td><td>lhas</td></tr>
+                    <tr><td>lhes</td><td>lho</td><td>lha</td><td>lhos</td><td>lhas</td></tr>
+                    <tr><td>nos</td><td>no-lo</td><td>no-la</td><td>no-los</td><td>no-las</td></tr>
+                    <tr><td>vos</td><td>vo-lo</td><td>vo-la</td><td>vo-los</td><td>vo-las</td></tr>
+                </table>
+
+                <div style="color: var(--accent); font-weight: bold; font-size: 1.05rem; margin: 1.5rem 0 0.5rem;">Placement by Context</div>
+                <table class="ref-table">
+                    <tr><th>Context</th><th>Placement</th><th>Example</th></tr>
+                    <tr><td>Main clause, finite verb</td><td>Enclisis</td><td>Compro-o</td></tr>
+                    <tr><td>Negation</td><td>Proclisis</td><td>Não o compro</td></tr>
+                    <tr><td>Subordinate clause</td><td>Proclisis</td><td>Sei que o vi</td></tr>
+                    <tr><td>WH-question</td><td>Proclisis</td><td>Quem te disse?</td></tr>
+                    <tr><td>Quantified subject</td><td>Proclisis</td><td>Todos se lavaram</td></tr>
+                    <tr><td>Certain adverbs</td><td>Proclisis</td><td>Sempre te disse</td></tr>
+                    <tr><td>Future / conditional (no trigger)</td><td>Mesoclisis</td><td>Comprá-lo-ei</td></tr>
+                    <tr><td>Future + negation</td><td>Proclisis</td><td>Não o comprarei</td></tr>
+                    <tr><td>Affirmative imperative</td><td>Enclisis</td><td>Compra-o!</td></tr>
+                    <tr><td>Negative imperative</td><td>Proclisis</td><td>Não o compres!</td></tr>
+                    <tr><td>Infinitive (unprefixed)</td><td>Enclisis or proclisis</td><td>Comprá-lo / o comprar</td></tr>
+                    <tr><td>Modal + infinitive</td><td>Either</td><td>Quero comprá-lo = Quero-o comprar</td></tr>
+                    <tr><td>Gerund</td><td>Enclisis</td><td>Comprando-o</td></tr>
+                </table>
+
+                <div style="color: var(--accent); font-weight: bold; font-size: 1.05rem; margin: 1.5rem 0 0.5rem;">Allomorph Rules</div>
+                <table class="ref-table" style="font-size: 0.8rem;">
+                    <tr><th>Verb ends in</th><th>Form</th><th>Example</th></tr>
+                    <tr><td>Vowel</td><td>o / a / os / as</td><td>compro-o, dá-o, compra-a</td></tr>
+                    <tr><td>-r</td><td>drop r + lo / la / los / las</td><td>comprar → comprá-lo, dar → dá-lo</td></tr>
+                    <tr><td>-s</td><td>drop s + lo / la / los / las</td><td>(rare)</td></tr>
+                    <tr><td>-z</td><td>drop z + lo / la / los / las</td><td>diz → di-lo, traz → trá-lo</td></tr>
+                    <tr><td>Nasal (-ão, -õe, -m)</td><td>no / na / nos / nas</td><td>põe → põe-no, tem → tem-no</td></tr>
+                </table>
+
+                <div style="color: var(--accent); font-weight: bold; font-size: 1.05rem; margin: 1.5rem 0 0.5rem;">Mesoclisis Formation</div>
+                <table class="ref-table" style="font-size: 0.78rem;">
+                    <tr><th>Verb</th><th>Future + o</th><th>Future + lhe</th><th>Cond + o</th></tr>
+                    <tr><td>dar</td><td>dá-lo-ei</td><td>dar-lhe-ei</td><td>dá-lo-ia</td></tr>
+                    <tr><td>comprar</td><td>comprá-lo-ei</td><td>comprar-lhe-ei</td><td>comprá-lo-ia</td></tr>
+                    <tr><td>dizer</td><td>di-lo-ei</td><td>dir-lhe-ei</td><td>di-lo-ia</td></tr>
+                    <tr><td>fazer</td><td>fá-lo-ei</td><td>far-lhe-ei</td><td>fá-lo-ia</td></tr>
+                    <tr><td>trazer</td><td>trá-lo-ei</td><td>trar-lhe-ei</td><td>trá-lo-ia</td></tr>
+                    <tr><td>ter</td><td>tê-lo-ei</td><td>ter-lhe-ei</td><td>tê-lo-ia</td></tr>
+                </table>
+
+                <div style="color: var(--accent); font-weight: bold; font-size: 1.05rem; margin: 1.5rem 0 0.5rem;">The Traps</div>
+                <div class="trap-callout">
+                    <strong>dá-o, not dá-lo:</strong> the -lo allomorph only appears after -r/-s/-z. dá ends in a stressed vowel.<br>
+                    <strong>di-lo but diz-mo:</strong> -z drops before <em>l</em> of -lo; kept before <em>m</em> of contraction.<br>
+                    <strong>trá-lo but traz-mo:</strong> same pattern.<br>
+                    <strong>põe-no / tem-no:</strong> nasal endings trigger no/na/nos/nas, not lo/la.<br>
+                    <strong>Mesoclisis r-drop:</strong> comprá-lo-ei (not comprar-lo-ei).<br>
+                    <strong>tê-lo:</strong> closed ê (from ter + -lo). Strict mode requires it.<br>
+                    <strong>Tu ≠ você:</strong> você is grammatically third-person — takes o/a/lhe, not te.
+                </div>
+
+                <div style="color: var(--accent); font-weight: bold; font-size: 1.05rem; margin: 1.5rem 0 0.5rem;">European vs Brazilian</div>
+                <p style="font-size: 0.82rem; color: var(--text-muted); text-align: center;">
+                    This deck drills EP. BP differs in <strong>placement</strong>, not form: EP uses enclisis as default, BP uses proclisis. Mesoclisis is essentially absent from modern BP speech. Contractions are less common in BP. If learning BP, mentally map EP enclisis → BP proclisis.
+                </p>
+            </div>
+        </div>
     </div>
 
     <div id="view-review" style="display: none;">
@@ -413,8 +747,9 @@
         mesoclisis: true,
         modal: true
     };
+
     // ============================================================
-    // DECK — 252 CARDS (verbatim from original)
+    // DECK CONSTRUCTION — 180 cards
     // ============================================================
     var masterDeck = [];
 
@@ -500,7 +835,8 @@
 
     INDIRECT_VERBS.forEach(function(v) {
         ["lhe", "lhes"].forEach(function(p) {
-            var label = (p === "lhe") ? "him/her" : "them";
+            var prep = v.verb === "comprar" ? "for " : "to ";
+            var label = prep + ((p === "lhe") ? "him/her" : "them");
             var engCap = v.eng.charAt(0).toUpperCase() + v.eng.slice(1);
 
             var presAns = v.pres + "-" + p;
@@ -560,7 +896,7 @@
     };
 
     CONTRACTION_VERBS.forEach(function(v) {
-        ["mo", "to", "lho", "no-lo"].forEach(function(c) {
+        ["mo", "lho", "no-lo"].forEach(function(c) {
             var meaning = CONTRACTION_LABELS[c];
             var engCap = v.eng.charAt(0).toUpperCase() + v.eng.slice(1);
 
@@ -607,7 +943,8 @@
         ["fut", "cond"].forEach(function(t) {
             ["o", "a", "lhe"].forEach(function(p) {
                 var answer = v[t][p];
-                var label = (p === "lhe") ? "him/her" : DIRECT_PRON_LABELS[p];
+                if (p === "lhe" && v.verb === "ter") return;
+                var label = (p === "lhe") ? (v.verb === "comprar" ? "for him/her" : "to him/her") : DIRECT_PRON_LABELS[p];
                 var tenseEng = (t === "fut") ? "will" : "would";
                 var traps = (p === "lhe") ? ["mesoclisis"] : ["mesoclisis", "allomorph"];
 
@@ -640,7 +977,7 @@
                 var label = DIRECT_PRON_LABELS[p];
                 var attachedFull = m.modalPres + " " + b.attached[p];
                 var pronounCap = p.charAt(0).toUpperCase() + p.slice(1);
-                var preposedFull = pronounCap + " " + m.modalPresLower + " " + b.inf;
+                var preposedFull = m.modalPres + "-" + p + " " + b.inf;
 
                 masterDeck.push({
                     id: "mo-" + m.modal + "-" + b.verb + "-" + p,
@@ -663,7 +1000,7 @@
 
     MODAL_VERBS.forEach(function(m) {
         MODAL_DOUBLE.forEach(function(b) {
-            ["mo", "to"].forEach(function(c) {
+            ["to"].forEach(function(c) {
                 var label = (c === "mo") ? "it (m) to myself" : "it (m) to you";
                 var attachedFull = m.modalPres + " " + b.attached[c];
 
@@ -711,9 +1048,133 @@
         return warnings;
     }
 
+    masterDeck.forEach(function(c) { c.cluster = c.cluster || c.pronoun; });
+
+    
     // ============================================================
     // HELPERS
     // ============================================================
+
+    function speakNow(utterance) {
+        var synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(function() { synth.speak(utterance); }, 80); }
+        else { synth.speak(utterance); }
+    }
+
+    function escapeHtml(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function recordCardHistory(key, isCorrect) {
+        var h = cardHistory[key];
+        if (!h) { h = { seen: 0, missed: 0 }; cardHistory[key] = h; }
+        h.seen++;
+        if (!isCorrect) { h.missed++; h.lastMiss = Date.now(); }
+    }
+
+    function cardWeight(card) {
+        var key = cardKey(card);
+        var h = cardHistory[key];
+        var misses = h ? (h.missed || 0) : 0;
+        var e = findLogEntry(key);
+        if (e && (e.failCount || 0) > misses) misses = e.failCount;
+        return 1 + Math.min(misses, 4);
+    }
+
+    function weightedShuffle(deck) {
+        var keyed = deck.map(function(c) { return { c: c, k: Math.pow(Math.random(), 1 / cardWeight(c)) }; });
+        keyed.sort(function(a, b) { return b.k - a.k; });
+        return keyed.map(function(x) { return x.c; });
+    }
+
+    function captureUndoSnapshot() {
+        return {
+            mistakeLog: JSON.stringify(mistakeLog), knownCards: JSON.stringify(knownCards),
+            cardHistory: JSON.stringify(cardHistory), first: JSON.stringify(sessionFirstAttempts),
+            sessionCorrect: sessionCorrect, sessionTotal: sessionTotal, sessionCurrentStreak: sessionCurrentStreak,
+            sessionBestStreak: sessionBestStreak, sessionRecoveredCount: sessionRecoveredCount, sessionKnownCount: sessionKnownCount
+        };
+    }
+
+    function restoreUndoSnapshot(s) {
+        if (!s) return;
+        mistakeLog = JSON.parse(s.mistakeLog); knownCards = JSON.parse(s.knownCards);
+        cardHistory = JSON.parse(s.cardHistory); sessionFirstAttempts = JSON.parse(s.first);
+        sessionCorrect = s.sessionCorrect; sessionTotal = s.sessionTotal; sessionCurrentStreak = s.sessionCurrentStreak;
+        sessionBestStreak = s.sessionBestStreak; sessionRecoveredCount = s.sessionRecoveredCount; sessionKnownCount = s.sessionKnownCount;
+        updateLogBadges();
+    }
+
+    function chooseBackupFile() {
+        var inp = document.getElementById('backup-file-input');
+        if (inp) { inp.value = ""; inp.click(); }
+    }
+
+    function saveBackup() {
+        saveState();
+        var raw = null;
+        try { raw = localStorage.getItem('por_clitics_state'); } catch (e) {}
+        if (!raw) { alert("There is no progress to back up yet."); return; }
+        var wrapper = { app: "portuguese-clitics", format: 1, savedAt: new Date().toISOString(), state: JSON.parse(raw) };
+        var blob = new Blob([JSON.stringify(wrapper)], { type: "application/json" });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "portuguese-clitics-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000);
+    }
+
+    function restoreBackupFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function() {
+            var data;
+            try { data = JSON.parse(reader.result); } catch (e) { alert("That file couldn't be read as a backup."); return; }
+            if (!data || data.app !== "portuguese-clitics" || !data.state || typeof data.state !== "object") { alert("That doesn't look like a Portuguese Clitics backup file."); return; }
+            var s = data.state;
+            var nKnown = Object.keys(s.knownCards || {}).length;
+            var nLog = Array.isArray(s.mistakes) ? s.mistakes.length : 0;
+            var when = data.savedAt ? String(data.savedAt).slice(0, 10) : "date unknown";
+            if (!confirm("Restore this backup (saved " + when + ")?\n\nIt will replace your current progress with " + nKnown + " known cards and " + nLog + " cards in the review log.")) return;
+            try {
+                var current = localStorage.getItem('por_clitics_state');
+                if (current) localStorage.setItem('por_clitics_state_before_restore', current);
+                localStorage.setItem('por_clitics_state', JSON.stringify(s));
+            } catch (e) { alert("Couldn't write the restored progress."); return; }
+            location.reload();
+        };
+        reader.readAsText(file);
+    }
+
+    var cardHistory = {};
+    var isLoadingState = false;
+    var purpleAccents = true;
+    function applyPurple() {
+        document.body.classList.toggle('no-purple', !purpleAccents);
+        var c = document.getElementById('chk-opt-purple'), l = document.getElementById('lbl-opt-purple');
+        if (c) c.checked = purpleAccents;
+        if (l) l.classList.toggle('selected', purpleAccents);
+    }
+    function updatePurple() { purpleAccents = document.getElementById('chk-opt-purple').checked; applyPurple(); saveState(); }
+    function colourAccents(root) {
+        var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
+        while ((n = w.nextNode())) if (/[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/.test(n.nodeValue) && !n.parentNode.closest('.acc, button, select')) list.push(n);
+        list.forEach(function(t) {
+            var box = document.createElement('span');
+            box.innerHTML = escapeHtml(t.nodeValue).replace(/[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/g, '<span class="acc">$&</span>');
+            t.parentNode.replaceChild(box, t);
+        });
+        // white inside coloured text, purple inside white or grey text
+        root.querySelectorAll('.acc').forEach(function(a) {
+            var c = getComputedStyle(a.parentNode).color.match(/\d+/g).slice(0, 3).map(Number);
+            a.classList.toggle('on-colour', Math.max.apply(null, c) - Math.min.apply(null, c) > 80);
+        });
+    }
+    ['prompt-display', 'prompt-sub', 'feedback-message', 'view-review'].forEach(function(id) {
+        var el = document.getElementById(id);
+        new MutationObserver(function() { colourAccents(el); }).observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
+    });
+
     function cardKey(card) { return card.id; }
     function entryKey(e) { return e.key || e.cardId; }
 
@@ -734,9 +1195,8 @@
 
     function normaliseAnswer(str) {
         var s = str.toLowerCase().trim();
+        s = s.replace(/\s+/g, ' ');
         s = s.replace(/[.,;:!?]/g, '');
-        s = s.replace(/-/g, '');
-        s = s.replace(/\s+/g, ' ').trim();
         if (accentMode === 'lenient') {
             s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         }
@@ -748,16 +1208,6 @@
         if (!match) return [str];
         var prefix = match[1], group = match[2], suffix = match[3];
         return group.split("/").map(function(v) { return prefix + v + suffix; });
-    }
-
-    function normaliseNoSpaces(str) {
-        return normaliseAnswer(str).replace(/\s/g, '');
-    }
-
-    function checkAnswerMatch(userInput, expected) {
-        if (normaliseAnswer(userInput) === normaliseAnswer(expected)) return true;
-        if (normaliseNoSpaces(userInput) === normaliseNoSpaces(expected)) return true;
-        return false;
     }
 
     function cardMatchesSet(card) {
@@ -777,7 +1227,7 @@
     }
 
     // ============================================================
-    // LOG MIGRATION (#6) — preserves active entries, backfills
+    // LOG MIGRATION (#6) — preserves active entries, backfills fields
     // ============================================================
     function migrateLog() {
         if (!Array.isArray(mistakeLog)) { mistakeLog = []; return; }
@@ -831,69 +1281,38 @@
         var isFirstAttempt = !(key in sessionFirstAttempts);
         if (!isFirstAttempt) return { mode: 'not-first-attempt' };
         sessionFirstAttempts[key] = isCorrect;
+        recordCardHistory(key, isCorrect);
 
         var result = { mode: 'no-change' };
-
         if (isCorrect) {
-            if (isKnown) {
-                result.mode = 'still-known';
-            } else if (entry) {
-                if (entry.status === "pinned") {
-                    entry.lastSeen = Date.now();
-                    result.mode = 'still-pinned';
-                } else if (entry.status === "pending") {
-                    entry.status = "active";
-                    entry.lastSeen = Date.now();
-                    sessionRecoveredCount++;
-                    result.mode = 'pending-to-active';
-                } else if (entry.status === "active") {
-                    graduateToKnown(key);
-                    sessionKnownCount++;
-                    removeLogEntry(key);
-                    result.mode = 'active-to-known';
-                }
-            } else {
-                graduateToKnown(key);
-                sessionKnownCount++;
-                result.mode = 'fresh-to-known';
-            }
+            if (isKnown) { result.mode = 'still-known'; }
+            else if (entry) {
+                if (entry.status === "pinned") { entry.lastSeen = Date.now(); result.mode = 'still-pinned'; }
+                else if (entry.status === "pending") { entry.status = "active"; entry.lastSeen = Date.now(); sessionRecoveredCount++; result.mode = 'pending-to-active'; }
+                else if (entry.status === "active") { graduateToKnown(key); sessionKnownCount++; removeLogEntry(key); result.mode = 'active-to-known'; }
+            } else { graduateToKnown(key); sessionKnownCount++; result.mode = 'fresh-to-known'; }
         } else {
             if (isKnown) {
                 delete knownCards[key];
                 var knEntry = makeLogEntry(card, userInput);
-                if (autoPinThreshold === 1) {
-                    knEntry.status = "pinned";
-                    result.mode = 'known-to-pinned';
-                } else {
-                    result.mode = 'known-to-pending';
-                }
+                if (autoPinThreshold === 1) { knEntry.status = "pinned"; result.mode = 'known-to-pinned'; }
+                else { result.mode = 'known-to-pending'; }
                 mistakeLog.push(knEntry);
-            } else if (entry) {
+            }
+            else if (entry) {
                 entry.failCount = (entry.failCount || 1) + 1;
                 entry.yours = userInput;
                 entry.lastSeen = Date.now();
-                if (entry.status === "pinned") {
-                    result.mode = 'still-pinned-wrong';
-                    result.failCount = entry.failCount;
-                } else {
+                if (entry.status === "pinned") { result.mode = 'still-pinned-wrong'; result.failCount = entry.failCount; }
+                else {
                     entry.status = "pending";
-                    if (autoPinThreshold > 0 && entry.failCount >= autoPinThreshold) {
-                        entry.status = "pinned";
-                        result.mode = 'auto-pinned';
-                        result.failCount = entry.failCount;
-                    } else {
-                        result.mode = 'pending-wrong';
-                        result.failCount = entry.failCount;
-                    }
+                    if (autoPinThreshold > 0 && entry.failCount >= autoPinThreshold) { entry.status = "pinned"; result.mode = 'auto-pinned'; result.failCount = entry.failCount; }
+                    else { result.mode = 'pending-wrong'; result.failCount = entry.failCount; }
                 }
             } else {
                 var freshEntry = makeLogEntry(card, userInput);
-                if (autoPinThreshold === 1) {
-                    freshEntry.status = "pinned";
-                    result.mode = 'fresh-to-pinned';
-                } else {
-                    result.mode = 'fresh-to-pending';
-                }
+                if (autoPinThreshold === 1) { freshEntry.status = "pinned"; result.mode = 'fresh-to-pinned'; }
+                else { result.mode = 'fresh-to-pending'; }
                 mistakeLog.push(freshEntry);
             }
         }
@@ -902,7 +1321,6 @@
         return result;
     }
 
-    // F5 — full 15-case logUpdateMessage
     function logUpdateMessage(result) {
         if (!result) return '';
         switch (result.mode) {
@@ -926,7 +1344,7 @@
     }
 
     // ============================================================
-    // F8 — inline unpin
+    // F8 INLINE UNPIN
     // ============================================================
     function resultLeavesPinned(result) {
         if (!result) return false;
@@ -958,7 +1376,7 @@
     }
 
     // ============================================================
-    // F9 — copy pinned
+    // F9 COPY PINNED
     // ============================================================
     function copyPinnedToClipboard() {
         var pinned = mistakeLog.filter(function(e) { return e.status === "pinned"; });
@@ -1038,9 +1456,9 @@
         return keys;
     }
 
-    // #13 — review-count = pending + pinned
     function updateLogBadges() {
         var counts = computeCounts();
+        // #13 — review-count = pending + pinned
         document.getElementById('review-count').innerText = counts.pending + counts.pinned;
         document.getElementById('count-known').innerText = counts.known;
         document.getElementById('count-active').innerText = counts.active;
@@ -1086,33 +1504,11 @@
         }
     }
 
-    function updateStreakEmoji() {
-        var el = document.getElementById('streak-emoji');
-        if (!el) return;
-        if (currentStreak >= 15) el.innerHTML = "👑";
-        else if (currentStreak >= 10) el.innerHTML = "🥷";
-        else if (currentStreak >= 6) el.innerHTML = "🔥";
-        else if (currentStreak >= 3) el.innerHTML = "⚡";
-        else el.innerHTML = "🐣";
-    }
-
-    // #12 — no updatePlayModePill() call
-    function updateScoreboard() {
-        document.getElementById('score-correct').innerText = totalCorrect;
-        document.getElementById('score-total').innerText = totalQuestions;
-        document.getElementById('score-streak').innerText = currentStreak;
-        var counts = computeCounts();
-        document.getElementById('score-known').innerText = counts.known;
-        document.getElementById('score-known-total').innerText = counts.total;
-        document.getElementById('score-filtered').innerText = counts.total;
-        updateStreakEmoji();
-        updateFilterStatusLine();
-    }
-
     // ============================================================
     // STATE
     // ============================================================
     function saveState() {
+        if (isLoadingState) return;
         try {
             var sizeSel = document.getElementById('deck-size-selector');
             var isolateSel = document.getElementById('verb-isolate-selector');
@@ -1138,19 +1534,28 @@
                 guideTab: guideTab,
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
-                // #4 — structural full-deck size
+                // #4 — fixed full-deck size, not filter-dependent
                 cardUniverseTotal: masterDeck.length,
-                mistakes: mistakeLog
+                mistakes: mistakeLog,
+                cardHistory: cardHistory,
+                purpleAccents: purpleAccents
             };
             localStorage.setItem('por_clitics_state', JSON.stringify(state));
         } catch (e) {}
     }
 
     function loadState() {
+        isLoadingState = true;
+        var raw = null, state;
         try {
-            var raw = localStorage.getItem('por_clitics_state');
+            raw = localStorage.getItem('por_clitics_state');
             if (!raw) return;
-            var state = JSON.parse(raw);
+            state = JSON.parse(raw);
+            if (state.knownCards) knownCards = state.knownCards;
+            if (state.stats) { totalCorrect = state.stats.correct || 0; totalQuestions = state.stats.total || 0; currentStreak = state.stats.streak || 0; }
+            if (Array.isArray(state.mistakes)) { mistakeLog = state.mistakes; migrateLog(); }
+            if (state.cardHistory) cardHistory = state.cardHistory;
+            if (typeof state.purpleAccents === 'boolean') { purpleAccents = state.purpleAccents; applyPurple(); }
 
             if (state.direction === 'production' || state.direction === 'comprehension') {
                 currentQuizDirection = state.direction;
@@ -1217,7 +1622,6 @@
                 var aps = document.getElementById('auto-pin-selector');
                 if (aps) aps.value = String(autoPinThreshold);
             }
-            // F7 — load pinnedInRotation
             if (typeof state.pinnedInRotation !== 'undefined') {
                 pinnedInRotation = state.pinnedInRotation;
                 var chkPin = document.getElementById('chk-opt-pinned-in-rotation');
@@ -1245,19 +1649,16 @@
                 document.querySelectorAll('.review-tab').forEach(function(b) { b.classList.toggle('active', b.dataset.bucket === reviewTab); });
             }
             if (state.guideTab === "user" || state.guideTab === "ref") setGuideTab(state.guideTab);
-            if (state.stats) {
-                totalCorrect = state.stats.correct || 0;
-                totalQuestions = state.stats.total || 0;
-                currentStreak = state.stats.streak || 0;
-            }
-            // #6 — migrate existing log
-            if (Array.isArray(state.mistakes)) { mistakeLog = state.mistakes; migrateLog(); }
-
+            var ids = {}; masterDeck.forEach(function(c) { ids[c.id] = true; });
+            Object.keys(knownCards).forEach(function(k) { if (!ids[k]) delete knownCards[k]; });
+            mistakeLog = mistakeLog.filter(function(e) { return ids[e.cardId || e.key]; });
             updateScoreboard();
             updateLogBadges();
             updatePlayModePill();
             updateAutoPinHint();
-        } catch (e) {}
+        } catch (e) {
+            try { if (raw && !state) localStorage.setItem('por_clitics_state_unreadable', raw); } catch (e2) {}
+        } finally { isLoadingState = false; }
     }
 
     // ============================================================
@@ -1335,17 +1736,6 @@
         }
     }
 
-    function getTrapLabels(card) {
-        if (!card.traps) return "";
-        var labels = [];
-        if (card.traps.indexOf("allomorph") !== -1) labels.push("allomorph");
-        if (card.traps.indexOf("stressed-imperative") !== -1) labels.push("stressed-vowel");
-        if (card.traps.indexOf("contraction") !== -1) labels.push("contraction");
-        if (card.traps.indexOf("mesoclisis") !== -1) labels.push("mesoclisis");
-        if (card.traps.indexOf("dual-placement") !== -1) labels.push("dual-placement");
-        return labels.join(" · ");
-    }
-
     function updateProductionMethod(method) {
         productionMethod = method;
         document.getElementById('lbl-method-type').classList.toggle('selected', method === 'type');
@@ -1387,7 +1777,7 @@
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
         try { localStorage.removeItem('por_clitics_state'); } catch (e) {}
         totalCorrect = 0; totalQuestions = 0; currentStreak = 0;
-        mistakeLog = []; knownCards = {};
+        mistakeLog = []; knownCards = {}; cardHistory = {}; purpleAccents = true; applyPurple();
         reviewTab = "pending"; guideTab = "user";
         knownMode = "adaptive"; playMode = false; autoPinThreshold = 3;
         pinnedInRotation = true;
@@ -1396,7 +1786,7 @@
         productionMethod = "type";
         comprehensionMethod = "type";
         comprehensionPromptMode = "reading";
-        selectedCats = { direct: true, indirect: true, contractions: true, mesoclisis: true, modal: true };
+        selectedCats = { direct: true, indirect: true, modal: true, gerund: true };
 
         Object.keys(selectedCats).forEach(function(k) {
             document.getElementById('chk-cat-' + k).checked = true;
@@ -1432,7 +1822,6 @@
         document.getElementById('lbl-comp-mode-reading').classList.add('selected');
         document.getElementById('lbl-comp-mode-listening').classList.remove('selected');
         document.getElementById('lbl-comp-mode-both').classList.remove('selected');
-        // F7 — reset pinned rotation desync
         document.getElementById('chk-opt-pinned-in-rotation').checked = true;
         document.getElementById('lbl-opt-pinned-in-rotation').classList.add('selected');
         document.getElementById('card-set-selector').value = "all";
@@ -1505,9 +1894,12 @@
         var btn = document.getElementById('drawer-toggle-btn');
         if (drawer) drawer.style.display = "block";
         if (btn) btn.innerText = "Close Options ▴";
+
         setTimeout(function() {
             var drawer = document.getElementById('settings-drawer');
-            if (drawer) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (drawer) {
+                drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }, 100);
     }
 
@@ -1592,6 +1984,7 @@
         if (sessionStarted) return;
         if (currentSessionDeck.length === 0) return;
         sessionStarted = true;
+        collapseHeaderShutter();
         document.getElementById('start-btn-container').style.display = "none";
         applyPanelVisibility();
         updateDrillPill();
@@ -1688,6 +2081,7 @@
             var t = currentSessionDeck[i]; currentSessionDeck[i] = currentSessionDeck[j]; currentSessionDeck[j] = t;
         }
 
+        if (knownMode === 'sweep') currentSessionDeck = weightedShuffle(currentSessionDeck);
         var sizeSel = document.getElementById('deck-size-selector');
         var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 10;
         if (currentSessionDeck.length > maxDeckSize) currentSessionDeck = currentSessionDeck.slice(0, maxDeckSize);
@@ -1718,7 +2112,6 @@
         return null;
     }
 
-    // #11 — lowercased voice lookup
     function speakLogEntry(entryIndex) {
         var entry = mistakeLog[entryIndex];
         if (!entry) return;
@@ -1728,16 +2121,7 @@
         var utter = new SpeechSynthesisUtterance(form);
         utter.lang = 'pt-PT';
         utter.rate = 0.85;
-        var voices = window.speechSynthesis.getVoices();
-        var googlePt = voices.find(function(v) {
-            return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('pt');
-        });
-        if (!googlePt) {
-            googlePt = voices.find(function(v) { return v.lang.toLowerCase().startsWith('pt'); });
-        }
-        if (googlePt) utter.voice = googlePt;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utter);
+        speakNow(utter);
     }
 
     function drillFromLog(bucket) {
@@ -1807,8 +2191,8 @@
         var pBox = document.getElementById('progress-box');
         if (activeCardIndex >= coreDeckOriginalCount && activeCardIndex < currentSessionDeck.length) {
             if (pBox) pBox.className = "score-item review-phase-text";
-            document.getElementById('review-status-label').innerText = " 🔄 Reviewing Misses";
-        } else if (activeCardIndex === 0) {
+            document.getElementById('review-status-label').innerText = " 🔄 Review";
+        } else {
             if (pBox) pBox.className = "score-item";
             document.getElementById('review-status-label').innerText = "";
         }
@@ -1829,14 +2213,11 @@
         var catBadge = document.getElementById('category-badge');
         var speakBtn = document.getElementById('speak-btn');
 
-        var catLabels = {
-            direct: "Direct", indirect: "Indirect",
-            contractions: "Contraction", mesoclisis: "Mesoclisis", modal: "Modal"
-        };
+        var catLabels = { direct: "Direct", indirect: "Indirect", contractions: "Contraction", mesoclisis: "Mesoclisis", modal: "Modal" };
         var catText = catLabels[currentCard.category] || "";
-        if (currentCard.form && currentCard.form.indexOf('imp') !== -1) catText += " · tu";
-        if (currentCard.form === 'meso-fut') catText += " · fut";
-        if (currentCard.form === 'meso-cond') catText += " · cond";
+        if (/imp/.test(currentCard.form)) {
+            catText += " · tu";
+        }
         catBadge.innerText = catText;
         catBadge.style.display = "inline-block";
 
@@ -1887,7 +2268,6 @@
         document.getElementById('user-input').placeholder = (currentQuizDirection === 'production')
             ? "Type the Portuguese form..."
             : "Type the English meaning...";
-
         applyPanelVisibility();
 
         if (currentQuizDirection === 'comprehension' &&
@@ -1907,36 +2287,27 @@
             } else {
                 var actionBtn = document.getElementById('btn-reveal-container');
                 if (actionBtn && actionBtn.style.display !== 'none') {
-                    actionBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
                 }
             }
         }, 50);
     }
 
-    // #11 — lowercased voice lookup
+
     function speakCurrentAnswer() {
         if (!currentCard) return;
-        window.speechSynthesis.cancel();
         var firstForm = currentCard.answers[0];
         var utter = new SpeechSynthesisUtterance(firstForm);
         utter.lang = 'pt-PT';
         utter.rate = 0.85;
-        var voices = window.speechSynthesis.getVoices();
-        var googlePt = voices.find(function(v) {
-            return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('pt');
-        });
-        if (!googlePt) {
-            googlePt = voices.find(function(v) { return v.lang.toLowerCase().startsWith('pt'); });
-        }
-        if (googlePt) utter.voice = googlePt;
-        window.speechSynthesis.speak(utter);
+        speakNow(utter);
     }
 
     // ============================================================
     // ANSWER CHECKING
     // ============================================================
     function isCorrectAnswer(userInput, card, direction) {
-        var norm = normaliseAnswer(userInput);
+        var norm = normaliseAnswer(userInput.replace(/’/g, "'"));
         if (direction === 'production') {
             for (var i = 0; i < card.answers.length; i++) {
                 if (norm === normaliseAnswer(card.answers[i])) return true;
@@ -1944,6 +2315,7 @@
             return false;
         } else {
             var bases = [card.english];
+            if (norm === normaliseAnswer(card.english)) return true;
             var noQual = card.english.replace(/\s*\([^)]+\)/g, '').trim();
             if (noQual !== card.english) bases.push(noQual);
             var candidates = [];
@@ -1956,6 +2328,8 @@
             return false;
         }
     }
+
+    function getTrapLabels(card) { return (card.traps || []).join(" · "); }
 
     function buildTrapNote(card) {
         var notes = [];
@@ -1973,14 +2347,19 @@
                 notes.push("Mesoclisis: clitic sits inside future/conditional verb");
             }
             if (card.traps.indexOf("dual-placement") !== -1) {
-                notes.push("Both placements valid: attached or preposed");
+                notes.push("Both placements valid");
             }
         }
+        if (card.category === "direct" && (card.cluster === "a" || card.cluster === "as")) {
+            var alt = (card.cluster === "a") ? "her" : "them (people)";
+            notes.push("Also covers " + alt + " — same pronoun for people and things");
+        }
         if (notes.length === 0) return "";
-        return '<br><small style="color:var(--warning);">💡 ' + notes.join(" · ") + '</small>';
+        return '<br><small style="color:var(--warning);">💡 ' + notes.join(' · ') + '</small>';
     }
 
     function checkAnswer() {
+        if (sessionComplete || !sessionStarted) return;
         var inputField = document.getElementById('user-input');
         var userInput = inputField.value.trim();
         if (userInput === "") return;
@@ -1992,6 +2371,7 @@
         document.getElementById('submit-btn').disabled = true;
         inputField.disabled = true;
 
+        var snap = captureUndoSnapshot();
         totalQuestions++;
         sessionTotal++;
 
@@ -2000,7 +2380,7 @@
         userActionHistory.push({
             streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
             activeCardIndexBefore: activeCardIndex, wasCardPushed: !isCorrect,
-            cardObjectSnapshot: currentCard
+            cardObjectSnapshot: currentCard, snap: snap
         });
 
         if (isCorrect) {
@@ -2012,7 +2392,6 @@
         }
 
         var logResult = handleLogUpdate(currentCard, isCorrect, userInput);
-        // F8 — inline unpin wiring
         var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
 
         var answerLine;
@@ -2025,7 +2404,7 @@
 
         var youTypedLine = "";
         if (!isCorrect) {
-            youTypedLine = "<br><small style=\"color:var(--text-muted);\">You typed: \"" + userInput + "\"</small>";
+            youTypedLine = "<br><small style=\"color:var(--text-muted);\">You typed: \"" + escapeHtml(userInput) + "\"</small>";
         }
 
         var speakIconFb = ' <span style="cursor:pointer; opacity:0.85;" onclick="speakCurrentAnswer();" title="Hear the answer">🔊</span>';
@@ -2055,7 +2434,9 @@
 
         setTimeout(function() {
             var nextBtn = document.getElementById('next-btn');
-            if (nextBtn) nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (nextBtn) {
+                nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }, 100);
 
         updateDrillPill();
@@ -2090,6 +2471,7 @@
     }
 
     function assessHonour(isCorrect) {
+        var snap = captureUndoSnapshot();
         totalQuestions++;
         sessionTotal++;
 
@@ -2100,7 +2482,7 @@
         userActionHistory.push({
             streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
             activeCardIndexBefore: activeCardIndex, wasCardPushed: !isCorrect,
-            cardObjectSnapshot: currentCard
+            cardObjectSnapshot: currentCard, snap: snap
         });
 
         if (isCorrect) {
@@ -2112,17 +2494,17 @@
         }
 
         var logResult = handleLogUpdate(currentCard, isCorrect, isCorrect ? "" : "[Honour System Miss]");
-        // F8 — inline unpin wiring
         var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
+
         var trapNote = buildTrapNote(currentCard);
 
         var speakIconFb = ' <span style="cursor:pointer; opacity:0.85;" onclick="speakCurrentAnswer();" title="Hear the answer">🔊</span>';
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + speakIconFb + "<br>" + currentCard.display + " = " + currentCard.english + "." + trapNote + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + speakIconFb + trapNote + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + speakIconFb + "<br>" + currentCard.display + " = " + currentCard.english + "." + trapNote + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + speakIconFb + trapNote + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(currentCard);
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
@@ -2140,17 +2522,31 @@
 
         setTimeout(function() {
             var nextBtn = document.getElementById('next-btn');
-            if (nextBtn) nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (nextBtn) {
+                nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }, 100);
 
         updateDrillPill();
         saveState();
     }
 
-    // #1 — full completion tear-down in executeUndoAction
+    // #12 — updatePlayModePill() removed
+    function updateScoreboard() {
+        document.getElementById('score-correct').innerText = totalCorrect;
+        document.getElementById('score-total').innerText = totalQuestions;
+        document.getElementById('score-streak').innerText = currentStreak;
+        var counts = computeCounts();
+        document.getElementById('score-known').innerText = counts.known;
+        document.getElementById('score-known-total').innerText = counts.total;
+        document.getElementById('score-filtered').innerText = counts.total;
+        updateStreakEmoji();
+        updateFilterStatusLine();
+    }
+
+    // #1 — completion tear-down added
     function executeUndoAction() {
         if (userActionHistory.length === 0) return;
-
         if (sessionComplete) {
             sessionComplete = false;
             sessionStarted = true;
@@ -2160,9 +2556,8 @@
             var nextBtnEl = document.getElementById('next-btn');
             if (nextBtnEl) nextBtnEl.style.display = "";
             var shutterEl = document.getElementById('shutter-header-area');
-            if (shutterEl) shutterEl.classList.remove('collapsed');
+            if (shutterEl) shutterEl.classList.add('collapsed');
         }
-
         var prev = userActionHistory.pop();
         currentStreak = prev.streakBefore;
         totalCorrect = prev.correctBefore;
@@ -2172,18 +2567,21 @@
             currentSessionDeck.pop();
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
-        updateScoreboard();
-        generateQuestion();
-        saveState();
+        restoreUndoSnapshot(prev.snap);
+        updateScoreboard(); generateQuestion(); saveState();
     }
 
-    // F13 — isPerfect branch with universe = 252
+    // ============================================================
+    // COMPLETION (F13 — perfect-deck branch added)
+    // ============================================================
     function triggerCompletionState() {
+        ['panel-read-mode','panel-write-mode'].forEach(function(i) { var p = document.getElementById(i); if (p) p.classList.add('hidden-during-feedback'); });
         sessionComplete = true;
         sessionStarted = false;
         var accuracy = sessionTotal > 0 ? Math.round(sessionCorrect / sessionTotal * 100) : 0;
         var remainingPending = mistakeLog.filter(function(e) { return e.status === "pending"; }).length;
 
+        // F13 — formula-based perfect check, universe = masterDeck.length
         var universeTotal = masterDeck.length;
         var knownCount = Object.keys(knownCards).length;
         var isPerfect = (knownCount === universeTotal) && mistakeLog.length === 0;
@@ -2202,7 +2600,7 @@
         feedbackMessage.className = "feedback correct-box";
 
         if (isPerfect) {
-            prompt.innerHTML = "👑 MAESTRIA TOTAL! 💪";
+            prompt.innerHTML = "👑 ¡MAESTRÍA TOTAL! 💪";
             prompt.style.color = "var(--success)";
             prompt.style.fontSize = "1.6rem";
             prompt.style.fontFamily = "-apple-system, sans-serif";
@@ -2236,7 +2634,7 @@
             return;
         }
 
-        prompt.innerHTML = "🎉 Parabéns!";
+        prompt.innerHTML = "🎉 ¡Perfecto!";
         prompt.style.color = "var(--success)";
         prompt.style.fontSize = "2rem";
         prompt.style.fontFamily = "-apple-system, sans-serif";
@@ -2292,7 +2690,20 @@
         initSessionDeck();
     }
 
-    function handleNextWorkflow() { generateQuestion(); }
+    function handleNextWorkflow() {
+        generateQuestion();
+    }
+
+    function updateStreakEmoji() {
+        var el = document.getElementById('streak-emoji');
+        if (!el) return;
+        if (currentStreak >= 15) el.innerHTML = "👑";
+        else if (currentStreak >= 10) el.innerHTML = "🥷";
+        else if (currentStreak >= 6) el.innerHTML = "🔥";
+        else if (currentStreak >= 3) el.innerHTML = "⚡";
+        else el.innerHTML = "🐣";
+    }
+
     // ============================================================
     // REVIEWS
     // ============================================================
@@ -2312,7 +2723,7 @@
         if (reviewTab === "known") {
             if (counts.known === 0) {
                 headerEl.className = "review-empty";
-                headerEl.innerHTML = "💚 <strong>No known cards yet.</strong><br>Answer cards correctly to graduate them here. They won't reappear in Adaptive sessions.";
+                headerEl.innerHTML = "💚 <strong>No known cards yet.</strong><br>Answer cards correctly to graduate them here.";
                 container.innerHTML = "";
                 updateReviewActions(0);
                 return;
@@ -2323,18 +2734,17 @@
             updateReviewActions(counts.known);
             return;
         }
-
         if (reviewTab === "active") {
             if (counts.active === 0) {
                 headerEl.className = "review-empty";
-                headerEl.innerHTML = "⚪ <strong>No active cards under current filters.</strong><br>Every card is either known, pending, or pinned.";
+                headerEl.innerHTML = "⚪ <strong>No active cards under current filters.</strong>";
                 container.innerHTML = "";
                 updateReviewActions(0);
                 return;
             }
             var pct = counts.total > 0 ? Math.round((counts.known / counts.total) * 100) : 0;
             headerEl.className = "review-header";
-            headerEl.innerHTML = "⚪ <strong>" + counts.active + " cards still learning</strong> under current filters.<br>These appear in your general rotation. Pass one on first attempt to graduate it to Known.";
+            headerEl.innerHTML = "⚪ <strong>" + counts.active + " cards still learning</strong> under current filters.";
             container.innerHTML =
                 '<div class="big-stat">' + counts.active + '</div>' +
                 '<div style="text-align:center; color:var(--text-muted); font-size:0.75rem;">' + counts.known + ' / ' + counts.total + ' mastered (' + pct + '%)</div>' +
@@ -2342,7 +2752,6 @@
             updateReviewActions(counts.active);
             return;
         }
-
         if (reviewTab === "pending") {
             var pendingEntries = mistakeLog.filter(function(e) { return e.status === "pending"; });
             if (pendingEntries.length === 0) {
@@ -2353,12 +2762,11 @@
                 return;
             }
             headerEl.className = "review-header";
-            headerEl.innerHTML = "🟡 <strong>" + pendingEntries.length + " cards you've recently missed.</strong><br>Correct one on first attempt to return it to Active. Miss the same card " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(never auto-pin)") + " and it auto-pins.<br><em>⚠️ Pending cards appear only occasionally in the general rotation — use <strong>Drill Pending</strong> below to focus on them.</em>";
+            headerEl.innerHTML = "🟡 <strong>" + pendingEntries.length + " cards you've recently missed.</strong><br>Correct one on first attempt to return it to Active. Miss the same card " + (autoPinThreshold > 0 ? autoPinThreshold + " times" : "(never auto-pin)") + " and it auto-pins.";
             renderLogTable(container, pendingEntries, 'pending');
             updateReviewActions(pendingEntries.length);
             return;
         }
-
         if (reviewTab === "pinned") {
             var pinnedEntries = mistakeLog.filter(function(e) { return e.status === "pinned"; });
             if (pinnedEntries.length === 0) {
@@ -2380,7 +2788,7 @@
     function renderLogTable(container, entries, bucket) {
         var actionHeader = "";
         if (bucket === 'pending' && entries.length > 1) {
-            actionHeader = "<button class='pin-all-btn' title='Move all pending to Pinned' onclick='pinAllPending()'>📌 All</button>";
+            actionHeader = "<button class='pin-all-btn' onclick='pinAllPending()'>📌 All</button>";
         }
         var html = "<table class='ref-table review-table'><tr><th>Prompt</th><th>Correct</th><th>Last wrong</th><th>Fails</th><th>" + actionHeader + "</th></tr>";
         for (var i = 0; i < entries.length; i++) {
@@ -2388,18 +2796,18 @@
             var entryIndex = mistakeLog.indexOf(item);
             var isPinned = item.status === "pinned";
             html += "<tr>";
-            html += "<td class='prompt-cell'>" + item.english + "</td>";
-            html += "<td class='correct-cell'>" + item.display + "</td>";
-            html += "<td class='wrong-cell'>" + item.yours + "</td>";
+            html += "<td class='prompt-cell'>" + escapeHtml(item.english) + "</td>";
+            html += "<td class='correct-cell'>" + escapeHtml(item.display) + "</td>";
+            html += "<td class='wrong-cell'>" + escapeHtml(item.yours) + "</td>";
             html += "<td class='fail-cell'>" + (item.failCount > 1 ? "×" + item.failCount : "") + "</td>";
             html += "<td class='actions-cell'>";
-            html += "<button onclick='speakLogEntry(" + entryIndex + ")' title='Hear answer'>🔊</button>";
+            html += "<button onclick='speakLogEntry(" + entryIndex + ")'>🔊</button>";
             if (isPinned) {
                 html += "<button onclick='unpinToActive(" + entryIndex + ")' title='Unpin → Active'>📤</button>";
                 html += "<button onclick='unpinToKnown(" + entryIndex + ")' title='Unpin & Mark Known'>✅</button>";
             } else {
-                html += "<button onclick='togglePin(" + entryIndex + ")' title='Pin (permanent drill)'>📍</button>";
-                html += "<button onclick='deleteEntry(" + entryIndex + ")' title='Clear (→ Active)'>✖</button>";
+                html += "<button onclick='togglePin(" + entryIndex + ")'>📍</button>";
+                html += "<button onclick='deleteEntry(" + entryIndex + ")'>✖</button>";
             }
             html += "</td></tr>";
         }
@@ -2407,7 +2815,7 @@
         container.innerHTML = html;
     }
 
-    // F6/F9 — button visibility and label rules
+    // F6/F9 — button visibility rules
     function updateReviewActions(count) {
         var drillBtn = document.getElementById('drill-bucket-btn');
         var clearBtn = document.getElementById('clear-bucket-btn');
@@ -2417,10 +2825,7 @@
         if (knownClearBtn) knownClearBtn.style.display = (reviewTab === "pinned") ? "inline-block" : "none";
         if (copyBtn) {
             copyBtn.style.display = (reviewTab === "pinned") ? "inline-block" : "none";
-            if (reviewTab === "pinned") {
-                copyBtn.innerText = "📋 Copy (" + count + ")";
-                copyBtn.disabled = count === 0;
-            }
+            if (reviewTab === "pinned") { copyBtn.innerText = "📋 Copy (" + count + ")"; copyBtn.disabled = count === 0; }
         }
 
         if (reviewTab === "active") {
@@ -2434,25 +2839,19 @@
             return;
         }
         var bucketLabels = { pending: "Pending", pinned: "Pinned" };
-        if (drillBtn) {
-            drillBtn.innerText = "🎯 Drill " + bucketLabels[reviewTab] + " (" + count + ")";
-            drillBtn.disabled = count === 0;
-        }
+        if (drillBtn) { drillBtn.innerText = "🎯 Drill " + bucketLabels[reviewTab] + " (" + count + ")"; drillBtn.disabled = count === 0; }
         if (clearBtn) {
             if (reviewTab === "pinned") clearBtn.innerText = "📤 Clear → Active (" + count + ")";
             else clearBtn.innerText = "🗑️ Clear " + bucketLabels[reviewTab] + " (" + count + ")";
             clearBtn.disabled = count === 0;
         }
-        if (knownClearBtn && reviewTab === "pinned") {
-            knownClearBtn.innerText = "✅ Clear → Known (" + count + ")";
-            knownClearBtn.disabled = count === 0;
-        }
+        if (knownClearBtn && reviewTab === "pinned") { knownClearBtn.innerText = "✅ Clear → Known (" + count + ")"; knownClearBtn.disabled = count === 0; }
     }
 
     function pinAllPending() {
         var pendingEntries = mistakeLog.filter(function(e) { return e.status === "pending"; });
         if (pendingEntries.length === 0) return;
-        if (!confirm("Move all " + pendingEntries.length + " pending cards to Pinned? You can unpin them individually from the Pinned tab.")) return;
+        if (!confirm("Move all " + pendingEntries.length + " pending cards to Pinned?")) return;
         for (var i = 0; i < pendingEntries.length; i++) pendingEntries[i].status = "pinned";
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
@@ -2465,7 +2864,7 @@
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
 
-    // F6 — unpin to Active
+    // F6 — new unpin helpers
     function unpinToActive(entryIndex) {
         var e = mistakeLog[entryIndex];
         if (!e || e.status !== "pinned") return;
@@ -2473,7 +2872,6 @@
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
 
-    // F6 — unpin straight to Known
     function unpinToKnown(entryIndex) {
         var e = mistakeLog[entryIndex];
         if (!e || e.status !== "pinned") return;
@@ -2482,7 +2880,6 @@
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
 
-    // F6 — bulk Clear → Known
     function clearPinnedToKnown() {
         var pinnedEntries = mistakeLog.filter(function(e) { return e.status === "pinned"; });
         if (pinnedEntries.length === 0) return;
@@ -2517,13 +2914,14 @@
         var filtered = mistakeLog.filter(function(e) { return e.status === reviewTab; });
         if (filtered.length === 0) return;
         var label = reviewTab.charAt(0).toUpperCase() + reviewTab.slice(1);
-        if (!confirm("Clear all " + filtered.length + " " + label + " entries? They'll return to Active and resurface in future sessions.")) return;
+        if (!confirm("Clear all " + filtered.length + " " + label + " entries?")) return;
         for (var i = 0; i < filtered.length; i++) {
             var idx = mistakeLog.indexOf(filtered[i]);
             if (idx >= 0) mistakeLog.splice(idx, 1);
         }
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
+
     // ============================================================
     // KEYBOARD
     // ============================================================
@@ -2534,11 +2932,11 @@
         var isQuizView = document.getElementById('view-quiz').style.display !== 'none';
 
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
-            event.preventDefault();
-            executeUndoAction();
+            if (isQuizView && !(isTyping && !isFeedbackOpen)) { event.preventDefault(); executeUndoAction(); }
             return;
         }
         if (!isQuizView) return;
+        if (event.target && event.target.closest && event.target.closest('#settings-drawer')) return;
         if (!sessionStarted && !sessionComplete) {
             if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
                 event.preventDefault();
@@ -2572,22 +2970,26 @@
         }
     });
 
-    // #2 — single touchstart + single touchend pair (no duplicate blocks)
+    // --- SWIPE GESTURE SUPPORT (#2: single block, no dedupe needed) ---
     var touchStartX = 0;
     var touchStartY = 0;
+    var touchIgnored = false;
 
     document.addEventListener('touchstart', function(e) {
         touchStartX = e.changedTouches[0].screenX;
         touchStartY = e.changedTouches[0].screenY;
+        touchIgnored = !!(e.target && e.target.closest && e.target.closest('#settings-drawer, table, input, select, textarea'));
     }, { passive: true });
 
     document.addEventListener('touchend', function(e) {
+        if (touchIgnored || document.getElementById('view-quiz').style.display === 'none') return;
         var touchEndX = e.changedTouches[0].screenX;
         var touchEndY = e.changedTouches[0].screenY;
         var xDiff = touchEndX - touchStartX;
         var yDiff = touchEndY - touchStartY;
 
         if (Math.abs(xDiff) > 70 && Math.abs(xDiff) > Math.abs(yDiff)) {
+
             var isFeedbackOpen = document.getElementById('feedback-container').style.display === 'block';
             var isHonourOpen = document.getElementById('honour-system-controls').style.display === 'flex';
             var isTyping = (document.activeElement && document.activeElement.tagName === "INPUT");
@@ -2614,16 +3016,20 @@
                 }
             } else {
                 if (!sessionStarted || sessionComplete) return;
-                if (isTyping && !isFeedbackOpen) { document.getElementById('user-input').value = ""; return; }
-                if (isFeedbackOpen) { executeUndoAction(); }
-                else if (isHonourOpen) { assessHonour(false); }
+                if (isTyping && !isFeedbackOpen) {
+                    document.getElementById('user-input').value = "";
+                    return;
+                }
+                if (isFeedbackOpen) {
+                    executeUndoAction();
+                } else if (isHonourOpen) {
+                    assessHonour(false);
+                }
             }
         }
     }, { passive: true });
 
-    // ============================================================
-    // INIT
-    // ============================================================
+
     window.onload = function() {
         auditCharacters();
         populateVerbSelector();
