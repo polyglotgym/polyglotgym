@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spanish Numbers (v5)</title>
+    <title>Spanish Numbers</title>
     <style>
         :root {
             --bg-color: #0c090a;
@@ -326,7 +326,7 @@
             <option value="9999" id="deck-size-full-option">All selected cards (109)</option>
         </select>
 
-        <div class="settings-section-header">Display</div><div class="row-grid"><label class="row-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()">Colour accented letters</label></div>
+        <div class="settings-section-header">Display</div><div class="grid-header-label">Number style:</div><div class="row-grid" style="grid-template-columns: repeat(2, 1fr);"><label class="row-label selected" id="lbl-num-en"><input type="radio" name="rad-num" id="chk-num-en" checked onchange="updateNumberStyle('en')">English 1,100</label><label class="row-label" id="lbl-num-local"><input type="radio" name="rad-num" id="chk-num-local" onchange="updateNumberStyle('local')">Spanish 1.100</label></div><div class="row-grid"><label class="row-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()">Colour accented letters</label></div>
         <div class="settings-section-header">Progress</div>
 
         <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
@@ -412,7 +412,6 @@
         </div>
         <div class="guide-scroll">
             <div id="guide-user-content" class="guide-body">
-<h3>New in this version</h3><p><strong>Filters:</strong> a card must match a picked Size and a picked Type. <strong>Listen:</strong> in Number → Words it appears after you answer. <strong>Undo</strong> fully reverses an answer, including piles. <strong>Full Sweep</strong> favours cards you have missed. <strong>Backup:</strong> Save and Restore are in Options. <strong>Accented letters</strong> are coloured (switch in Options).</p>
                 <h3 style="color: var(--accent); margin: 0 0 1rem 0; text-align: center; font-size: 1.15rem;">How to Use This App</h3>
 
                 <div class="guide-subsection" style="margin-top: 0;">What this is</div>
@@ -431,14 +430,14 @@
                 <div class="guide-pile"><span class="guide-pile-label">⚪ Active</span><span class="guide-pile-desc">Cards you're still working through. Appear in every drill. A card is Active if it's new <em>or</em> if you've failed it once and corrected it.</span></div>
                 <div class="guide-pile"><span class="guide-pile-label">🟡 Pending</span><span class="guide-pile-desc">Cards you've recently missed. Mixed into the general rotation but called out separately. Pin with 📍 or use <strong>📌 All</strong>. If you set the auto-pin threshold to 1 in Options, Pending is skipped entirely — every mistake goes straight to Pinned.</span></div>
                 <div class="guide-pile"><span class="guide-pile-label">🔴 Pinned</span><span class="guide-pile-desc">Your watchlist. Stays in rotation indefinitely. Auto-pin after 3 fails (adjustable). Retire individual cards with two row actions: <strong>📤</strong> returns to Active; <strong>✅</strong> retires straight to Known. Bulk buttons below the table apply the same two actions to every pinned card at once, and <strong>📋 Copy</strong> dumps the whole list to your clipboard.</span></div>
-                <div class="guide-pile"><span class="guide-pile-label">💚 Known</span><span class="guide-pile-desc">Mastered. Skipped in Adaptive mode. To review, switch to Full Sweep or Forget All.</span></div>
+                <div class="guide-pile"><span class="guide-pile-label">💚 Known</span><span class="guide-pile-desc">Mastered. Skipped in Adaptive mode. To review, switch to Full Sweep.</span></div>
 
                 <div class="guide-subsection">Pinned cards in rotation</div>
                 <p>By default, pinned cards appear in Adaptive sessions just like Active and Pending cards. If you'd rather complete the main deck without the watchlist taking up session slots, turn off <strong>Pinned cards in rotation</strong> in Options. Pinned cards will then be excluded from Adaptive sessions until you re-enable the toggle.</p>
                 <p><strong>Full Sweep is unaffected</strong> — it remains literally everything, pinned or not, so the toggle never hides a card from a check-up drill. Explicit drills (Drill Pinned, Drill All Reviews, or the Pinned-tab Drill) also ignore the toggle: they always draw what you asked for.</p>
                 <p><strong>⚠️ Caveat with auto-pin.</strong> If pinned rotation is off and auto-pin is enabled, wrong answers will silently disappear into the Pinned pile after the threshold. Watch the Reviews badge, or re-enable the toggle periodically.</p>
 
-                <div class="guide-section-header">Also worth knowing</div><p>Listen appears after you answer in Number → Words. Undo reverses the whole answer, including piles. Full Sweep shows missed cards sooner. Save and Restore backup are in Options. Accented letters are coloured (switch in Options).</p>
+                <div class="guide-section-header">Also worth knowing</div><p>Listen appears after you answer in Number → Words. Undo reverses the whole answer, including piles. Full Sweep shows missed cards sooner. Save and Restore backup are in Options. Accented letters are coloured (switch in Options).</p><p><strong>Swipes</strong> (drill screen only): swipe right to start, check, reveal or move on; swipe left to undo, or to mark incorrect when self-assessing. While you are typing, a right swipe does nothing and a left swipe clears the box.</p><p><strong>Lenient accents</strong> (the default) ignore accent marks, so dieciseis passes for dieciséis and millon for millón. Choose Strict in Options to require them.</p>
 <div class="guide-section-header">Card Sets</div>
 
                 <p>Pick buttons under Size and Type in Options. A card must match one picked button in each row.</p>
@@ -497,7 +496,7 @@
                 <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode), <strong>Ctrl+Z</strong> to undo the last answer.</p>
 
                 <div class="guide-subsection">Unpinning inline</div>
-                <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo does <em>not</em> re-pin the card (log changes aren't undone, by design).</p>
+                <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo reverses this too.</p>
 
                 <div class="guide-subsection">Copying the Pinned list</div>
                 <p>On the Pinned tab in Reviews, the <strong>📋 Copy</strong> button dumps the whole pinned list to your clipboard as tab-separated text (headers + one row per card: Number, Word, Last wrong, Fails). Paste into any spreadsheet for offline study.</p>
@@ -628,6 +627,7 @@
 var filters = { s0: true, s1: true, s2: true, s3: true, standard: true, tricky: true, years: true };
 var cardHistory = {};
 var purpleAccents = true;
+var numberStyle = 'en';
 var isLoadingState = false;
     var accentMode = "lenient";
     var autoSpeakSetting = true;
@@ -837,7 +837,21 @@ var isLoadingState = false;
     }
 
     function wordForm(card) { return numberToSpanish(card.n); }
-    function numberForm(card) { return card.year ? String(card.n) : card.n.toLocaleString(); }
+    function groupDigits(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, numberStyle === 'local' ? '.' : ','); }
+    function numberForm(card) { return card.year ? String(card.n) : groupDigits(card.n); }
+    function applyNumberStyle() {
+        ['en','local'].forEach(function(k) {
+            document.getElementById('chk-num-' + k).checked = numberStyle === k;
+            document.getElementById('lbl-num-' + k).classList.toggle('selected', numberStyle === k);
+        });
+        mistakeLog.forEach(function(e) { var c = buildCardFromEntry(e); if (c) e.prompt = numberForm(c); });
+    }
+    function updateNumberStyle(k) {
+        numberStyle = k; applyNumberStyle(); renderReviewList(); saveState();
+        if (!sessionStarted) return;
+        var el = document.getElementById('num-prompt-display'), t = el.innerText;
+        if (currentQuizDirection === 'production' && /^[\d.,]+$/.test(t)) el.innerText = numberForm(currentCard);
+    }
 
     function setFilters(on) {
         for (var k in filters) { filters[k] = on ? on.indexOf(k) !== -1 : true;
@@ -882,7 +896,7 @@ var isLoadingState = false;
             if (!e.status) e.status = "pending";
             if (!e.key) e.key = key;
             var c = buildCardFromEntry(e); if (c) e.prompt = numberForm(c);
-            if (!e.prompt) e.prompt = e.n.toLocaleString();
+            if (!e.prompt) e.prompt = groupDigits(e.n);
             if (!e.correct) e.correct = numberToSpanish(e.n);
             if (typeof e.yours !== 'string') e.yours = "";
             // Active entries are preserved (no skip)
@@ -1163,6 +1177,7 @@ var isLoadingState = false;
                 filters: filters,
                 cardHistory: cardHistory,
                 purpleAccents: purpleAccents,
+                numberStyle: numberStyle,
                 deckSize: sizeSel ? sizeSel.value : "10",
                 accentMode: accentMode,
                 autoSpeak: autoSpeakSetting,
@@ -1213,6 +1228,7 @@ var isLoadingState = false;
             }
             if (state.filters) setFilters(Object.keys(state.filters).filter(function(k) { return state.filters[k]; }));
             else if (state.cardSet && state.cardSet !== 'all') setFilters(['s0','s1','s2','s3', state.cardSet]);
+            if (state.numberStyle === 'en' || state.numberStyle === 'local') { numberStyle = state.numberStyle; applyNumberStyle(); }
             if (typeof state.purpleAccents === 'boolean') { purpleAccents = state.purpleAccents; applyPurple(); }
             if (state.deckSize) { var d = document.getElementById('deck-size-selector'); if (d) d.value = state.deckSize; }
             if (state.accentMode === 'strict' || state.accentMode === 'lenient') {
@@ -1899,6 +1915,7 @@ var isLoadingState = false;
     // ANSWER CHECKING
     // ============================================================
     function checkAnswer() {
+        if (sessionComplete || !sessionStarted) return;
         var inputField = document.getElementById('user-input');
         var userInput = inputField.value.trim();
         if (userInput === "") return;
@@ -2124,6 +2141,7 @@ var isLoadingState = false;
     function triggerCompletionState() {
         sessionComplete = true;
         sessionStarted = false;
+        ['panel-read-mode','panel-write-mode'].forEach(function(id) { var p = document.getElementById(id); if (p) p.classList.add('hidden-during-feedback'); });
 
         var accuracy = sessionTotal > 0 ? Math.round(sessionCorrect / sessionTotal * 100) : 0;
         var remainingPending = mistakeLog.filter(function(e) { return e.status === "pending"; }).length;
