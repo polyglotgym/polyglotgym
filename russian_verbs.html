@@ -213,7 +213,9 @@ body.ital .rl{font-style:italic;font-family:"Noto Serif",Georgia,serif}
             body:has(#shutter-header-area.collapsed) #start-btn-container,
             body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
         }
-body:not(.stress) .st{display:none}
+body.stress .stm{position:relative}
+body.stress .stm::after{content:"";position:absolute;left:52%;top:.08em;width:.07em;height:.24em;border-radius:1em;background:currentColor;transform:rotate(38deg);pointer-events:none}
+body.stress.ital .stm::after{left:62%}
 </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
@@ -3483,7 +3485,7 @@ list.forEach(function(t){var f=document.createDocumentFragment(),mark={};t.nodeV
 if(!/[А-Яа-яЁё]/.test(c))return f.appendChild(document.createTextNode(c));
 var s=document.createElement('span'),k=['rl'];
 [['fr','АКМТакмт'],['ff','ВНРСУХвнрсух'],['sh','Оо'],['sg','ЪЬъь'],['ye','Ее'],['ib','гдийт'],['is','лп'],['t','т']].forEach(function(g){if(g[1].indexOf(c)>-1)k.push(g[0])});
-s.className=k.join(' ');s.lang='ru';s.textContent=c;if(mark[n]){var a=document.createElement('span');a.className='st';a.textContent='\u0301';s.appendChild(a)}f.appendChild(s)});t.replaceWith(f)})}
+s.className=k.join(' ');s.lang='ru';s.textContent=c;if(mark[n])s.classList.add('stm');f.appendChild(s)});t.replaceWith(f)})}
 (function(){var p=document.getElementById('verb-prompt-display'),f=document.getElementById('feedback-message');
 function go(){wrapLetters(p);f.querySelectorAll('.ans').forEach(wrapLetters)}
 go();[p,f].forEach(function(el){new MutationObserver(go).observe(el,{childList:true,subtree:true,characterData:true})})})();
