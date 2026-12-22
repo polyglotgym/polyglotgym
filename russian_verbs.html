@@ -182,7 +182,39 @@
             .prompt-main { font-size: 1.8rem !important; }
         }
         .hidden-during-feedback { display: none !important; }
-    </style>
+    .text-input{min-width:0}
+body.done #panel-read-mode,body.done #panel-write-mode{display:none!important}
+body.ital .rl{font-style:italic;font-family:"Noto Serif",Georgia,serif}
+.col .fr,.col.e-friend .ye{color:#4ade80}
+.col .ff,.col.e-false .ye,.foc .ib{color:#fbbf24}
+.col .sh,.col.e-shifting .ye,.foc .is{color:#c084fc}
+.col .sg{color:#38bdf8}
+.col.ital .t{color:inherit}
+        html { scroll-padding-top: 4rem; }
+        .score-board-progress-row { position: sticky; top: 0; z-index: 20; background-color: #14121a; box-shadow: 0 6px 12px -6px rgba(0,0,0,0.8); padding-left: 2.6rem; padding-right: 2.6rem; }
+        /* v3: while the header is folded away (a drill is running), hide everything below the card */
+        body:has(#shutter-header-area.collapsed) #drawer-toggle-btn,
+        body:has(#shutter-header-area.collapsed) #filter-status-line,
+        body:has(#shutter-header-area.collapsed) #settings-drawer,
+        body:has(#shutter-header-area.collapsed) .portal-shortcut-bar,
+        body:has(#shutter-header-area.collapsed) footer { display: none !important; }
+        /* ...but bring the hub link and footer back on the finish screen */
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) .portal-shortcut-bar { display: flex !important; }
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) footer { display: block !important; }
+        /* v4: scoreboard folds away during a drill, so the Progress strip is the top of the page */
+        body:has(#shutter-header-area.collapsed) .score-board { display: none !important; }
+        body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radius: 0.5rem; border-top: 1px solid var(--border); }
+        /* v4: phone layout, buttons low (the typing box stays under the card so the keyboard doesn't cover it) */
+        @media (max-width: 550px) {
+            .quiz-stage { display: flex; flex-direction: column; }
+            .quiz-stage > * { flex-shrink: 0; }
+            body:has(#shutter-header-area.collapsed) .quiz-stage { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
+            body:has(#shutter-header-area.collapsed) #panel-write-mode,
+            body:has(#shutter-header-area.collapsed) #start-btn-container,
+            body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
+        }
+body:not(.stress) .st{display:none}
+</style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
 <body>
@@ -201,6 +233,7 @@
     </div>
 
     <div id="view-quiz">
+<div class="quiz-stage">
         <div class="score-board">
             <div class="score-item">Correct: <span id="score-correct">0</span></div>
             <div class="score-item">Checked: <span id="score-total">0</span></div>
@@ -234,7 +267,7 @@
 
         <div id="panel-read-mode">
             <div class="input-group">
-                <input type="text" class="text-input" id="user-input" placeholder="Type Cyrillic ending / translit / full form..." autocomplete="off" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
+                <input type="text" class="text-input" id="user-input" placeholder="Type your answer..." autocomplete="off" onkeydown="if(event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); checkAnswer(); }">
                 <button id="submit-btn" style="background-color: var(--accent); color: #0d0c10; font-weight: bold; border: none; border-radius: 0.5rem; padding: 0 1.5rem; cursor: pointer;" onclick="checkAnswer();">Check</button>
             </div>
         </div>
@@ -264,6 +297,7 @@
         </div>
     </div>
 
+</div>
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
     <div class="settings-drawer" id="settings-drawer">
@@ -343,6 +377,15 @@
             <label class="row-label selected" id="lbl-opt-auto-speak-inf"><input type="checkbox" id="chk-opt-auto-speak-inf" checked onchange="updateAutoSpeakInfinitive()">Auto-speak infinitive</label>
         </div>
 
+<div class="settings-section-header">Russian letters</div>
+<div class="row-grid">
+<label class="row-label"><input type="checkbox" id="d-col" onchange="setDisplay()">Colour Russian letters</label>
+<label class="row-label"><input type="checkbox" id="d-ital" onchange="setDisplay()">Italic view</label>
+<label class="row-label"><input type="checkbox" id="d-foc" onchange="setDisplay()">Colour letters that change in italic form</label>
+<label class="row-label"><input type="checkbox" id="d-st" onchange="setDisplay()">Stress marks</label>
+<label class="row-label"><input type="checkbox" id="f-tricky" onchange="this.parentNode.classList.toggle('selected',this.checked);initSessionDeck()">Tricky verbs only</label>
+</div>
+<p style="font-size:0.8rem;opacity:0.85"><span style="color:#4ade80">● friends</span> · <span style="color:#fbbf24">● false friends</span> · <span style="color:#c084fc">● shifting vowels О Е</span> · <span style="color:#38bdf8">● signs Ъ Ь</span><br>Italic-form colours: <span style="color:#fbbf24">г д и й т change a lot</span> · <span style="color:#c084fc">л п change slightly</span></p>
         <div class="settings-section-header">Session Piles</div>
 
         <div class="grid-header-label">Known Cards Mode:</div>
@@ -382,6 +425,8 @@
 
         <div class="settings-section-header">Progress</div>
 
+<input type="file" id="backup-file-input" accept=".json,application/json" style="display:none" onchange="restoreBackupFile(this.files[0])">
+<div class="row-grid"><button class="next-btn" onclick="saveBackup()">Save backup</button><button class="next-btn" onclick="var f=document.getElementById('backup-file-input');f.value='';f.click()">Restore backup</button></div>
         <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
     </div>
 
@@ -391,14 +436,14 @@
             <button class="guide-subtab-btn" id="guide-subtab-conj" onclick="setGuideTab('conj')">📚 Conjugation Tables</button>
         </div>
         <div class="guide-scroll">
-            <div id="guide-user-content" class="guide-body">
+            <div id="guide-user-content" class="guide-body"><p><strong>Keeping progress safe.</strong> In Options, Save backup downloads your progress to a file and Restore backup loads it again. Full Sweep shows cards you have often missed earlier in the session.</p><p><strong>Russian letters (in Options).</strong> Stress marks adds accents to the main answer; you don't need to type them. Tricky verbs only drills писать, написать, сказать, брать, взять, давать and дать, and switches off when the app is reopened. These apply to the main answer only. Colour Russian letters: friends АКМТ green, false friends ВНРСУХ amber, shifting vowels ОЕ violet, signs ЪЬ blue. Italic view shows the answer in italics. Colour letters that change in italic form: г д и й т amber, л п violet, with or without italics; it replaces the other colours.</p>
                 <h3 style="color: var(--accent); margin: 0 0 1rem 0; text-align: center; font-size: 1.15rem;">How to Use This App</h3>
 
                 <div class="guide-subsection" style="margin-top: 0;">What this is</div>
                 <p>A <strong>high-intensity drill tool</strong> for one thing: Russian verb conjugation — verbs, aspects, and the tense/mutation patterns that trip up learners.</p>
                 <p>Verb conjugation and aspect are the central problems in Russian. If you can't conjugate verbs quickly, your speech will falter. If you can't choose between imperfective and perfective, you'll never be properly understood — Russian speakers will know something is wrong even if the words are technically correct.</p>
                 <p>This app drills the <strong>12 core aspect pairs</strong> (24 verbs) across three tenses and six pronouns, with careful handling of the past-tense gender distinction, consonant mutations, and the perfective/imperfective future split.</p>
-                <p class="guide-tagline">Think of this app as like a metronome for verb conjugation.</p>
+                <p class="guide-tagline">Think of this app like a metronome for verb conjugation.</p>
 
                 <div class="guide-subsection">The four piles</div>
                 <p>The Reviews tab shows four piles. Each one has a purpose:</p>
@@ -443,7 +488,7 @@
 
                 <div class="guide-subsection">Cyrillic vs transliteration</div>
                 <p>Input accepts either. Typing <span class="cyr-txt">читаешь</span> or <span class="tr-txt">chitaesh'</span> or just the ending <span class="cyr-txt">-ешь</span> are all correct. Apostrophes for soft signs (<span class="tr-txt">'</span>) are optional. <span class="cyr-txt">ё</span> is normalised to <span class="cyr-txt">е</span> automatically.</p>
-                <p>The <strong>Script Display</strong> settings in the drill drawer control how the verb identifier appears in prompts. The answer feedback always shows both scripts regardless of these settings.</p>
+                <p>The <strong>Script Display</strong> settings in the drill drawer control how the verb identifier appears in prompts. The revealed or corrected answer shows both scripts regardless of these settings.</p>
 
                 <div class="guide-section-header">The Settings</div>
 
@@ -453,7 +498,7 @@
                 <div class="guide-subsection">Production vs acoustic</div>
                 <ul style="margin: 0.5rem 0 0.75rem 0; padding-left: 1.2rem;">
                     <li><strong>Production Lane</strong> — you see the English gloss and type the Russian form.</li>
-                    <li><strong>Acoustic Lane</strong> — you hear the Russian form and identify person, aspect, and tense.</li>
+                    <li><strong>Listening</strong> — you hear the Russian form and identify person, aspect, and tense.</li>
                 </ul>
                 <p>Progress tracking doesn't distinguish between the two. One mental form, one card. Play Mode lets you test without recording anything.</p>
 
@@ -536,14 +581,14 @@
                     <tr><td><span class="cyr-txt">писать</span><span class="tr-txt">pisat'</span></td><td>с → ш</td><td>Present: <span class="cyr-txt">пишу, пишешь...</span></td></tr>
                     <tr><td><span class="cyr-txt">сказать</span><span class="tr-txt">skazat'</span></td><td>з → ж</td><td>Future: <span class="cyr-txt">скажу, скажешь...</span></td></tr>
                     <tr><td><span class="cyr-txt">брать</span><span class="tr-txt">brat'</span></td><td>Inserted -ер-</td><td>Present: <span class="cyr-txt">беру, берёшь...</span></td></tr>
-                    <tr><td><span class="cyr-txt">взять</span><span class="tr-txt">vzyat'</span></td><td>Inserted -м- (sg)</td><td>Future: <span class="cyr-txt">возьму, возьмёшь...</span></td></tr>
+                    <tr><td><span class="cyr-txt">взять</span><span class="tr-txt">vzyat'</span></td><td>Inserted -м- (all future forms)</td><td>Future: <span class="cyr-txt">возьму, возьмёшь...</span></td></tr>
                     <tr><td><span class="cyr-txt">дать</span><span class="tr-txt">dat'</span></td><td>Irregular future</td><td><span class="cyr-txt">дам, дашь, даст, дадим, дадите, дадут</span></td></tr>
-                    <tr><td><span class="cyr-txt">давать</span><span class="tr-txt">davat'</span></td><td>Stress-shifted ё</td><td>Present: <span class="cyr-txt">даю, даёшь, даёт...</span></td></tr>
+                    <tr><td><span class="cyr-txt">давать</span><span class="tr-txt">davat'</span></td><td>Drops -ва-; stressed ending gives ё</td><td>Present: <span class="cyr-txt">даю, даёшь, даёт...</span></td></tr>
                 </table>
 
                 <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Notes</h3>
                 <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">
-                    <strong>Hush consonants</strong> (<span class="cyr-txt">ш, ж, ч, щ</span>) take <span class="cyr-txt">-у/-ут</span> instead of <span class="cyr-txt">-ю/-ют</span>.<br>
+                    <strong>-у/-ут endings</strong> replace <span class="cyr-txt">-ю/-ют</span> after many consonants, for example <span class="cyr-txt">беру, пишу, возьму</span>.<br>
                     <strong>Stress-shifted ё</strong> in forms like <span class="cyr-txt">берёшь</span>. Typing with or without ё both accepted.<br>
                     <strong>Perfective present:</strong> perfective verbs have no present tense — the "fut" forms shown are the simple future.<br>
                     <strong>Imperfective future:</strong> compound — forms of <span class="cyr-txt">быть</span> + infinitive (<span class="cyr-txt">буду читать</span>).
@@ -579,6 +624,13 @@
     <div class="terminal-label">R-App 01</div>
 </div>
 
+<script>
+// Some file viewers have no speech engine: carry on silently instead of crashing.
+if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel: function(){}, speak: function(){}, pause: function(){}, resume: function(){}, getVoices: function(){ return []; }, addEventListener: function(){} } });
+    window.SpeechSynthesisUtterance = function(){};
+}
+</script>
 <script>
     // ============================================================
     // GLOBALS
@@ -714,13 +766,13 @@
         { verb: "звонить", aspect: "impf", type: "c2", stem: "звон", trStem: "zvon", meaning: "to call (ongoing)", pair: "позвонить", english: { ing: "calling", past: "called", base: "call" }, paradigms: { pres: C2_PRES, past: PAST_I, fut: futCompound("звонить", "zvonit'") } },
         { verb: "позвонить", aspect: "perf", type: "c2", stem: "позвон", trStem: "pozvon", meaning: "to call (completed)", pair: "звонить", english: { past: "called", base: "call" }, paradigms: { pres: null, past: PAST_I, fut: C2_PRES } },
 
-        { verb: "смотреть", aspect: "impf", type: "c2", stem: "смотр", trStem: "smotr", meaning: "to watch", pair: "посмотреть", english: { ing: "watching", past: "watched", base: "watch" }, paradigms: { pres: C2_PRES, past: PAST_I, fut: futCompound("смотреть", "smotret'") } },
-        { verb: "посмотреть", aspect: "perf", type: "c2", stem: "посмотр", trStem: "posmotr", meaning: "to watch (completed)", pair: "смотреть", english: { past: "watched", base: "watch" }, paradigms: { pres: null, past: PAST_I, fut: C2_PRES } },
+        { verb: "смотреть", aspect: "impf", type: "c2", stem: "смотр", trStem: "smotr", pastStem: "смотре", trPastStem: "smotre", meaning: "to watch", pair: "посмотреть", english: { ing: "watching", past: "watched", base: "watch" }, paradigms: { pres: C2_PRES, past: PAST_REG, fut: futCompound("смотреть", "smotret'") } },
+        { verb: "посмотреть", aspect: "perf", type: "c2", stem: "посмотр", trStem: "posmotr", pastStem: "посмотре", trPastStem: "posmotre", meaning: "to watch (completed)", pair: "смотреть", english: { past: "watched", base: "watch" }, paradigms: { pres: null, past: PAST_REG, fut: C2_PRES } },
 
         { verb: "брать", aspect: "impf", type: "c1", stem: "бер", trStem: "ber", pastStem: "бра", trPastStem: "bra", meaning: "to take (ongoing)", pair: "взять", english: { ing: "taking", past: "took", base: "take" }, tenseHints: { pres: "Adds -ер-" }, tenseDetails: { pres: "бер- (берёшь, берёт, берём, берёте, берут)" }, paradigms: { pres: C1_PRES_YO, past: PAST_REG, fut: futCompound("брать", "brat'") } },
-        { verb: "взять", aspect: "perf", type: "c1", stem: "возьм", trStem: "voz'm", pastStem: "взя", trPastStem: "vzya", meaning: "to take (completed)", pair: "брать", english: { past: "took", base: "take" }, tenseHints: { fut: "Inserted -м- in singular forms" }, tenseDetails: { fut: "возьму, возьмёшь, возьмёт, возьмём, возьмёте, возьмут" }, paradigms: { pres: null, past: PAST_REG, fut: C1_PRES_YO } },
+        { verb: "взять", aspect: "perf", type: "c1", stem: "возьм", trStem: "voz'm", pastStem: "взя", trPastStem: "vzya", meaning: "to take (completed)", pair: "брать", english: { past: "took", base: "take" }, tenseHints: { fut: "Inserted -м- in all future forms" }, tenseDetails: { fut: "возьму, возьмёшь, возьмёт, возьмём, возьмёте, возьмут" }, paradigms: { pres: null, past: PAST_REG, fut: C1_PRES_YO } },
 
-        { verb: "давать", aspect: "impf", type: "c1", stem: "да", trStem: "da", pastStem: "дава", trPastStem: "dava", meaning: "to give (ongoing)", pair: "дать", english: { ing: "giving", past: "gave", base: "give" }, tenseHints: { pres: "Stress-shifted ё" }, tenseDetails: { pres: "даёшь, даёт, даём, даёте, дают" }, paradigms: { pres: C1_PRES_YO, past: PAST_REG, fut: futCompound("давать", "davat'") } },
+        { verb: "давать", aspect: "impf", type: "c1", stem: "да", trStem: "da", pastStem: "дава", trPastStem: "dava", meaning: "to give (ongoing)", pair: "дать", english: { ing: "giving", past: "gave", base: "give" }, tenseHints: { pres: "Stress-shifted ё" }, tenseDetails: { pres: "даёшь, даёт, даём, даёте, дают" }, paradigms: { pres: Object.assign({}, C1_PRES_YO, { yo: { cyr: "ю", tr: "yu" }, ellos: { cyr: "ют", tr: "yut" } }), past: PAST_REG, fut: futCompound("давать", "davat'") } },
         { verb: "дать", aspect: "perf", type: "c1", stem: "да", trStem: "da", meaning: "to give (completed)", pair: "давать", english: { past: "gave", base: "give" }, tenseHints: { fut: "Irregular — short forms" }, tenseDetails: { fut: "дам, дашь, даст, дадим, дадите, дадут" }, paradigms: { pres: null, past: PAST_REG, fut: PRES_DAT } },
 
         { verb: "решать", aspect: "impf", type: "c1", stem: "реша", trStem: "resha", meaning: "to decide / solve", pair: "решить", english: { ing: "deciding", past: "decided", base: "decide" }, paradigms: { pres: C1_PRES, past: PAST_REG, fut: futCompound("решать", "reshat'") } },
@@ -832,7 +884,7 @@
             if (card.aspect === 'impf') return (subj + " " + bePastMap[card.pronoun] + " " + e.ing).trim();
             return (subj + " " + e.past).trim();
         }
-        if (card.tense === 'fut') return (subj + " will " + e.base).trim();
+        if (card.tense === 'fut') return (subj + (card.aspect === 'impf' ? " will be " + e.ing : " will " + e.base)).trim();
         return "";
     }
 
@@ -976,7 +1028,61 @@
     // ============================================================
     // SRS UPDATE (F1 branches)
     // ============================================================
-    function handleLogUpdate(card, isCorrect, userInput) {
+    var cardHistory = {};
+    function saveBackup() {
+        saveState();
+        var raw = null;
+        try { raw = localStorage.getItem('rus_verbs_state'); } catch (e) {}
+        if (!raw) { alert("There is no progress to back up yet."); return; }
+        var wrapper = { app: "russian-verbs", format: 1, savedAt: new Date().toISOString(), state: JSON.parse(raw) };
+        var blob = new Blob([JSON.stringify(wrapper)], { type: "application/json" });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "russian-verbs-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000);
+    }
+    function restoreBackupFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function() {
+            var data;
+            try { data = JSON.parse(reader.result); } catch (e) { alert("That file couldn't be read as a backup."); return; }
+            if (!data || data.app !== "russian-verbs" || !data.state || typeof data.state !== "object") { alert("That doesn't look like a Russian Verbs backup file."); return; }
+            var s = data.state;
+            var nKnown = Object.keys(s.knownCards || {}).length;
+            var nLog = Array.isArray(s.mistakes) ? s.mistakes.length : 0;
+            var when = data.savedAt ? String(data.savedAt).slice(0, 10) : "date unknown";
+            if (!confirm("Restore this backup (saved " + when + ")?\n\nIt will replace your current progress with " + nKnown + " known cards and " + nLog + " cards in the review log.")) return;
+            try {
+                var current = localStorage.getItem('rus_verbs_state');
+                if (current) localStorage.setItem('rus_verbs_state_before_restore', current);
+                localStorage.setItem('rus_verbs_state', JSON.stringify(s));
+            } catch (e) { alert("Couldn't write the restored progress."); return; }
+            location.reload();
+        };
+        reader.readAsText(file);
+    }
+    function cardWeight(card) {
+        var key = cardKey(card);
+        var h = cardHistory[key];
+        var misses = h ? (h.missed || 0) : 0;
+        var e = findLogEntry(key);
+        if (e && (e.failCount || 0) > misses) misses = e.failCount;
+        return 1 + Math.min(misses, 4);
+    }
+    function weightedShuffle(deck) {
+        var keyed = deck.map(function(c) { return { c: c, k: Math.pow(Math.random(), 1 / cardWeight(c)) }; });
+        keyed.sort(function(a, b) { return b.k - a.k; });
+        return keyed.map(function(x) { return x.c; });
+    }
+    function recordCardHistory(key, isCorrect) {
+        var h = cardHistory[key];
+        if (!h) { h = { seen: 0, missed: 0 }; cardHistory[key] = h; }
+        h.seen++;
+        if (!isCorrect) { h.missed++; h.lastMiss = Date.now(); }
+    }
+    function handleLogUpdate(card, isCorrect, userInput) { if (!playMode) recordCardHistory(cardKey(card), isCorrect);
         if (playMode) return { mode: 'play' };
 
         var key = cardKey(card);
@@ -1150,6 +1256,8 @@
     // FILTER MATCHING
     // ============================================================
     function verbMatchesFilter(item) {
+        var tr = document.getElementById('f-tricky');
+        if (tr && tr.checked && ['писать','написать','сказать','брать','взять','давать','дать'].indexOf(item.verb) < 0) return false;
         var aspectKey = item.aspect + "-asp";
         if (!selectedIntervals[aspectKey]) return false;
         if (!selectedIntervals[item.type]) return false;
@@ -1446,7 +1554,7 @@
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
                 cardUniverseTotal: computeStructuralUniverse(),
-                mistakes: mistakeLog
+                mistakes: mistakeLog, cardHistory: cardHistory
             };
             localStorage.setItem('rus_verbs_state', JSON.stringify(state));
         } catch (e) {}
@@ -1459,7 +1567,8 @@
             }
             var raw = localStorage.getItem('rus_verbs_state');
             if (!raw) return;
-            var state = JSON.parse(raw);
+            var state; try { state = JSON.parse(raw); } catch (bad) { localStorage.setItem('rus_verbs_state_unreadable', raw); return; }
+            if (state.cardHistory) cardHistory = state.cardHistory;
 
             if (state.filters) {
                 for (var k in state.filters) {
@@ -1664,7 +1773,7 @@
         totalCorrect = 0;
         totalQuestions = 0;
         currentStreak = 0;
-        mistakeLog = [];
+        mistakeLog = []; cardHistory = {};
         knownCards = {};
         sessionFirstAttempts = {};
         sessionRecoveredCount = 0;
@@ -2184,6 +2293,7 @@
             currentSessionDeck[i] = currentSessionDeck[j];
             currentSessionDeck[j] = temp;
         }
+        if (knownMode === 'sweep') currentSessionDeck = weightedShuffle(currentSessionDeck);
 
         var sizeSel = document.getElementById('deck-size-selector');
         var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 15;
@@ -2208,6 +2318,7 @@
     }
 
     function showStartScreen() {
+        document.body.classList.remove('done');
         sessionStarted = false;
         sessionComplete = false;
 
@@ -2278,6 +2389,7 @@
     }
 
     function startSession() {
+        document.body.classList.remove('done');
         if (sessionStarted) return;
         if (currentSessionDeck.length === 0) return;
         sessionStarted = true;
@@ -2407,6 +2519,7 @@
     // QUESTION GENERATION
     // ============================================================
     function generateQuestion() {
+        if (sessionStarted) { collapseHeaderShutter(); setTimeout(function(){ window.scrollTo(0,0); }, 450); }
         cancelPendingInfinitive();
         document.getElementById('user-input').value = "";
         document.getElementById('user-input').disabled = false;
@@ -2609,10 +2722,11 @@
     }
 
     function checkAnswer() {
+        if (sessionComplete || !sessionStarted) return;
         if (currentQuizDirection !== 'read') return;
         cancelPendingInfinitive();
         var inputField = document.getElementById('user-input');
-        var userInput = inputField.value.trim();
+        var userInput = inputField.value.replace(/[<>&"]/g, '').trim();
         if (userInput === "") return;
 
         collapseHeaderShutter();
@@ -2632,7 +2746,7 @@
             if (normaliseAnswer(accepted[i]) === normInput) { isCorrect = true; break; }
         }
 
-        var srsSnapshot = {
+        var srsSnapshot = { history: JSON.stringify(cardHistory), first: JSON.stringify(sessionFirstAttempts),
             mistakeLog: JSON.parse(JSON.stringify(mistakeLog)),
             knownCards: JSON.parse(JSON.stringify(knownCards))
         };
@@ -2668,11 +2782,11 @@
 
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br>Answer:" + speakIcon + " <strong>" + displayTarget + "</strong><br><small>" + currentClockObj.verb + " • " + currentClockObj.meaning + "</small>" + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br>Answer:" + speakIcon + " <strong class=\"ans\">" + displayTarget + "</strong><br><small>" + currentClockObj.verb + " • " + currentClockObj.meaning + "</small>" + logUpdateMessage(logResult) + unpinHtml;
             setTimeout(speakRussianPrompt, 200);
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>Answer:" + speakIcon + " <strong>" + displayTarget + "</strong><br><small>" + currentClockObj.verb + " • " + currentClockObj.meaning + "</small>" + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>Answer:" + speakIcon + " <strong class=\"ans\">" + displayTarget + "</strong><br><small>" + currentClockObj.verb + " • " + currentClockObj.meaning + "</small>" + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentClockObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
             setTimeout(speakRussianPrompt, 200);
@@ -2707,6 +2821,7 @@
     }
 
     function revealVerbAnswer() {
+        document.getElementById('verb-track-badge').innerText = '';
         cancelPendingInfinitive();
         collapseHeaderShutter();
         document.getElementById('btn-reveal-container').style.display = "none";
@@ -2746,7 +2861,7 @@
         var feedbackMessage = document.getElementById('feedback-message');
         document.getElementById('honour-system-controls').style.display = "none";
 
-        var srsSnapshot = {
+        var srsSnapshot = { history: JSON.stringify(cardHistory), first: JSON.stringify(sessionFirstAttempts),
             mistakeLog: JSON.parse(JSON.stringify(mistakeLog)),
             knownCards: JSON.parse(JSON.stringify(knownCards))
         };
@@ -2782,10 +2897,10 @@
 
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍<br>Decoded form: <strong>" + displayTarget + "</strong>." + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚<br>Target was <strong>" + displayTarget + "</strong>." + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentClockObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
@@ -2814,6 +2929,7 @@
     // UNDO (#1 fix + SRS snapshot restore)
     // ============================================================
     function executeUndoAction() {
+        document.body.classList.remove('done');
         if (userActionHistory.length === 0) return;
         cancelPendingInfinitive();
 
@@ -2840,7 +2956,7 @@
         if (typeof previousState.sessionCurrentStreakBefore === "number") sessionCurrentStreak = previousState.sessionCurrentStreakBefore;
         if (previousState.srsSnapshot) {
             mistakeLog = previousState.srsSnapshot.mistakeLog;
-            knownCards = previousState.srsSnapshot.knownCards;
+            knownCards = previousState.srsSnapshot.knownCards; cardHistory = JSON.parse(previousState.srsSnapshot.history); sessionFirstAttempts = JSON.parse(previousState.srsSnapshot.first);
         }
         if (previousState.wasCardPushed) {
             currentSessionDeck.pop();
@@ -2862,6 +2978,7 @@
     // COMPLETION (#13 mastery screen)
     // ============================================================
     function triggerCompletionState() {
+        document.body.classList.add('done');
         sessionComplete = true;
         sessionStarted = false;
 
@@ -2972,6 +3089,7 @@
     }
 
     function startNewSessionFromComplete() {
+        document.body.classList.remove('done');
         var fb = document.getElementById('feedback-container');
         var bar = fb ? fb.querySelector('.completion-actions') : null;
         if (bar) bar.remove();
@@ -3352,5 +3470,24 @@
     Copyright The Polyglot Gym 2026 · Simon Reynolds · All rights reserved.
 </footer>
 <!-- /polyglot-copyright -->
+<script>
+function applyDisplay(d){var b=document.body.classList,f=d.foc;
+b.toggle('col',!!d.col&&!f);b.toggle('foc',!!f);b.toggle('ital',!!d.ital);
+b.add('e-shifting');b.toggle('stress',!!d.st);
+['col','ital','foc','st'].forEach(function(k){var c=document.getElementById('d-'+k);c.checked=!!d[k];c.parentNode.classList.toggle('selected',!!d[k])});}
+function setDisplay(){var d={};['col','ital','foc','st'].forEach(function(k){d[k]=document.getElementById('d-'+k).checked});applyDisplay(d);try{localStorage.setItem('rus_verbs_display',JSON.stringify(d))}catch(e){}}
+var STRESS={};'чита\'ть чита\'ю чита\'ешь чита\'ет чита\'ем чита\'ете чита\'ют чита\'ла чита\'л чита\'ли прочита\'ть прочита\'ю прочита\'ешь прочита\'ет прочита\'ем прочита\'ете прочита\'ют прочита\'ла прочита\'л прочита\'ли писа\'ть пишу\' пи\'шешь пи\'шет пи\'шем пи\'шете пи\'шут писа\'ла писа\'л писа\'ли написа\'ть напишу\' напи\'шешь напи\'шет напи\'шем напи\'шете напи\'шут написа\'ла написа\'л написа\'ли говори\'ть говорю\' говори\'шь говори\'т говори\'м говори\'те говоря\'т говори\'ла говори\'л говори\'ли сказа\'ть сказа\'ла сказа\'л сказа\'ли скажу\' ска\'жешь ска\'жет ска\'жем ска\'жете ска\'жут де\'лать де\'лаю де\'лаешь де\'лает де\'лаем де\'лаете де\'лают де\'лала де\'лал де\'лали сде\'лать сде\'лаю сде\'лаешь сде\'лает сде\'лаем сде\'лаете сде\'лают сде\'лала сде\'лал сде\'лали ду\'мать ду\'маю ду\'маешь ду\'мает ду\'маем ду\'маете ду\'мают ду\'мала ду\'мал ду\'мали поду\'мать поду\'маю поду\'маешь поду\'мает поду\'маем поду\'маете поду\'мают поду\'мала поду\'мал поду\'мали рабо\'тать рабо\'таю рабо\'таешь рабо\'тает рабо\'таем рабо\'таете рабо\'тают рабо\'тала рабо\'тал рабо\'тали порабо\'тать порабо\'таю порабо\'таешь порабо\'тает порабо\'таем порабо\'таете порабо\'тают порабо\'тала порабо\'тал порабо\'тали слу\'шать слу\'шаю слу\'шаешь слу\'шает слу\'шаем слу\'шаете слу\'шают слу\'шала слу\'шал слу\'шали послу\'шать послу\'шаю послу\'шаешь послу\'шает послу\'шаем послу\'шаете послу\'шают послу\'шала послу\'шал послу\'шали звони\'ть звоню\' звони\'шь звони\'т звони\'м звони\'те звоня\'т звони\'ла звони\'л звони\'ли позвони\'ть позвоню\' позвони\'шь позвони\'т позвони\'м позвони\'те позвоня\'т позвони\'ла позвони\'л позвони\'ли смотре\'ть смотрю\' смо\'тришь смо\'трит смо\'трим смо\'трите смо\'трят смотре\'ла смотре\'л смотре\'ли посмотре\'ть посмотрю\' посмо\'тришь посмо\'трит посмо\'трим посмо\'трите посмо\'трят посмотре\'ла посмотре\'л посмотре\'ли беру\' беру\'т брала\' бра\'ли взя\'ть взяла\' взя\'ли возьму\' возьму\'т дава\'ть даю\' даю\'т дава\'ла дава\'л дава\'ли дала\' да\'ли дади\'м дади\'те даду\'т реша\'ть реша\'ю реша\'ешь реша\'ет реша\'ем реша\'ете реша\'ют реша\'ла реша\'л реша\'ли реши\'ть решу\' реши\'шь реши\'т реши\'м реши\'те реша\'т реши\'ла реши\'л реши\'ли бу\'ду бу\'дешь бу\'дет бу\'дем бу\'дете бу\'дут'.split(' ').forEach(function(w){STRESS[w.replace("'",'')]=w.indexOf("'")-1});
+function wrapLetters(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[],n;
+while((n=w.nextNode()))if(/[А-Яа-яЁё]/.test(n.nodeValue)&&!n.parentNode.closest('.rl,button,select'))list.push(n);
+list.forEach(function(t){var f=document.createDocumentFragment(),mark={};t.nodeValue.replace(/[а-яё]+/gi,function(w,at){var i=STRESS[w.toLowerCase()];if(i!==undefined)mark[at+i]=1;return w});Array.from(t.nodeValue).forEach(function(c,n){
+if(!/[А-Яа-яЁё]/.test(c))return f.appendChild(document.createTextNode(c));
+var s=document.createElement('span'),k=['rl'];
+[['fr','АКМТакмт'],['ff','ВНРСУХвнрсух'],['sh','Оо'],['sg','ЪЬъь'],['ye','Ее'],['ib','гдийт'],['is','лп'],['t','т']].forEach(function(g){if(g[1].indexOf(c)>-1)k.push(g[0])});
+s.className=k.join(' ');s.lang='ru';s.textContent=c;if(mark[n]){var a=document.createElement('span');a.className='st';a.textContent='\u0301';s.appendChild(a)}f.appendChild(s)});t.replaceWith(f)})}
+(function(){var p=document.getElementById('verb-prompt-display'),f=document.getElementById('feedback-message');
+function go(){wrapLetters(p);f.querySelectorAll('.ans').forEach(wrapLetters)}
+go();[p,f].forEach(function(el){new MutationObserver(go).observe(el,{childList:true,subtree:true,characterData:true})})})();
+(function(){var d={e:'shifting'};try{d=JSON.parse(localStorage.getItem('rus_verbs_display'))||d}catch(e){}applyDisplay(d)})();
+</script>
 </body>
 </html>
