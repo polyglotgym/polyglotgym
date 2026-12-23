@@ -2521,7 +2521,7 @@ if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
     // QUESTION GENERATION
     // ============================================================
     function generateQuestion() {
-        if (sessionStarted) { collapseHeaderShutter(); setTimeout(function(){ window.scrollTo(0,0); }, 450); }
+        if (sessionStarted) { collapseHeaderShutter();  }
         cancelPendingInfinitive();
         document.getElementById('user-input').value = "";
         document.getElementById('user-input').disabled = false;
@@ -2665,11 +2665,6 @@ if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
             if (currentQuizDirection === 'read' && productionMethod === 'type') {
                 var inputField = document.getElementById('user-input');
                 if (inputField) { inputField.focus(); inputField.select(); }
-            } else {
-                var actionBtn = document.getElementById('btn-reveal-container');
-                if (actionBtn && actionBtn.style.display !== 'none') {
-                    actionBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
             }
         }, 50);
     }
@@ -3038,7 +3033,7 @@ if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
             feedbackContainer.insertAdjacentHTML('beforeend', actionsHtmlP);
             feedbackContainer.style.display = "block";
             updateDrillPill();
-            setTimeout(function() { if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 450);
+            setTimeout(function() { if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 450);
             return;
         }
 
@@ -3086,7 +3081,7 @@ if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
         feedbackContainer.style.display = "block";
         updateDrillPill();
         setTimeout(function() {
-            if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 450);
     }
 
