@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if(!window.speechSynthesis){Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel:function(){},speak:function(){},getVoices:function(){return[]}}});window.SpeechSynthesisUtterance=function(x){this.text=x}}</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Russian Numbers</title>
@@ -82,11 +83,19 @@
             text-decoration: none;
         }
         .settings-drawer { background-color: rgba(0, 0, 0, 0.2); border: 1px dashed var(--border); border-radius: 0.5rem; padding: 1rem; margin-bottom: 1.5rem; display: none; }
-        .grid-header-label { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; margin-top: 0.5rem; }
+        .settings-section-header {
+            font-size: 0.7rem; color: var(--accent); text-transform: uppercase;
+            letter-spacing: 1.5px; font-weight: bold;
+            margin: 1.25rem 0 0.5rem 0; padding-bottom: 0.35rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .settings-section-header:first-child { margin-top: 0; }
+        .grid-header-label { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; margin-top: 0.6rem; }
         .row-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin-top: 0.3rem; margin-bottom: 0.8rem; }
         .row-label { display: flex; align-items: center; justify-content: center; background-color: rgba(255,255,255,0.01); border: 1px solid var(--border); border-radius: 0.35rem; padding: 0.45rem; font-size: 0.8rem; cursor: pointer; text-align: center; user-select: none; }
         .row-label input { display: none; }
         .row-label.selected { background-color: rgba(255, 71, 87, 0.15); border-color: var(--accent); color: var(--text-main); font-weight: bold; }
+        .mode-hint { font-size: 0.7rem; color: var(--text-muted); margin: 0.25rem 0 0.5rem 0; line-height: 1.4; }
         .question-box {
             background-color: rgba(0,0,0,0.4);
             padding: 2rem 1.5rem;
@@ -138,7 +147,6 @@
         .portal-shortcut-bar a:hover { opacity: 0.8; }
         .portal-shortcut-bar .terminal-label { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase; }
 
-        /* === MOBILE FIXES === */
         @media (max-width: 550px) {
             .container { padding: 1rem; }
             .score-board {
@@ -149,62 +157,15 @@
                 gap: 0.4rem 0.75rem !important;
                 line-height: 1.4 !important;
             }
-            .score-item {
-                font-size: 0.75rem !important;
-                white-space: nowrap !important;
-            }
-            .score-item span, .score-item a {
-                font-size: 0.85rem !important;
-            }
-            .score-board-progress-row {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                background-color: rgba(0,0,0,0.3);
-                padding: 0.6rem 0.75rem;
-                border-radius: 0 0 0.5rem 0.5rem;
-                margin-top: 0;
-                margin-bottom: 1rem;
-                border: 1px solid var(--border);
-                border-top: 1px solid rgba(255,255,255,0.05);
-                font-size: 0.85rem;
-                position: relative;
-            }
-            .score-board-progress-row .score-item {
-                font-size: 0.9rem !important;
-                text-align: center;
-            }
-            .score-board-gear-btn {
-                font-size: 1rem;
-                background: none;
-                color: var(--text-main);
-                padding: 0.2rem 0.5rem;
-                cursor: pointer;
-                border: none;
-                position: absolute;
-                right: 0.75rem;
-                top: 50%;
-                transform: translateY(-50%);
-            }
-            #review-status-label {
-                display: block !important;
-                width: 100% !important;
-                text-align: center !important;
-                font-size: 0.75rem !important;
-                color: var(--warning) !important;
-                margin-top: 0.25rem !important;
-                font-style: italic !important;
-            }
-            .question-box {
-                padding: 1.25rem 1rem !important;
-                min-height: auto !important;
-                justify-content: flex-start !important;
-                padding-top: 1.5rem !important;
-            }
+            .score-item { font-size: 0.75rem !important; white-space: nowrap !important; }
+            .score-item span, .score-item a { font-size: 0.85rem !important; }
+            .score-board-progress-row .score-item { font-size: 0.9rem !important; text-align: center; }
+            .score-board-gear-btn { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); }
+            #review-status-label { display: block !important; width: 100% !important; text-align: center !important; font-size: 0.75rem !important; color: var(--warning) !important; margin-top: 0.25rem !important; font-style: italic !important; }
+            .question-box { padding: 1.25rem 1rem !important; min-height: auto !important; justify-content: flex-start !important; padding-top: 1.5rem !important; }
             .prompt-main { font-size: 2rem !important; }
             .prompt-sub { font-size: 1rem !important; }
         }
-        /* Completion screen */
         .completion-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
         .completion-btn { flex: 1; min-width: 120px; padding: 0.65rem; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.85rem; background-color: var(--border); color: var(--text-main); }
         .completion-btn.primary { background-color: var(--accent); color: #0d0c10; }
@@ -212,7 +173,7 @@
         .completion-stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; }
         .completion-stat-value { font-size: 1.6rem; font-weight: bold; color: var(--text-main); }
 
-        /* === Phase 1 additions === */
+        /* === Phase 1 + F-layer UI === */
         .drill-pill { font-size: 0.75rem; background-color: rgba(245, 158, 11, 0.18); border: 1px solid var(--warning); color: var(--warning); padding: 0.25rem 0.6rem; border-radius: 1rem; font-weight: bold; }
         .drill-pill a { color: var(--warning); text-decoration: underline; margin-left: 0.35rem; }
         .play-pill { background-color: rgba(168, 85, 247, 0.18) !important; border-color: #a855f7 !important; color: #d8b4fe !important; }
@@ -235,18 +196,46 @@
         .review-table .actions-cell button { background: none; border: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem; padding: 0.2rem 0.4rem; border-radius: 0.25rem; cursor: pointer; margin: 0 0.1rem; }
         .review-table .actions-cell button:hover { color: var(--text-main); border-color: var(--text-muted); }
         .review-table th .pin-all-btn { margin: 0; padding: 0.15rem 0.4rem; font-size: 0.7rem; background-color: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.5); border-radius: 0.25rem; cursor: pointer; font-weight: bold; white-space: nowrap; }
-        .review-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
-        .review-actions button { flex: 1; padding: 0.6rem; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+        .review-table th .pin-all-btn:hover { background-color: rgba(239, 68, 68, 0.35); color: #fca5a5; border-color: #ef4444; }
+        .review-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .review-actions button { flex: 1 1 120px; padding: 0.6rem; border: none; border-radius: 0.5rem; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
         #drill-bucket-btn { background-color: var(--accent); color: #0d0c10; }
         #clear-bucket-btn { background-color: var(--border); color: var(--text-main); }
+        #clear-bucket-known-btn { background-color: var(--success); color: #0d0c10; }
+        #copy-pinned-btn { background-color: var(--border); color: var(--text-main); }
         .review-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
         .progress-bar-container { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin: 1rem 0 0.5rem 0; }
         .progress-bar-fill { height: 100%; background: var(--success); transition: width 0.3s ease; }
         .big-stat { font-size: 2.4rem; font-weight: bold; color: var(--text-main); margin: 0.5rem 0; text-align: center; }
-        .mode-hint { font-size: 0.7rem; color: var(--text-muted); margin: 0.25rem 0 0.5rem 0; line-height: 1.4; }
         .hidden-during-feedback { display: none !important; }
         .warning-badge { background-color: rgba(245, 158, 11, 0.15); border: 1px dashed var(--warning); color: #fbbf24; font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 0.25rem; font-weight: bold; margin-top: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px; max-width: 95%; line-height: 1.35; }
-    </style>
+    html { scroll-padding-top: 4rem; }
+        .score-board-progress-row { position: sticky; top: 0; z-index: 20; background-color: #14121a; box-shadow: 0 6px 12px -6px rgba(0,0,0,0.8); padding-left: 2.6rem; padding-right: 2.6rem; }
+        /* v3: while the header is folded away (a drill is running), hide everything below the card */
+        body:has(#shutter-header-area.collapsed) #drawer-toggle-btn,
+        body:has(#shutter-header-area.collapsed) #filter-status-line,
+        body:has(#shutter-header-area.collapsed) #settings-drawer,
+        body:has(#shutter-header-area.collapsed) .portal-shortcut-bar,
+        body:has(#shutter-header-area.collapsed) footer { display: none !important; }
+        /* ...but bring the hub link and footer back on the finish screen */
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) .portal-shortcut-bar { display: flex !important; }
+        body:has(#shutter-header-area.collapsed):has(.completion-actions) footer { display: block !important; }
+        /* v4: scoreboard folds away during a drill, so the Progress strip is the top of the page */
+        body:has(#shutter-header-area.collapsed) .score-board { display: none !important; }
+        body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radius: 0.5rem; border-top: 1px solid var(--border); }
+        /* v4: phone layout, buttons low (the typing box stays under the card so the keyboard doesn't cover it) */
+        @media (max-width: 550px) {
+            .quiz-stage { display: flex; flex-direction: column; }
+            .quiz-stage > * { flex-shrink: 0; }
+            body:has(#shutter-header-area.collapsed) .quiz-stage { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
+            body:has(#shutter-header-area.collapsed) #panel-universal-controls,
+            body:has(#shutter-header-area.collapsed) #panel-write-mode,
+            body:has(#shutter-header-area.collapsed) #start-btn-container,
+            body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
+        }
+body:has(#shutter-header-area.collapsed) .container > h1,body:has(#shutter-header-area.collapsed) .container > .nav-tabs{display:none!important}
+body.done #panel-read-mode,body.done #panel-write-mode,body.done #btn-reveal-container{display:none!important}
+</style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
 <body>
@@ -260,6 +249,7 @@
     </div>
 
     <div id="view-quiz">
+<div class="quiz-stage">
         <div id="shutter-header-area">
             <div class="mode-selector compact-2">
                 <button class="mode-btn active" id="dir-r" onclick="setDirection('read')">Production</button>
@@ -321,11 +311,15 @@
                 <button class="next-btn" id="undo-btn" onclick="executeUndoAction()" style="flex: 1; background-color: var(--warning); color: #0d0c10;">← Undo</button>
             </div>
         </div>
+</div>
 
         <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
         <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
 
         <div class="settings-drawer" id="settings-drawer">
+
+            <div class="settings-section-header">Deck Content</div>
+
             <div class="grid-header-label">Active Number Ranges:</div>
             <div class="row-grid">
                 <label class="row-label selected" id="lbl-opt-r1"><input type="checkbox" id="chk-opt-r1" checked onchange="updateFilterSelection('r1')">1 – 10 (Basics)</label>
@@ -352,14 +346,7 @@
             </select>
             <p class="mode-hint">Tricky cards: two-form numerals (40, 90, 100), compound 50–80, irregular stems 200–400, instrumental 500–900, feminine 2.</p>
 
-            <div class="grid-header-label">Session Deck Size:</div>
-            <select id="deck-size-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
-                <option value="15" selected>15 cards (short drill)</option>
-                <option value="30">30 cards</option>
-                <option value="50">50 cards</option>
-                <option value="100">100 cards</option>
-                <option value="9999">Full set (no cap)</option>
-            </select>
+            <div class="settings-section-header">Answering</div>
 
             <div class="grid-header-label">Production Input Method:</div>
             <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
@@ -375,6 +362,12 @@
             </div>
             <p class="mode-hint">Applies only in Listening direction. Type the digit you hear.</p>
 
+            <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+                <label class="row-label selected" id="lbl-opt-auto-speak"><input type="checkbox" id="chk-opt-auto-speak" checked onchange="updateAutoSpeak()">Auto-speak answers</label>
+            </div>
+
+            <div class="settings-section-header">Session Piles</div>
+
             <div class="grid-header-label">Known Cards Mode:</div>
             <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
                 <label class="row-label selected" id="lbl-known-adaptive"><input type="radio" name="rad-known-mode" id="chk-known-adaptive" checked onchange="updateKnownMode('adaptive')">Adaptive</label>
@@ -382,30 +375,57 @@
             </div>
             <p class="mode-hint"><strong>Adaptive:</strong> active + pending + pinned (skips known).<br><strong>Sweep:</strong> every card, including known.</p>
 
-            <div class="grid-header-label">Card Behaviour:</div>
-            <div class="row-grid" style="grid-template-columns: repeat(2, 1fr);">
-                <label class="row-label" id="lbl-opt-play-mode"><input type="checkbox" id="chk-opt-play-mode" onchange="updatePlayMode()">🎮 Play mode</label>
-                <label class="row-label selected" id="lbl-opt-auto-speak"><input type="checkbox" id="chk-opt-auto-speak" checked onchange="updateAutoSpeak()">Auto-speak answers</label>
-            </div>
+            <div class="grid-header-label">Session Deck Size:</div>
+            <select id="deck-size-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
+                <option value="15" selected>15 cards (short drill)</option>
+                <option value="30">30 cards</option>
+                <option value="50">50 cards</option>
+                <option value="100">100 cards</option>
+                <option value="9999" id="deck-size-full-option">All selected cards</option>
+            </select>
+
             <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
-                <div>
-                    <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem;">Auto-pin after fails:</div>
-                    <select id="auto-pin-selector" onchange="setAutoPinThreshold(this.value)" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none;">
-                        <option value="0">Off</option>
-                        <option value="2">2 fails</option>
-                        <option value="3" selected>3 fails</option>
-                        <option value="5">5 fails</option>
-                    </select>
-                </div>
+                <label class="row-label" id="lbl-opt-play-mode"><input type="checkbox" id="chk-opt-play-mode" onchange="updatePlayMode()">🎮 Play mode</label>
             </div>
 
-            <div class="grid-header-label">Progress:</div>
-            <button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(244, 63, 94, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
+            <div class="grid-header-label">Auto-pin after fails:</div>
+            <select id="auto-pin-selector" onchange="setAutoPinThreshold(this.value)" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-bottom: 0.4rem;">
+                <option value="0">Off</option>
+                <option value="1">1 fail (immediate)</option>
+                <option value="2">2 fails</option>
+                <option value="3" selected>3 fails</option>
+                <option value="5">5 fails</option>
+            </select>
+            <p class="mode-hint" id="auto-pin-hint" style="display:none; color:var(--warning);">⚠️ Pinned rotation is off — auto-pinned cards won't reappear in sessions.</p>
+
+            <div class="row-grid" style="grid-template-columns: repeat(1, 1fr);">
+                <label class="row-label selected" id="lbl-opt-pinned-in-rotation"><input type="checkbox" id="chk-opt-pinned-in-rotation" checked onchange="updatePinnedInRotation()">Pinned cards in rotation</label>
+            </div>
+            <p class="mode-hint"><strong>Pinned cards in rotation:</strong> when off, pinned cards are excluded from Adaptive sessions. Explicit drills (Drill Pinned, Drill All Reviews) still work. Full Sweep includes everything.</p>
+
+            <div class="settings-section-header">Progress</div>
+
+            <input type="file" id="backup-file-input" accept=".json,application/json" style="display:none" onchange="restoreBackupFile(this.files[0])">
+<div class="row-grid"><button class="next-btn" onclick="saveBackup()">Save backup</button><button class="next-btn" onclick="var f=document.getElementById('backup-file-input');f.value='';f.click()">Restore backup</button></div>
+<button onclick="resetAllProgress();" style="width: 100%; padding: 0.45rem; background-color: rgba(244, 63, 94, 0.15); color: var(--error); border: 1px solid var(--error); border-radius: 0.35rem; font-size: 0.8rem; cursor: pointer; font-weight: bold; margin-top: 0.25rem;">Reset all progress</button>
         </div>
     </div>
 
     <div id="view-guide" style="display: none; max-height: 55vh; overflow-y: auto; padding-right: 0.5rem;">
-        <h3 style="color: var(--accent); margin-top: 0; text-align: center;">Declension Patterns</h3>
+        <h3 style="color: var(--accent); margin-top: 0; text-align: center;">How to Use This App</h3>
+        <p style="font-size: 0.85rem; line-height: 1.6;">A drill for <strong>Russian numeral declension</strong> across all six cases. Each card is a digit + target case; you produce the inflected form. 36 numerals × 6 cases = 216 cards.</p>
+
+        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">The four piles</div>
+        <p style="font-size: 0.85rem; line-height: 1.6;"><strong>⚪ Active</strong> — still learning. <strong>🟡 Pending</strong> — recently missed. <strong>🔴 Pinned</strong> — watchlist, stays indefinitely. <strong>💚 Known</strong> — mastered, skipped in Adaptive mode.</p>
+        <p style="font-size: 0.85rem; line-height: 1.6;">In <strong>Adaptive</strong> mode, known cards are skipped — you drill the ones you haven't mastered. <strong>Full Sweep</strong> shows every card. Failing a known card in Sweep demotes it back to Pending.</p>
+
+        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Pinned cards in rotation</div>
+        <p style="font-size: 0.85rem; line-height: 1.6;">By default, pinned cards appear in Adaptive sessions. Turn off <strong>Pinned cards in rotation</strong> in Options to exclude them. Full Sweep and explicit drills always draw what you asked for. <strong>⚠️</strong> If rotation is off and auto-pin is on, wrong answers silently disappear into Pinned — watch the Reviews badge.</p>
+
+        <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Unpinning inline</div>
+        <p style="font-size: 0.85rem; line-height: 1.6;">When a pinned card appears in a session and you answer it correctly, the feedback line carries a <strong>📌 Unpin?</strong> link. Click to remove it from the watchlist.</p>
+
+        <h3 style="color: var(--accent); margin-top: 2rem; text-align: center;">Declension Patterns</h3>
 
         <h4 style="color: var(--accent); margin-top: 1.25rem; font-size: 0.9rem;">5–20, 30 — soft-sign type</h4>
         <table class="ref-table" style="font-size: 0.78rem;">
@@ -494,6 +514,8 @@
         <p style="font-size: 0.8rem; color: var(--text-main);"><strong>200–400</strong> — irregular stems in gen (двухсот, трёхсот, четырёхсот).</p>
         <p style="font-size: 0.8rem; color: var(--text-main);"><strong>500–900</strong> — instrumental in <em>-ьюстами</em>.</p>
         <p style="font-size: 0.8rem; color: var(--text-main);"><strong>2</strong> — nominative feminine is <em>две</em>.</p>
+
+        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 1.5rem;"><strong>Mastery:</strong> complete all 216 cards (all ranges, all cases) with nothing pending or pinned and the app shows a mastery screen with Reset and Return-to-Hub actions.</p>
     </div>
 
     <div id="view-review" style="display: none;">
@@ -512,6 +534,8 @@
         <div class="review-actions">
             <button id="drill-bucket-btn" onclick="drillActiveBucket()">🎯 Drill</button>
             <button id="clear-bucket-btn" onclick="clearActiveBucket()">🗑️ Clear</button>
+            <button id="clear-bucket-known-btn" onclick="clearPinnedToKnown()" style="display: none;">✅ Clear → Known</button>
+            <button id="copy-pinned-btn" onclick="copyPinnedToClipboard()" style="display: none;">📋 Copy</button>
         </div>
     </div>
 
@@ -521,202 +545,49 @@
 </div>
 
 <script>
+    // ============================================================
+    // GLOBALS
+    // ============================================================
     var currentClockObj = null;
     var currentQuizDirection = "read";
     var totalCorrect = 0;
     var totalQuestions = 0;
     var currentStreak = 0;
     var mistakeLog = [];
+    var knownCards = {};
+    var sessionFirstAttempts = {};
     var currentSessionDeck = [];
     var activeCardIndex = 0;
     var coreDeckOriginalCount = 0;
     var userActionHistory = [];
     var sessionStarted = false;
     var emptyReason = null;
+    var totalFilteredCount = 0;
     var sessionCorrect = 0;
     var sessionTotal = 0;
     var sessionBestStreak = 0;
     var sessionCurrentStreak = 0;
+    var sessionRecoveredCount = 0;
+    var sessionKnownCount = 0;
     var sessionComplete = false;
+    var sessionMode = "normal";
     var productionMethod = "type";
     var writeMethod = "type";
     var autoSpeakSetting = true;
     var autoPinThreshold = 3;
     var knownMode = "adaptive";
     var playMode = false;
-    var knownCards = {};
-    var sessionFirstAttempts = {};
-    var sessionRecoveredCount = 0;
-    var sessionKnownCount = 0;
-    var sessionMode = "normal";
+    var pinnedInRotation = true;
     var reviewTab = "pending";
-
-    function cardKey(card) { return (card.digit + "|" + card.caseKey).toLowerCase(); }
-    function entryKey(e) {
-        if (e.key) return e.key;
-        if (e.digit && e.caseKey) return (e.digit + "|" + e.caseKey).toLowerCase();
-        return null;
-    }
-    function findLogEntry(key) {
-        for (var i = 0; i < mistakeLog.length; i++) {
-            if (entryKey(mistakeLog[i]) === key) return mistakeLog[i];
-        }
-        return null;
-    }
-    function removeLogEntry(key) {
-        for (var i = 0; i < mistakeLog.length; i++) {
-            if (entryKey(mistakeLog[i]) === key) { mistakeLog.splice(i, 1); return; }
-        }
-    }
-    function graduateToKnown(key) {
-        if (!knownCards[key]) knownCards[key] = { firstKnownAt: Date.now() };
-    }
-    function normaliseWord(str) {
-        var s = str.toLowerCase().trim();
-        s = s.replace(/[-\s]+/g, " ");
-        s = s.replace(/ё/g, "е");
-        return s;
-    }
-    function checkAnswerMatch(userInput, expected) {
-        var variants = expected.split("/");
-        var userNorm = normaliseWord(userInput);
-        for (var i = 0; i < variants.length; i++) {
-            if (userNorm === normaliseWord(variants[i])) return true;
-        }
-        return false;
-    }
-    function isCorrectAnswer(userInput, card) {
-        return checkAnswerMatch(userInput, card.answer);
-    }
-    function makeLogEntry(card, yours) {
-        var caseLabel = caseNamesFullMap[card.caseKey];
-        return {
-            key: cardKey(card),
-            digit: card.digit,
-            caseKey: card.caseKey,
-            prompt: "Value: " + card.digit + " (" + caseLabel + ")",
-            correct: card.answer + " (Base: " + card.nominative + ")",
-            yours: yours,
-            status: "pending",
-            failCount: 1,
-            firstSeen: Date.now(),
-            lastSeen: Date.now()
-        };
-    }
-    function handleLogUpdate(card, isCorrect, userInput) {
-        if (playMode) return { mode: 'play' };
-        var key = cardKey(card);
-        var entry = findLogEntry(key);
-        var isKnown = !!knownCards[key];
-        var isFirstAttempt = !(key in sessionFirstAttempts);
-        if (!isFirstAttempt) return { mode: 'not-first-attempt' };
-        sessionFirstAttempts[key] = isCorrect;
-        var result = { mode: 'no-change' };
-        if (isCorrect) {
-            if (isKnown) { result.mode = 'still-known'; }
-            else if (entry) {
-                if (entry.status === "pinned") { entry.lastSeen = Date.now(); result.mode = 'still-pinned'; }
-                else if (entry.status === "pending") { entry.status = "active"; entry.lastSeen = Date.now(); sessionRecoveredCount++; result.mode = 'pending-to-active'; }
-                else if (entry.status === "active") { graduateToKnown(key); sessionKnownCount++; removeLogEntry(key); result.mode = 'active-to-known'; }
-            } else { graduateToKnown(key); sessionKnownCount++; result.mode = 'fresh-to-known'; }
-        } else {
-            if (isKnown) { delete knownCards[key]; mistakeLog.push(makeLogEntry(card, userInput)); result.mode = 'known-to-pending'; }
-            else if (entry) {
-                entry.failCount = (entry.failCount || 1) + 1;
-                entry.yours = userInput;
-                entry.lastSeen = Date.now();
-                if (entry.status === "pinned") { result.mode = 'still-pinned-wrong'; result.failCount = entry.failCount; }
-                else {
-                    entry.status = "pending";
-                    if (autoPinThreshold > 0 && entry.failCount >= autoPinThreshold) { entry.status = "pinned"; result.mode = 'auto-pinned'; result.failCount = entry.failCount; }
-                    else { result.mode = 'pending-wrong'; result.failCount = entry.failCount; }
-                }
-            } else { mistakeLog.push(makeLogEntry(card, userInput)); result.mode = 'fresh-to-pending'; }
-        }
-        updateLogBadges();
-        updateScoreboard();
-        return result;
-    }
-    function logUpdateMessage(result) {
-        if (!result) return '';
-        switch (result.mode) {
-            case 'pending-to-active': return '<br><small style="color:#fbbf24;">↩️ Moved back to Active deck</small>';
-            case 'active-to-known': return '<br><small style="color:#4ade80;">✨ Graduated to Known</small>';
-            case 'fresh-to-known': return '<br><small style="color:#4ade80;">✨ Added to Known deck</small>';
-            case 'known-to-pending': return '<br><small style="color:#fbbf24;">↪️ Demoted to Pending (was Known)</small>';
-            case 'auto-pinned': return '<br><small style="color:#ef4444;">🔴 Auto-pinned (fail #' + result.failCount + ')</small>';
-            case 'fresh-to-pending': return '<br><small style="color:#fbbf24;">🟡 Added to Pending</small>';
-            case 'still-pinned-wrong': return '<br><small style="color:#ef4444;">📌 Still pinned (fail #' + result.failCount + ')</small>';
-            case 'play': return '<br><small style="color:#d8b4fe;">🎮 Play mode — progress not recorded</small>';
-            default: return '';
-        }
-    }
-    function computeCounts() {
-        var counts = { known: 0, active: 0, pending: 0, pinned: 0, total: 0 };
-        var digits = Object.keys(masterNumberDictionary);
-        var caseKeys = ['nom', 'gen', 'dat', 'acc', 'ins', 'prep'];
-        for (var i = 0; i < digits.length; i++) {
-            var d = digits[i];
-            var item = masterNumberDictionary[d];
-            if (!selectedIntervals[item.range]) continue;
-            for (var c = 0; c < caseKeys.length; c++) {
-                if (!selectedIntervals[caseKeys[c]]) continue;
-                if (!cardMatchesSet({ digit: d, caseKey: caseKeys[c] })) continue;
-                counts.total++;
-                var key = (d + "|" + caseKeys[c]).toLowerCase();
-                if (knownCards[key]) { counts.known++; continue; }
-                var entry = findLogEntry(key);
-                if (entry) {
-                    if (entry.status === "pinned") counts.pinned++;
-                    else if (entry.status === "pending") counts.pending++;
-                    else counts.active++;
-                } else counts.active++;
-            }
-        }
-        return counts;
-    }
-    function getFilteredKnownKeys() {
-        var keys = [];
-        var digits = Object.keys(masterNumberDictionary);
-        var caseKeys = ['nom', 'gen', 'dat', 'acc', 'ins', 'prep'];
-        for (var i = 0; i < digits.length; i++) {
-            var d = digits[i];
-            var item = masterNumberDictionary[d];
-            if (!selectedIntervals[item.range]) continue;
-            for (var c = 0; c < caseKeys.length; c++) {
-                if (!selectedIntervals[caseKeys[c]]) continue;
-                if (!cardMatchesSet({ digit: d, caseKey: caseKeys[c] })) continue;
-                var key = (d + "|" + caseKeys[c]).toLowerCase();
-                if (knownCards[key]) keys.push(key);
-            }
-        }
-        return keys;
-    }
-    function updateLogBadges() {
-        var counts = computeCounts();
-        var e;
-        e = document.getElementById('review-count'); if (e) e.innerText = counts.pending;
-        e = document.getElementById('count-known'); if (e) e.innerText = counts.known;
-        e = document.getElementById('count-active'); if (e) e.innerText = counts.active;
-        e = document.getElementById('count-pending'); if (e) e.innerText = counts.pending;
-        e = document.getElementById('count-pinned'); if (e) e.innerText = counts.pinned;
-        var dall = document.getElementById('drill-all-btn');
-        if (dall) {
-            var drillable = counts.pending + counts.pinned;
-            dall.innerText = "🎯 Drill All Reviews (Pending & Pinned) (" + drillable + ")";
-            dall.disabled = drillable === 0;
-        }
-    }
-    function updatePlayModePill() {
-        var pill = document.getElementById('play-mode-pill');
-        if (pill) pill.style.display = playMode ? "inline-block" : "none";
-    }
 
     var selectedIntervals = {
         r1: true, r2: true, r3: true, r4: true,
         nom: true, gen: true, dat: true, acc: true, ins: true, prep: true
     };
 
+    // ============================================================
+    // DATA
+    // ============================================================
     var masterNumberDictionary = {
         "1": { range: "r1", nom: "один", gen: "одного", dat: "одному", acc: "один/одного", ins: "одним", prep: "одном", tr: "odIn" },
         "2": { range: "r1", nom: "два", gen: "двух", dat: "двум", acc: "два/двух", ins: "двумя", prep: "двух", tr: "dva" },
@@ -760,66 +631,16 @@
 
     var trapMap = {
         "2": { nom: "Feminine form is две — use with feminine nouns" },
-        "40": {
-            gen: "Only two forms total: сорок (nom/acc) vs сорока (all others)",
-            dat: "Same as genitive — сорока",
-            ins: "Same as genitive — сорока",
-            prep: "Same as genitive — сорока"
-        },
-        "90": {
-            gen: "Only two forms: девяносто vs девяноста",
-            dat: "Same as genitive — девяноста",
-            ins: "Same as genitive — девяноста",
-            prep: "Same as genitive — девяноста"
-        },
-        "100": {
-            gen: "Only two forms: сто vs ста",
-            dat: "Same as genitive — ста",
-            ins: "Same as genitive — ста",
-            prep: "Same as genitive — ста"
-        },
-        "50": {
-            gen: "Compound: both halves decline — пятидесяти",
-            dat: "Compound: пятидесяти",
-            ins: "Compound, soft sign: пятьюдесятью",
-            prep: "Compound: пятидесяти"
-        },
-        "60": {
-            gen: "Compound: шестидесяти",
-            dat: "шестидесяти",
-            ins: "Compound, soft sign: шестьюдесятью",
-            prep: "шестидесяти"
-        },
-        "70": {
-            gen: "Compound: семидесяти",
-            dat: "семидесяти",
-            ins: "Compound, soft sign: семьюдесятью",
-            prep: "семидесяти"
-        },
-        "80": {
-            gen: "Compound: восьмидесяти",
-            dat: "восьмидесяти",
-            ins: "Compound, soft sign: восьмьюдесятью",
-            prep: "восьмидесяти"
-        },
-        "200": {
-            gen: "Irregular stem: двухсот",
-            dat: "двумстам",
-            ins: "двумястами",
-            prep: "двухстах"
-        },
-        "300": {
-            gen: "Irregular stem: трёхсот",
-            dat: "трёмстам",
-            ins: "тремястами",
-            prep: "трёхстах"
-        },
-        "400": {
-            gen: "Irregular stem: четырёхсот",
-            dat: "четырёмстам",
-            ins: "четырьмястами",
-            prep: "четырёхстах"
-        },
+        "40": { gen: "Only two forms total: сорок (nom/acc) vs сорока (all others)", dat: "Same as genitive — сорока", ins: "Same as genitive — сорока", prep: "Same as genitive — сорока" },
+        "90": { gen: "Only two forms: девяносто vs девяноста", dat: "Same as genitive — девяноста", ins: "Same as genitive — девяноста", prep: "Same as genitive — девяноста" },
+        "100": { gen: "Only two forms: сто vs ста", dat: "Same as genitive — ста", ins: "Same as genitive — ста", prep: "Same as genitive — ста" },
+        "50": { gen: "Compound: both halves decline — пятидесяти", dat: "Compound: пятидесяти", ins: "Compound, soft sign: пятьюдесятью", prep: "Compound: пятидесяти" },
+        "60": { gen: "Compound: шестидесяти", dat: "шестидесяти", ins: "Compound, soft sign: шестьюдесятью", prep: "шестидесяти" },
+        "70": { gen: "Compound: семидесяти", dat: "семидесяти", ins: "Compound, soft sign: семьюдесятью", prep: "семидесяти" },
+        "80": { gen: "Compound: восьмидесяти", dat: "восьмидесяти", ins: "Compound, soft sign: восьмьюдесятью", prep: "восьмидесяти" },
+        "200": { gen: "Irregular stem: двухсот", dat: "двумстам", ins: "двумястами", prep: "двухстах" },
+        "300": { gen: "Irregular stem: трёхсот", dat: "трёмстам", ins: "тремястами", prep: "трёхстах" },
+        "400": { gen: "Irregular stem: четырёхсот", dat: "четырёмстам", ins: "четырьмястами", prep: "четырёхстах" },
         "500": { ins: "Instrumental ends in -ьюстами: пятьюстами (not пятистами)" },
         "600": { ins: "Instrumental ends in -ьюстами: шестьюстами" },
         "700": { ins: "Instrumental ends in -ьюстами: семьюстами" },
@@ -827,16 +648,55 @@
         "900": { ins: "Instrumental ends in -ьюстами: девятьюстами" }
     };
 
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function cardKey(card) { return (card.digit + "|" + card.caseKey).toLowerCase(); }
+    function entryKey(e) {
+        if (e.key) return e.key;
+        if (e.digit && e.caseKey) return (e.digit + "|" + e.caseKey).toLowerCase();
+        return null;
+    }
+    function findLogEntry(key) {
+        for (var i = 0; i < mistakeLog.length; i++) {
+            if (entryKey(mistakeLog[i]) === key) return mistakeLog[i];
+        }
+        return null;
+    }
+    function removeLogEntry(key) {
+        for (var i = 0; i < mistakeLog.length; i++) {
+            if (entryKey(mistakeLog[i]) === key) { mistakeLog.splice(i, 1); return; }
+        }
+    }
+    function graduateToKnown(key) {
+        if (!knownCards[key]) knownCards[key] = { firstKnownAt: Date.now() };
+    }
+    function normaliseWord(str) {
+        var s = str.toLowerCase().trim();
+        s = s.replace(/[-\s]+/g, " ");
+        s = s.replace(/ё/g, "е");
+        return s;
+    }
+    function checkAnswerMatch(userInput, expected) {
+        var variants = expected.split("/");
+        var userNorm = normaliseWord(userInput);
+        for (var i = 0; i < variants.length; i++) {
+            if (userNorm === normaliseWord(variants[i])) return true;
+        }
+        return false;
+    }
+    function isCorrectAnswer(userInput, card) {
+        return checkAnswerMatch(userInput, card.answer) ||
+            (card.caseKey === 'ins' && checkAnswerMatch(userInput, card.answer.replace(/^восьм/, 'восем')));
+    }
     function getTrapNote(digit, caseKey) {
         var m = trapMap[digit];
         return (m && m[caseKey]) ? m[caseKey] : null;
     }
-
     function trapNoteHtml(card) {
         var note = getTrapNote(card.digit, card.caseKey);
         return note ? "<br><small style='color:var(--warning);'>💡 " + note + "</small>" : "";
     }
-
     function cardMatchesSet(card) {
         var sel = document.getElementById('card-set-selector');
         var set = sel ? sel.value : "all";
@@ -846,11 +706,365 @@
         if (set === 'standard') return !isTricky;
         return true;
     }
-
-    function computeFilteredCardCount() {
-        return computeCounts().total;
+    function makeLogEntry(card, yours) {
+        var caseLabel = caseNamesFullMap[card.caseKey];
+        return {
+            key: cardKey(card),
+            digit: card.digit,
+            caseKey: card.caseKey,
+            prompt: "Value: " + card.digit + " (" + caseLabel + ")",
+            correct: card.answer + " (Base: " + card.nominative + ")",
+            yours: yours,
+            status: "pending",
+            failCount: 1,
+            firstSeen: Date.now(),
+            lastSeen: Date.now()
+        };
     }
 
+    // ============================================================
+    // MIGRATION
+    // ============================================================
+    function normalizeEntry(e) {
+        if (!e) return null;
+        if (!e.digit || !e.caseKey) return null;
+        if (!masterNumberDictionary[e.digit]) return null;
+        var key = (e.digit + "|" + e.caseKey).toLowerCase();
+        var item = masterNumberDictionary[e.digit];
+        var caseLabel = caseNamesFullMap[e.caseKey] || e.caseKey;
+        var status = "pending";
+        if (e.status === "pinned") status = "pinned";
+        else if (e.status === "active") status = "active";
+        else if (e.status === "pending") status = "pending";
+        return {
+            key: key,
+            digit: e.digit,
+            caseKey: e.caseKey,
+            prompt: e.prompt || ("Value: " + e.digit + " (" + caseLabel + ")"),
+            correct: e.correct || (item[e.caseKey] + " (Base: " + item.nom + ")"),
+            yours: typeof e.yours === "string" ? e.yours : "",
+            status: status,
+            failCount: typeof e.failCount === "number" ? e.failCount : 1,
+            firstSeen: typeof e.firstSeen === "number" ? e.firstSeen : Date.now(),
+            lastSeen: typeof e.lastSeen === "number" ? e.lastSeen : Date.now()
+        };
+    }
+
+    function migrateLog() {
+        var migrated = [];
+        var seen = {};
+        for (var i = 0; i < mistakeLog.length; i++) {
+            var norm = normalizeEntry(mistakeLog[i]);
+            if (!norm) continue;
+            if (seen[norm.key]) {
+                seen[norm.key].failCount += norm.failCount;
+                if (norm.yours) seen[norm.key].yours = norm.yours;
+                if (norm.lastSeen > seen[norm.key].lastSeen) seen[norm.key].lastSeen = norm.lastSeen;
+                if (norm.status === "pinned") seen[norm.key].status = "pinned";
+                continue;
+            }
+            seen[norm.key] = norm;
+            migrated.push(norm);
+        }
+        mistakeLog = migrated;
+    }
+
+    function migrateKnownCards() {
+        var cleaned = {};
+        for (var k in knownCards) {
+            if (!knownCards.hasOwnProperty(k)) continue;
+            var parts = k.split('|');
+            if (parts.length === 2 && masterNumberDictionary[parts[0]]) {
+                cleaned[k] = knownCards[k];
+            }
+        }
+        knownCards = cleaned;
+    }
+
+    // ============================================================
+    // SRS UPDATE (F1 branches)
+    // ============================================================
+    var cardHistory = {};
+function plainText(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function saveBackup() {
+        saveState();
+        var raw = null;
+        try { raw = localStorage.getItem('rus_numbers_state'); } catch (e) {}
+        if (!raw) { alert("There is no progress to back up yet."); return; }
+        var wrapper = { app: "russian-numbers", format: 1, savedAt: new Date().toISOString(), state: JSON.parse(raw) };
+        var blob = new Blob([JSON.stringify(wrapper)], { type: "application/json" });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = "russian-numbers-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000);
+    }
+    function restoreBackupFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function() {
+            var data;
+            try { data = JSON.parse(reader.result); } catch (e) { alert("That file couldn't be read as a backup."); return; }
+            if (!data || data.app !== "russian-numbers" || !data.state || typeof data.state !== "object") { alert("That doesn't look like a Russian Numbers backup file."); return; }
+            var s = data.state;
+            var nKnown = Object.keys(s.knownCards || {}).length;
+            var nLog = Array.isArray(s.mistakes) ? s.mistakes.length : 0;
+            var when = data.savedAt ? String(data.savedAt).slice(0, 10) : "date unknown";
+            if (!confirm("Restore this backup (saved " + when + ")?\n\nIt will replace your current progress with " + nKnown + " known cards and " + nLog + " cards in the review log.")) return;
+            try {
+                var current = localStorage.getItem('rus_numbers_state');
+                if (current) localStorage.setItem('rus_numbers_state_before_restore', current);
+                localStorage.setItem('rus_numbers_state', JSON.stringify(s));
+            } catch (e) { alert("Couldn't write the restored progress."); return; }
+            location.reload();
+        };
+        reader.readAsText(file);
+    }
+    function cardWeight(card) {
+        var key = cardKey(card);
+        var h = cardHistory[key];
+        var misses = h ? (h.missed || 0) : 0;
+        var e = findLogEntry(key);
+        if (e && (e.failCount || 0) > misses) misses = e.failCount;
+        return 1 + Math.min(misses, 4);
+    }
+    function weightedShuffle(deck) {
+        var keyed = deck.map(function(c) { return { c: c, k: Math.pow(Math.random(), 1 / cardWeight(c)) }; });
+        keyed.sort(function(a, b) { return b.k - a.k; });
+        return keyed.map(function(x) { return x.c; });
+    }
+    function recordCardHistory(key, isCorrect) {
+        var h = cardHistory[key];
+        if (!h) { h = { seen: 0, missed: 0 }; cardHistory[key] = h; }
+        h.seen++;
+        if (!isCorrect) { h.missed++; h.lastMiss = Date.now(); }
+    }
+    function handleLogUpdate(card, isCorrect, userInput) {
+        if (!playMode) recordCardHistory(cardKey(card), isCorrect);
+        if (playMode) return { mode: 'play' };
+        var key = cardKey(card);
+        var entry = findLogEntry(key);
+        var isKnown = !!knownCards[key];
+        var isFirstAttempt = !(key in sessionFirstAttempts);
+        if (!isFirstAttempt) return { mode: 'not-first-attempt' };
+        sessionFirstAttempts[key] = isCorrect;
+
+        var result = { mode: 'no-change' };
+
+        if (isCorrect) {
+            if (isKnown) {
+                result.mode = 'still-known';
+            } else if (entry) {
+                if (entry.status === "pinned") { entry.lastSeen = Date.now(); result.mode = 'still-pinned'; }
+                else if (entry.status === "pending") { entry.status = "active"; entry.lastSeen = Date.now(); sessionRecoveredCount++; result.mode = 'pending-to-active'; }
+                else if (entry.status === "active") { graduateToKnown(key); sessionKnownCount++; removeLogEntry(key); result.mode = 'active-to-known'; }
+            } else {
+                graduateToKnown(key); sessionKnownCount++; result.mode = 'fresh-to-known';
+            }
+        } else {
+            if (isKnown) {
+                delete knownCards[key];
+                var knEntry = makeLogEntry(card, userInput);
+                if (autoPinThreshold === 1) { knEntry.status = "pinned"; result.mode = 'known-to-pinned'; }
+                else { result.mode = 'known-to-pending'; }
+                mistakeLog.push(knEntry);
+            } else if (entry) {
+                entry.failCount = (entry.failCount || 1) + 1;
+                entry.yours = userInput;
+                entry.lastSeen = Date.now();
+                if (entry.status === "pinned") { result.mode = 'still-pinned-wrong'; result.failCount = entry.failCount; }
+                else {
+                    entry.status = "pending";
+                    if (autoPinThreshold > 0 && entry.failCount >= autoPinThreshold) { entry.status = "pinned"; result.mode = 'auto-pinned'; result.failCount = entry.failCount; }
+                    else { result.mode = 'pending-wrong'; result.failCount = entry.failCount; }
+                }
+            } else {
+                var freshEntry = makeLogEntry(card, userInput);
+                if (autoPinThreshold === 1) { freshEntry.status = "pinned"; result.mode = 'fresh-to-pinned'; }
+                else { result.mode = 'fresh-to-pending'; }
+                mistakeLog.push(freshEntry);
+            }
+        }
+        updateLogBadges();
+        updateScoreboard();
+        return result;
+    }
+
+    function logUpdateMessage(result) {
+        if (!result) return '';
+        switch (result.mode) {
+            case 'pending-to-active': return '<br><small style="color:#fbbf24;">↩️ Moved back to Active deck</small>';
+            case 'active-to-known':   return '<br><small style="color:#4ade80;">✨ Graduated to Known</small>';
+            case 'fresh-to-known':    return '<br><small style="color:#4ade80;">✨ Added to Known deck</small>';
+            case 'known-to-pending':  return '<br><small style="color:#fbbf24;">↪️ Demoted to Pending (was Known)</small>';
+            case 'known-to-pinned':   return '<br><small style="color:#ef4444;">↪️ Demoted to Pinned (was Known)</small>';
+            case 'auto-pinned':       return '<br><small style="color:#ef4444;">🔴 Auto-pinned (fail #' + result.failCount + ')</small>';
+            case 'fresh-to-pending':  return '<br><small style="color:#fbbf24;">🟡 Added to Pending</small>';
+            case 'fresh-to-pinned':   return '<br><small style="color:#ef4444;">🔴 Pinned immediately</small>';
+            case 'still-pinned-wrong':return '<br><small style="color:#ef4444;">📌 Still pinned (fail #' + result.failCount + ')</small>';
+            case 'still-known':       return '<br><small style="color:#4ade80;">💚 Stays Known</small>';
+            case 'still-pinned':      return '<br><small style="color:#ef4444;">📌 Stays Pinned (still on watchlist)</small>';
+            case 'pending-wrong':     return '<br><small style="color:#fbbf24;">🟡 Still Pending (fail #' + result.failCount + ')</small>';
+            case 'no-change':         return '<br><small style="color:var(--text-muted);">— no state change</small>';
+            case 'not-first-attempt': return '<br><small style="color:var(--text-muted);">Already answered this session — pile unchanged</small>';
+            case 'play':              return '<br><small style="color:#d8b4fe;">🎮 Play mode — progress not recorded</small>';
+            default: return '';
+        }
+    }
+
+    function resultLeavesPinned(result) {
+        if (!result) return false;
+        return ['still-pinned','still-pinned-wrong','auto-pinned','fresh-to-pinned','known-to-pinned'].indexOf(result.mode) !== -1;
+    }
+    function buildInlineUnpinHtml() {
+        return ' <span id="inline-unpin-btn" onclick="inlineUnpinFromCard();" style="cursor:pointer; color:#ef4444; font-size:0.85rem; text-decoration:underline; margin-left:0.5rem;" title="Remove from Pinned">📌 Unpin?</span>';
+    }
+    function inlineUnpinFromCard() {
+        if (!currentClockObj) return;
+        var key = cardKey(currentClockObj);
+        var entry = findLogEntry(key);
+        if (entry && entry.status === "pinned") {
+            removeLogEntry(key);
+            saveState();
+            updateLogBadges();
+            updateScoreboard();
+        }
+        var el = document.getElementById('inline-unpin-btn');
+        if (el) {
+            el.textContent = "✅ Unpinned!";
+            el.style.color = "#4ade80";
+            el.style.textDecoration = "none";
+            el.style.cursor = "default";
+            el.onclick = null;
+        }
+    }
+    function copyPinnedToClipboard() {
+        var pinned = mistakeLog.filter(function(e) { return e.status === "pinned"; });
+        if (pinned.length === 0) return;
+        var lines = ["Prompt\tCorrect\tLast wrong\tFails"];
+        for (var i = 0; i < pinned.length; i++) {
+            var e = pinned[i];
+            var fails = e.failCount > 1 ? "×" + e.failCount : "";
+            lines.push([e.prompt || "", e.correct || "", e.yours || "", fails].join("\t"));
+        }
+        var text = lines.join("\n");
+        var done = function() {
+            var btn = document.getElementById('copy-pinned-btn');
+            if (!btn) return;
+            var orig = btn.textContent;
+            btn.textContent = "📋 Copied!";
+            setTimeout(function() { btn.textContent = orig; }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function() { fallbackCopy(text, done); });
+        } else {
+            fallbackCopy(text, done);
+        }
+    }
+    function fallbackCopy(text, done) {
+        try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+        } catch (e) {}
+    }
+
+    // ============================================================
+    // COUNTS
+    // ============================================================
+    function computeCounts() {
+        var counts = { known: 0, active: 0, pending: 0, pinned: 0, total: 0 };
+        var digits = Object.keys(masterNumberDictionary);
+        var caseKeys = ['nom', 'gen', 'dat', 'acc', 'ins', 'prep'];
+        for (var i = 0; i < digits.length; i++) {
+            var d = digits[i];
+            var item = masterNumberDictionary[d];
+            if (!selectedIntervals[item.range]) continue;
+            for (var c = 0; c < caseKeys.length; c++) {
+                if (!selectedIntervals[caseKeys[c]]) continue;
+                if (!cardMatchesSet({ digit: d, caseKey: caseKeys[c] })) continue;
+                counts.total++;
+                var key = (d + "|" + caseKeys[c]).toLowerCase();
+                if (knownCards[key]) { counts.known++; continue; }
+                var entry = findLogEntry(key);
+                if (entry) {
+                    if (entry.status === "pinned") counts.pinned++;
+                    else if (entry.status === "pending") counts.pending++;
+                    else counts.active++;
+                } else counts.active++;
+            }
+        }
+        return counts;
+    }
+
+    function getFilteredKnownKeys() {
+        var keys = [];
+        var digits = Object.keys(masterNumberDictionary);
+        var caseKeys = ['nom', 'gen', 'dat', 'acc', 'ins', 'prep'];
+        for (var i = 0; i < digits.length; i++) {
+            var d = digits[i];
+            var item = masterNumberDictionary[d];
+            if (!selectedIntervals[item.range]) continue;
+            for (var c = 0; c < caseKeys.length; c++) {
+                if (!selectedIntervals[caseKeys[c]]) continue;
+                if (!cardMatchesSet({ digit: d, caseKey: caseKeys[c] })) continue;
+                var key = (d + "|" + caseKeys[c]).toLowerCase();
+                if (knownCards[key]) keys.push(key);
+            }
+        }
+        return keys;
+    }
+
+    // Structural universe — filter-independent, 216 (36 digits × 6 cases)
+    function computeStructuralUniverse() {
+        return Object.keys(masterNumberDictionary).length * 6;
+    }
+    function getUniverseKnownCount() {
+        var count = 0;
+        var digits = Object.keys(masterNumberDictionary);
+        var caseKeys = ['nom', 'gen', 'dat', 'acc', 'ins', 'prep'];
+        for (var i = 0; i < digits.length; i++) {
+            for (var c = 0; c < caseKeys.length; c++) {
+                var k = (digits[i] + "|" + caseKeys[c]).toLowerCase();
+                if (knownCards[k]) count++;
+            }
+        }
+        return count;
+    }
+
+    // ============================================================
+    // UI UPDATES
+    // ============================================================
+    function updateLogBadges() {
+        var counts = computeCounts();
+        var e;
+        e = document.getElementById('review-count'); if (e) e.innerText = counts.pending + counts.pinned;
+        e = document.getElementById('count-known'); if (e) e.innerText = counts.known;
+        e = document.getElementById('count-active'); if (e) e.innerText = counts.active;
+        e = document.getElementById('count-pending'); if (e) e.innerText = counts.pending;
+        e = document.getElementById('count-pinned'); if (e) e.innerText = counts.pinned;
+        var dall = document.getElementById('drill-all-btn');
+        if (dall) {
+            var drillable = counts.pending + counts.pinned;
+            dall.innerText = "🎯 Drill All Reviews (Pending & Pinned) (" + drillable + ")";
+            dall.disabled = drillable === 0;
+        }
+    }
+    function updatePlayModePill() {
+        var pill = document.getElementById('play-mode-pill');
+        if (pill) pill.style.display = playMode ? "inline-block" : "none";
+    }
+    function updateAutoPinHint() {
+        var el = document.getElementById('auto-pin-hint');
+        if (!el) return;
+        el.style.display = (!pinnedInRotation && autoPinThreshold > 0) ? "block" : "none";
+    }
     function updateFilterStatusLine() {
         var el = document.getElementById('filter-status-line');
         if (!el) return;
@@ -858,15 +1072,111 @@
         var sizeSel = document.getElementById('deck-size-selector');
         var deckSize = sizeSel ? sizeSel.value : "15";
         var deckLabel = (deckSize === "9999") ? "All" : deckSize;
-        var remaining = counts.active + counts.pending + counts.pinned;
-        el.innerText = counts.total + " cards in pool · " + counts.known + " mastered · " + remaining + " remaining · Deck: " + deckLabel;
+        var remaining = counts.active + counts.pending;
+        var suffix = "";
+        if (!pinnedInRotation && counts.pinned > 0) {
+            suffix = " · " + counts.pinned + " pinned (excluded)";
+        } else {
+            remaining += counts.pinned;
+        }
+        el.innerText = counts.total + " cards in pool · " + counts.known + " mastered · " + remaining + " remaining · Deck: " + deckLabel + suffix;
+    }
+    function updateScoreboard() {
+        document.getElementById('score-correct').innerText = totalCorrect;
+        document.getElementById('score-total').innerText = totalQuestions;
+        document.getElementById('score-streak').innerText = currentStreak;
+        var counts = computeCounts();
+        var el;
+        el = document.getElementById('score-known'); if (el) el.innerText = counts.known;
+        el = document.getElementById('score-known-total'); if (el) el.innerText = counts.total;
+        el = document.getElementById('score-filtered'); if (el) el.innerText = counts.total;
+        updateStreakEmoji();
+        updateFilterStatusLine();
+    }
+    function updateStreakEmoji() {
+        var emojiSpan = document.getElementById('streak-emoji');
+        if (emojiSpan) {
+            if (currentStreak >= 15) emojiSpan.innerHTML = "👑";
+            else if (currentStreak >= 10) emojiSpan.innerHTML = "🥷";
+            else if (currentStreak >= 6) emojiSpan.innerHTML = "🔥";
+            else if (currentStreak >= 3) emojiSpan.innerHTML = "⚡";
+            else emojiSpan.innerHTML = "🐣";
+        }
+    }
+    function updateDrillPill() {
+        var pill = document.getElementById('drill-pill');
+        if (!pill) return;
+        if (sessionMode === "drill" && sessionStarted) {
+            pill.style.display = "inline-block";
+            document.getElementById('drill-count').innerText = currentSessionDeck.length - activeCardIndex;
+        } else {
+            pill.style.display = "none";
+        }
     }
 
+    // ============================================================
+    // VOICE (#11 + option C)
+    // ============================================================
+    function _pickVoice(utterance) {
+        try {
+            var voices = window.speechSynthesis.getVoices();
+            var googleRu = voices.find(function(v) {
+                return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('ru');
+            });
+            if (googleRu) utterance.voice = googleRu;
+        } catch (e) {}
+    }
+    // Speaks all forms (production reveal, feedback, manual listen)
+    function speakRussianPrompt() {
+        if (!currentClockObj) return;
+        var parts = currentClockObj.answer.split("/");
+        window.speechSynthesis.cancel();
+        for (var i = 0; i < parts.length; i++) {
+            var p = (parts[i] || "").trim();
+            if (!p) continue;
+            var u = new SpeechSynthesisUtterance(p);
+            u.lang = "ru-RU";
+            u.rate = 0.8;
+            _pickVoice(u);
+            window.speechSynthesis.speak(u);
+        }
+    }
+    // Speaks only the first form (listening direction autoplay — one audio cue per card)
+    function speakRussianOneForm() {
+        if (!currentClockObj) return;
+        var parts = currentClockObj.answer.split("/");
+        var form = (parts[0] || "").trim();
+        if (!form) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(form);
+        u.lang = "ru-RU";
+        u.rate = 0.8;
+        _pickVoice(u);
+        window.speechSynthesis.speak(u);
+    }
+    function speakLogEntry(entryIndex) {
+        var entry = mistakeLog[entryIndex];
+        if (!entry) return;
+        var parts = (entry.correct || "").split(" (Base:")[0].split("/");
+        window.speechSynthesis.cancel();
+        for (var i = 0; i < parts.length; i++) {
+            var p = parts[i].trim();
+            if (!p) continue;
+            var u = new SpeechSynthesisUtterance(p);
+            u.lang = "ru-RU";
+            u.rate = 0.8;
+            _pickVoice(u);
+            window.speechSynthesis.speak(u);
+        }
+    }
+
+    // ============================================================
+    // STATE
+    // ============================================================
     function saveState() {
         try {
             var sizeSel = document.getElementById('deck-size-selector');
             var state = {
-                dataVersion: 2,
                 filters: selectedIntervals,
                 direction: currentQuizDirection,
                 deckSize: sizeSel ? sizeSel.value : "15",
@@ -877,10 +1187,13 @@
                 autoPinThreshold: autoPinThreshold,
                 knownMode: knownMode,
                 playMode: playMode,
+                pinnedInRotation: pinnedInRotation,
                 reviewTab: reviewTab,
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
-                mistakes: mistakeLog
+                cardUniverseTotal: computeStructuralUniverse(),
+                mistakes: mistakeLog,
+                cardHistory: cardHistory
             };
             localStorage.setItem('rus_numbers_state', JSON.stringify(state));
         } catch (e) {}
@@ -888,9 +1201,15 @@
 
     function loadState() {
         try {
+            if (!localStorage.getItem('rus_numbers_state') && localStorage.getItem('russian_numbers_state')) {
+                localStorage.setItem('rus_numbers_state', localStorage.getItem('russian_numbers_state'));
+            }
             var raw = localStorage.getItem('rus_numbers_state');
             if (!raw) return;
             var state = JSON.parse(raw);
+            if (!state || typeof state !== "object") throw new Error("unreadable");
+            if (state.cardHistory) cardHistory = state.cardHistory;
+
             if (state.filters) {
                 for (var k in state.filters) {
                     if (state.filters.hasOwnProperty(k) && typeof selectedIntervals[k] !== 'undefined') {
@@ -951,8 +1270,16 @@
                 document.getElementById('chk-opt-play-mode').checked = playMode;
                 document.getElementById('lbl-opt-play-mode').classList.toggle('selected', playMode);
             }
+            if (typeof state.pinnedInRotation !== 'undefined') {
+                pinnedInRotation = state.pinnedInRotation;
+                var pinChk = document.getElementById('chk-opt-pinned-in-rotation');
+                var pinLbl = document.getElementById('lbl-opt-pinned-in-rotation');
+                if (pinChk) pinChk.checked = pinnedInRotation;
+                if (pinLbl) pinLbl.classList.toggle('selected', pinnedInRotation);
+            }
             if (state.knownCards && typeof state.knownCards === 'object') {
                 knownCards = state.knownCards;
+                migrateKnownCards();
             }
             if (state.reviewTab && ["known","active","pending","pinned"].indexOf(state.reviewTab) !== -1) {
                 reviewTab = state.reviewTab;
@@ -965,11 +1292,16 @@
             }
             if (Array.isArray(state.mistakes)) {
                 mistakeLog = state.mistakes;
+                migrateLog();
             }
+
             updateScoreboard();
             updateLogBadges();
             updatePlayModePill();
-        } catch (e) {}
+            updateAutoPinHint();
+        } catch (e) {
+            try { var bad = localStorage.getItem('rus_numbers_state'); if (bad) localStorage.setItem('rus_numbers_state_unreadable_' + Date.now(), bad); } catch (e2) {}
+        }
     }
 
     function applyFilterCheckboxes() {
@@ -979,68 +1311,93 @@
             var chk = document.getElementById('chk-opt-' + key);
             var lbl = document.getElementById('lbl-opt-' + key);
             if (chk) chk.checked = selectedIntervals[key];
-            if (lbl) {
-                if (selectedIntervals[key]) lbl.classList.add('selected');
-                else lbl.classList.remove('selected');
-            }
+            if (lbl) lbl.classList.toggle('selected', !!selectedIntervals[key]);
         }
     }
 
     function resetAllProgress() {
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
-        try { localStorage.removeItem('rus_numbers_state'); } catch (e) {}
+        try {
+            localStorage.removeItem('rus_numbers_state');
+            localStorage.removeItem('russian_numbers_state');
+            cardHistory = {};
+        } catch (e) {}
+
         totalCorrect = 0;
         totalQuestions = 0;
         currentStreak = 0;
         mistakeLog = [];
         knownCards = {};
+        sessionFirstAttempts = {};
+        sessionRecoveredCount = 0;
+        sessionKnownCount = 0;
         reviewTab = "pending";
         knownMode = "adaptive";
         playMode = false;
+        pinnedInRotation = true;
         autoPinThreshold = 3;
         productionMethod = "type";
         writeMethod = "type";
         autoSpeakSetting = true;
+
         var defaults = { r1: true, r2: true, r3: true, r4: true,
                          nom: true, gen: true, dat: true, acc: true, ins: true, prep: true };
         for (var k in defaults) {
             if (defaults.hasOwnProperty(k)) selectedIntervals[k] = defaults[k];
         }
         applyFilterCheckboxes();
+
         var sizeSel = document.getElementById('deck-size-selector');
         if (sizeSel) sizeSel.value = "15";
+        document.getElementById('card-set-selector').value = "all";
+        document.getElementById('auto-pin-selector').value = "3";
+
         document.getElementById('chk-method-type').checked = true;
         document.getElementById('chk-method-honour').checked = false;
         document.getElementById('lbl-method-type').classList.add('selected');
         document.getElementById('lbl-method-honour').classList.remove('selected');
+
         document.getElementById('chk-write-method-type').checked = true;
         document.getElementById('chk-write-method-honour').checked = false;
         document.getElementById('lbl-write-method-type').classList.add('selected');
         document.getElementById('lbl-write-method-honour').classList.remove('selected');
+
         document.getElementById('chk-known-adaptive').checked = true;
         document.getElementById('chk-known-sweep').checked = false;
         document.getElementById('lbl-known-adaptive').classList.add('selected');
         document.getElementById('lbl-known-sweep').classList.remove('selected');
+
         document.getElementById('chk-opt-play-mode').checked = false;
         document.getElementById('lbl-opt-play-mode').classList.remove('selected');
-        document.getElementById('card-set-selector').value = "all";
-        document.getElementById('auto-pin-selector').value = "3";
+
+        document.getElementById('chk-opt-pinned-in-rotation').checked = true;
+        document.getElementById('lbl-opt-pinned-in-rotation').classList.add('selected');
+
         document.getElementById('chk-opt-auto-speak').checked = true;
         document.getElementById('lbl-opt-auto-speak').classList.add('selected');
+
         currentQuizDirection = "read";
         document.getElementById('dir-r').classList.add('active');
         document.getElementById('dir-w').classList.remove('active');
+
         document.querySelectorAll('.review-tab').forEach(function(b) { b.classList.toggle('active', b.dataset.bucket === "pending"); });
+
         var drawer = document.getElementById('settings-drawer');
         var btn = document.getElementById('drawer-toggle-btn');
         if (drawer) drawer.style.display = "none";
         if (btn) btn.innerText = "⚙️ Options & Filters ▾";
+
+        userActionHistory = [];
         updateScoreboard();
         updateLogBadges();
         updatePlayModePill();
+        updateAutoPinHint();
         initSessionDeck();
     }
 
+    // ============================================================
+    // DRAWER / FILTERS
+    // ============================================================
     function updateProductionMethod(method) {
         productionMethod = method;
         document.getElementById('lbl-method-type').classList.toggle('selected', method === 'type');
@@ -1048,7 +1405,6 @@
         saveState();
         initSessionDeck();
     }
-
     function updateWriteMethod(method) {
         writeMethod = method;
         document.getElementById('lbl-write-method-type').classList.toggle('selected', method === 'type');
@@ -1056,7 +1412,6 @@
         saveState();
         initSessionDeck();
     }
-
     function updateKnownMode(mode) {
         knownMode = mode;
         document.getElementById('lbl-known-adaptive').classList.remove('selected');
@@ -1065,25 +1420,63 @@
         saveState();
         initSessionDeck();
     }
-
     function updatePlayMode() {
         var chk = document.getElementById('chk-opt-play-mode');
         var lbl = document.getElementById('lbl-opt-play-mode');
-        playMode = chk.checked;
+        playMode = chk ? chk.checked : false;
         if (lbl) lbl.classList.toggle('selected', playMode);
         updatePlayModePill();
         saveState();
     }
-
     function setAutoPinThreshold(val) {
         autoPinThreshold = parseInt(val, 10) || 0;
         saveState();
+        updateAutoPinHint();
+    }
+    function updateAutoSpeak() {
+        var chk = document.getElementById('chk-opt-auto-speak');
+        var lbl = document.getElementById('lbl-opt-auto-speak');
+        autoSpeakSetting = chk ? chk.checked : true;
+        if (lbl) lbl.classList.toggle('selected', autoSpeakSetting);
+        saveState();
+    }
+    function updatePinnedInRotation() {
+        var chk = document.getElementById('chk-opt-pinned-in-rotation');
+        var lbl = document.getElementById('lbl-opt-pinned-in-rotation');
+        if (!chk) return;
+        pinnedInRotation = chk.checked;
+        if (lbl) lbl.classList.toggle('selected', pinnedInRotation);
+        saveState();
+        updateAutoPinHint();
+        initSessionDeck();
     }
 
-    function updateAutoSpeak() {
-        autoSpeakSetting = document.getElementById('chk-opt-auto-speak').checked;
-        document.getElementById('lbl-opt-auto-speak').classList.toggle('selected', autoSpeakSetting);
-        saveState();
+    function updateFilterSelection(optKey) {
+        var chk = document.getElementById('chk-opt-' + optKey);
+        var lbl = document.getElementById('lbl-opt-' + optKey);
+        if (chk) {
+            selectedIntervals[optKey] = chk.checked;
+            if (chk.checked) lbl.classList.add('selected');
+            else lbl.classList.remove('selected');
+        }
+        verifyAndReloadFilters();
+    }
+    function verifyAndReloadFilters() {
+        var rangeKeys = ['r1', 'r2', 'r3', 'r4'];
+        var caseKeys = ['nom', 'gen', 'dat', 'acc', 'ins', 'prep'];
+        var rangeChecked = rangeKeys.some(function(k) { return selectedIntervals[k]; });
+        var caseChecked = caseKeys.some(function(k) { return selectedIntervals[k]; });
+        if (!rangeChecked) {
+            selectedIntervals.r1 = true;
+            document.getElementById('chk-opt-r1').checked = true;
+            document.getElementById('lbl-opt-r1').classList.add('selected');
+        }
+        if (!caseChecked) {
+            selectedIntervals.nom = true;
+            document.getElementById('chk-opt-nom').checked = true;
+            document.getElementById('lbl-opt-nom').classList.add('selected');
+        }
+        initSessionDeck();
     }
 
     function switchView(target) {
@@ -1101,15 +1494,14 @@
         if (shutter) shutter.classList.remove('collapsed');
         if (target === 'review') renderReviewList();
     }
-
     function setDirection(dir) {
         currentQuizDirection = dir;
         document.getElementById('dir-r').classList.remove('active');
         document.getElementById('dir-w').classList.remove('active');
         document.getElementById('dir-' + (dir === 'read' ? 'r' : 'w')).classList.add('active');
+        saveState();
         initSessionDeck();
     }
-
     function toggleSettingsDrawer() {
         var drawer = document.getElementById('settings-drawer');
         var btn = document.getElementById('drawer-toggle-btn');
@@ -1121,8 +1513,9 @@
             btn.innerText = "Close Options ▴";
         }
     }
-
     function openOptionsPanel() {
+        var inp = document.getElementById('user-input');
+        if (inp) inp.blur();
         var shutter = document.getElementById('shutter-header-area');
         if (shutter) shutter.classList.remove('collapsed');
         var drawer = document.getElementById('settings-drawer');
@@ -1130,99 +1523,105 @@
         if (drawer) drawer.style.display = 'block';
         if (btn) btn.innerText = "Close Options ▴";
         setTimeout(function() {
-            var drawer = document.getElementById('settings-drawer');
-            if (drawer) {
-                drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
+            if (drawer) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 100);
     }
 
-    function updateFilterSelection(optKey) {
-        var chk = document.getElementById('chk-opt-' + optKey);
-        var lbl = document.getElementById('lbl-opt-' + optKey);
-        if (chk) {
-            selectedIntervals[optKey] = chk.checked;
-            if (chk.checked) lbl.classList.add('selected');
-            else lbl.classList.remove('selected');
-        }
-        verifyAndReloadFilters();
-    }
-
-    function verifyAndReloadFilters() {
-        var rangeKeys = ['r1', 'r2', 'r3', 'r4'];
-        var caseKeys = ['nom', 'gen', 'dat', 'acc', 'ins', 'prep'];
-        var rangeChecked = rangeKeys.some(k => selectedIntervals[k]);
-        var caseChecked = caseKeys.some(k => selectedIntervals[k]);
-        if (!rangeChecked) { selectedIntervals.r1 = true; document.getElementById('chk-opt-r1').checked = true; document.getElementById('lbl-opt-r1').classList.add('selected'); }
-        if (!caseChecked) { selectedIntervals.nom = true; document.getElementById('chk-opt-nom').checked = true; document.getElementById('lbl-opt-nom').classList.add('selected'); }
-        initSessionDeck();
+    // ============================================================
+    // SESSION LIFECYCLE
+    // ============================================================
+    function resetSessionCounters() {
+        sessionFirstAttempts = {};
+        sessionCorrect = 0;
+        sessionTotal = 0;
+        sessionBestStreak = 0;
+        sessionCurrentStreak = 0;
+        sessionRecoveredCount = 0;
+        sessionKnownCount = 0;
+        sessionComplete = false;
     }
 
     function initSessionDeck() {
+        document.body.classList.remove('done');
         currentSessionDeck = [];
         activeCardIndex = 0;
         userActionHistory = [];
         sessionStarted = false;
         emptyReason = null;
-        sessionCorrect = 0;
-        sessionTotal = 0;
-        sessionBestStreak = 0;
-        sessionCurrentStreak = 0;
-        sessionComplete = false;
-        sessionFirstAttempts = {};
-        sessionRecoveredCount = 0;
-        sessionKnownCount = 0;
+        totalFilteredCount = 0;
         sessionMode = "normal";
+        resetSessionCounters();
+
         var digits = Object.keys(masterNumberDictionary);
         var caseKeys = ['nom', 'gen', 'dat', 'acc', 'ins', 'prep'];
-        var totalFiltered = 0;
+
         for (var i = 0; i < digits.length; i++) {
             var d = digits[i];
             var item = masterNumberDictionary[d];
-            if (selectedIntervals[item.range]) {
-                for (var c = 0; c < caseKeys.length; c++) {
-                    if (selectedIntervals[caseKeys[c]]) {
-                        if (!cardMatchesSet({ digit: d, caseKey: caseKeys[c] })) continue;
-                        totalFiltered++;
-                        var key = (d + "|" + caseKeys[c]).toLowerCase();
-                        if (knownMode === "adaptive" && knownCards[key]) continue;
-                        currentSessionDeck.push({
-                            digit: d,
-                            range: item.range,
-                            nominative: item.nom,
-                            translit: item.tr,
-                            caseKey: caseKeys[c],
-                            answer: item[caseKeys[c]]
-                        });
+            if (!selectedIntervals[item.range]) continue;
+            for (var c = 0; c < caseKeys.length; c++) {
+                if (!selectedIntervals[caseKeys[c]]) continue;
+                if (!cardMatchesSet({ digit: d, caseKey: caseKeys[c] })) continue;
+                totalFilteredCount++;
+                var card = {
+                    digit: d,
+                    range: item.range,
+                    nominative: item.nom,
+                    translit: item.tr,
+                    caseKey: caseKeys[c],
+                    answer: item[caseKeys[c]]
+                };
+                var key = cardKey(card);
+                if (knownMode === "adaptive") {
+                    if (knownCards[key]) continue;
+                    if (!pinnedInRotation) {
+                        var pEntry = findLogEntry(key);
+                        if (pEntry && pEntry.status === "pinned") continue;
                     }
                 }
+                currentSessionDeck.push(card);
             }
         }
+
         if (currentSessionDeck.length === 0) {
-            if (totalFiltered === 0) emptyReason = "no-match";
-            else if (knownMode === "adaptive") emptyReason = "all-known";
-            else emptyReason = "unknown";
+            if (totalFilteredCount === 0) emptyReason = "no-match";
+            else if (knownMode === "adaptive") {
+                var _counts = computeCounts();
+                if (_counts.pinned > 0 && !pinnedInRotation) emptyReason = "all-deferred";
+                else emptyReason = "all-known";
+            } else {
+                emptyReason = "unknown";
+            }
         }
+
         for (var i = currentSessionDeck.length - 1; i > 0; i--) {
             var j = Math.floor(Math.random() * (i + 1));
             var temp = currentSessionDeck[i];
             currentSessionDeck[i] = currentSessionDeck[j];
             currentSessionDeck[j] = temp;
         }
+
+        if (knownMode === 'sweep') currentSessionDeck = weightedShuffle(currentSessionDeck);
         var sizeSel = document.getElementById('deck-size-selector');
         var maxDeckSize = sizeSel ? parseInt(sizeSel.value, 10) : 15;
         if (currentSessionDeck.length > maxDeckSize) currentSessionDeck = currentSessionDeck.slice(0, maxDeckSize);
         coreDeckOriginalCount = currentSessionDeck.length;
         document.getElementById('deck-total').innerText = coreDeckOriginalCount;
+
+        var fullOpt = document.getElementById('deck-size-full-option');
+        if (fullOpt) fullOpt.textContent = "All selected cards (" + totalFilteredCount + ")";
+
         var pBox = document.getElementById('progress-box');
         if (pBox) pBox.className = "score-item";
         document.getElementById('review-status-label').innerText = "";
         var shutter = document.getElementById('shutter-header-area');
         if (shutter) shutter.classList.remove('collapsed');
+
         updateFilterStatusLine();
-        saveState();
         updateLogBadges();
+        saveState();
         showStartScreen();
+        updateDrillPill();
     }
 
     function startSession() {
@@ -1231,6 +1630,7 @@
         sessionStarted = true;
         document.getElementById('start-btn-container').style.display = "none";
         generateQuestion();
+        updateDrillPill();
     }
 
     function applyPanelVisibility() {
@@ -1247,6 +1647,66 @@
         }
     }
 
+    function showStartScreen() {
+        sessionStarted = false;
+        sessionComplete = false;
+        var promptDisplay = document.getElementById('num-prompt-display');
+        var subDisplay = document.getElementById('num-sub-display');
+        var trackBadge = document.getElementById('num-track-badge');
+        document.getElementById('speak-btn').style.display = "none";
+        document.getElementById('feedback-container').style.display = "none";
+        document.getElementById('btn-reveal-container').style.display = "none";
+        document.getElementById('honour-system-controls').style.display = "none";
+        var readPanel = document.getElementById('panel-read-mode');
+        if (readPanel) readPanel.style.display = "none";
+        var warnEl = document.getElementById('warning-badge');
+        if (warnEl) warnEl.style.display = "none";
+        document.getElementById('deck-progress').innerText = "0";
+
+        var restoreIds = ['panel-read-mode', 'panel-universal-controls', 'honour-system-controls', 'btn-reveal-container'];
+        restoreIds.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.remove('hidden-during-feedback');
+        });
+
+        if (currentSessionDeck.length === 0) {
+            document.getElementById('start-btn-container').style.display = "none";
+            promptDisplay.style.fontSize = "1.6rem";
+            promptDisplay.style.color = "var(--accent)";
+            if (emptyReason === "all-known") {
+                promptDisplay.innerHTML = "🌟 All Known!";
+                promptDisplay.style.color = "var(--success)";
+                subDisplay.innerHTML = "All cards under these filters are known.<br><small>Switch to <strong>Full Sweep</strong> mode in Options, or expand your filters.</small>";
+            } else if (emptyReason === "all-deferred") {
+                promptDisplay.innerHTML = "📌 Pinned Deferred";
+                promptDisplay.style.color = "var(--warning)";
+                subDisplay.innerHTML = "All remaining cards are Pinned and pinned rotation is off.<br><small>Re-enable <strong>Pinned cards in rotation</strong> in Options, or drill them from Reviews.</small>";
+            } else if (emptyReason === "no-match") {
+                promptDisplay.innerText = "No Cards";
+                subDisplay.innerText = "No cards match the current filters. Try enabling another range or case in Options.";
+            } else {
+                promptDisplay.innerText = "Ready?";
+                subDisplay.innerText = "Click Start to begin";
+            }
+            trackBadge.innerText = "";
+            updateDrillPill();
+            return;
+        }
+        promptDisplay.innerText = "Ready?";
+        promptDisplay.style.fontSize = "2rem";
+        promptDisplay.style.color = "var(--accent)";
+        subDisplay.innerText = "Click Start to begin";
+        trackBadge.innerText = "";
+        document.getElementById('start-btn-container').style.display = "block";
+        var startBtn = document.getElementById('start-btn');
+        if (sessionMode === "drill") startBtn.innerText = "▶ Start Drill (" + currentSessionDeck.length + " cards) →";
+        else startBtn.innerText = "▶ Start Session →";
+        updateDrillPill();
+    }
+
+    // ============================================================
+    // QUESTION GENERATION
+    // ============================================================
     function generateQuestion() {
         document.getElementById('feedback-container').style.display = "none";
         document.getElementById('btn-reveal-container').style.display = "none";
@@ -1310,7 +1770,8 @@
                 document.getElementById('btn-reveal-container').style.display = "none";
             }
             document.getElementById('speak-btn').style.display = "block";
-            setTimeout(speakRussianPrompt, 300);
+            // Option C: one form in listening mode for clarity
+            setTimeout(speakRussianOneForm, 300);
         }
         var warnEl = document.getElementById('warning-badge');
         if (warnEl) {
@@ -1329,27 +1790,18 @@
             if (useType) {
                 var inputField = document.getElementById('user-input');
                 if (inputField) { inputField.focus(); inputField.select(); }
-            } else {
-                var actionBtn = document.getElementById('btn-reveal-container');
-                if (actionBtn && actionBtn.style.display !== 'none') {
-                    actionBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
             }
         }, 50);
     }
 
-    function speakRussianPrompt() {
-        if (!currentClockObj) return;
-        var parts = currentClockObj.answer.split("/");
-        for (var i = 0; i < parts.length; i++) {
-            var u = new SpeechSynthesisUtterance(parts[i].trim());
-            u.lang = "ru-RU";
-            u.rate = 0.8;
-            window.speechSynthesis.speak(u);
-        }
+    function collapseHeaderShutter() {
+        var shutter = document.getElementById('shutter-header-area');
+        if (shutter && !shutter.classList.contains('collapsed')) shutter.classList.add('collapsed');
     }
-    function speakAnswer() { speakRussianPrompt(); }
 
+    // ============================================================
+    // ANSWER CHECKING
+    // ============================================================
     function checkAnswer() {
         var inputField = document.getElementById('user-input');
         var userInput = inputField.value.trim();
@@ -1367,18 +1819,36 @@
         } else {
             isCorrect = (userInput.replace(/[^\d]/g, '') === currentClockObj.digit);
         }
+
+        var srsSnapshot = {
+            mistakeLog: JSON.parse(JSON.stringify(mistakeLog)),
+            knownCards: JSON.parse(JSON.stringify(knownCards)),
+            history: JSON.stringify(cardHistory),
+            session: { first: Object.assign({}, sessionFirstAttempts), total: sessionTotal - 1, best: sessionBestStreak, known: sessionKnownCount, recovered: sessionRecoveredCount }
+        };
         userActionHistory.push({
-            streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
-            activeCardIndexBefore: activeCardIndex, wasCardPushed: !isCorrect,
+            streakBefore: currentStreak,
+            correctBefore: totalCorrect,
+            questionsBefore: totalQuestions - 1,
+            activeCardIndexBefore: activeCardIndex,
+            sessionCorrectBefore: sessionCorrect,
+            sessionCurrentStreakBefore: sessionCurrentStreak,
+            wasCardPushed: !isCorrect,
+            wasCorrect: isCorrect,
+            srsSnapshot: srsSnapshot,
             cardObjectSnapshot: Object.assign({}, currentClockObj)
         });
+
         if (isCorrect) {
             totalCorrect++; currentStreak++; sessionCorrect++; sessionCurrentStreak++;
             if (sessionCurrentStreak > sessionBestStreak) sessionBestStreak = sessionCurrentStreak;
         } else {
             currentStreak = 0; sessionCurrentStreak = 0;
         }
+
         var logResult = handleLogUpdate(currentClockObj, isCorrect, userInput);
+        var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
+
         var caseLabel = caseNamesFullMap[currentClockObj.caseKey];
         var answerLine;
         if (currentQuizDirection === 'read') {
@@ -1390,14 +1860,15 @@
         }
         var youTypedLine = "";
         if (!isCorrect) {
-            youTypedLine = "<br><small style=\"color:var(--text-muted);\">You typed: \"" + userInput + "\"</small>";
+            youTypedLine = "<br><small style=\"color:var(--text-muted);\">You typed: \"" + plainText(userInput) + "\"</small>";
         }
+
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br>" + answerLine + trapNoteHtml(currentClockObj) + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Correct!</strong> 🎉<br>" + answerLine + trapNoteHtml(currentClockObj) + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>" + answerLine + youTypedLine + trapNoteHtml(currentClockObj) + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Incorrect.</strong><br>" + answerLine + youTypedLine + trapNoteHtml(currentClockObj) + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentClockObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
@@ -1416,10 +1887,12 @@
             var nextBtn = document.getElementById('next-btn');
             if (nextBtn) nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 100);
+        updateDrillPill();
         saveState();
     }
 
     function revealNumberAnswer() {
+        document.getElementById('num-track-badge').innerText = '';
         collapseHeaderShutter();
         document.getElementById('btn-reveal-container').style.display = "none";
         document.getElementById('honour-system-controls').style.display = "flex";
@@ -1436,22 +1909,32 @@
         setTimeout(speakRussianPrompt, 150);
     }
 
-    function collapseHeaderShutter() {
-        var shutter = document.getElementById('shutter-header-area');
-        if (shutter && !shutter.classList.contains('collapsed')) shutter.classList.add('collapsed');
-    }
-
     function assessHonour(isCorrect) {
         totalQuestions++;
         sessionTotal++;
         var feedbackContainer = document.getElementById('feedback-container');
         var feedbackMessage = document.getElementById('feedback-message');
         document.getElementById('honour-system-controls').style.display = "none";
+
+        var srsSnapshot = {
+            mistakeLog: JSON.parse(JSON.stringify(mistakeLog)),
+            knownCards: JSON.parse(JSON.stringify(knownCards)),
+            history: JSON.stringify(cardHistory),
+            session: { first: Object.assign({}, sessionFirstAttempts), total: sessionTotal - 1, best: sessionBestStreak, known: sessionKnownCount, recovered: sessionRecoveredCount }
+        };
         userActionHistory.push({
-            streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1,
-            activeCardIndexBefore: activeCardIndex, wasCardPushed: !isCorrect,
+            streakBefore: currentStreak,
+            correctBefore: totalCorrect,
+            questionsBefore: totalQuestions - 1,
+            activeCardIndexBefore: activeCardIndex,
+            sessionCorrectBefore: sessionCorrect,
+            sessionCurrentStreakBefore: sessionCurrentStreak,
+            wasCardPushed: !isCorrect,
+            wasCorrect: isCorrect,
+            srsSnapshot: srsSnapshot,
             cardObjectSnapshot: Object.assign({}, currentClockObj)
         });
+
         var caseLabel = caseNamesFullMap[currentClockObj.caseKey];
         if (isCorrect) {
             totalCorrect++; currentStreak++; sessionCorrect++; sessionCurrentStreak++;
@@ -1459,14 +1942,17 @@
         } else {
             currentStreak = 0; sessionCurrentStreak = 0;
         }
+
         var yoursLabel = isCorrect ? "" : "[Honour Self-Assessed Miss]";
         var logResult = handleLogUpdate(currentClockObj, isCorrect, yoursLabel);
+        var unpinHtml = resultLeavesPinned(logResult) ? buildInlineUnpinHtml() : "";
+
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍<br>Verified inflection: <strong>" + currentClockObj.answer + "</strong> (" + caseLabel + ")." + trapNoteHtml(currentClockObj) + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + trapNoteHtml(currentClockObj) + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚<br>Practice this mutation! Target was <strong>" + currentClockObj.answer + "</strong> (Nom: " + currentClockObj.nominative + " ➔ " + caseLabel + ")." + trapNoteHtml(currentClockObj) + logUpdateMessage(logResult);
+            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + trapNoteHtml(currentClockObj) + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentClockObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
@@ -1483,24 +1969,15 @@
             var nb = document.getElementById('next-btn');
             if (nb) nb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 100);
+        updateDrillPill();
         saveState();
     }
 
-    function updateScoreboard() {
-        document.getElementById('score-correct').innerText = totalCorrect;
-        document.getElementById('score-total').innerText = totalQuestions;
-        document.getElementById('score-streak').innerText = currentStreak;
-        var counts = computeCounts();
-        var el;
-        el = document.getElementById('score-known'); if (el) el.innerText = counts.known;
-        el = document.getElementById('score-known-total'); if (el) el.innerText = counts.total;
-        el = document.getElementById('score-filtered'); if (el) el.innerText = counts.total;
-        updateStreakEmoji();
-        updatePlayModePill();
-        updateFilterStatusLine();
-    }
-
+    // ============================================================
+    // UNDO
+    // ============================================================
     function executeUndoAction() {
+        document.body.classList.remove('done');
         if (userActionHistory.length === 0) return;
         if (sessionComplete) {
             sessionComplete = false;
@@ -1511,40 +1988,109 @@
                 if (bar) bar.remove();
             }
             var nb = document.getElementById('next-btn');
-            if (nb) nb.style.display = "";
+            if (nb && nb.parentElement) nb.parentElement.style.display = "";
+            var shutterEl = document.getElementById('shutter-header-area');
+            if (shutterEl) shutterEl.classList.remove('collapsed');
         }
         var prev = userActionHistory.pop();
         currentStreak = prev.streakBefore;
         totalCorrect = prev.correctBefore;
         totalQuestions = prev.questionsBefore;
         activeCardIndex = prev.activeCardIndexBefore;
+        if (typeof prev.sessionCorrectBefore === "number") sessionCorrect = prev.sessionCorrectBefore;
+        if (typeof prev.sessionCurrentStreakBefore === "number") sessionCurrentStreak = prev.sessionCurrentStreakBefore;
+        if (prev.srsSnapshot) {
+            mistakeLog = prev.srsSnapshot.mistakeLog;
+            knownCards = prev.srsSnapshot.knownCards;
+            cardHistory = JSON.parse(prev.srsSnapshot.history);
+            var s = prev.srsSnapshot.session;
+            sessionFirstAttempts = s.first; sessionTotal = s.total; sessionBestStreak = s.best;
+            sessionKnownCount = s.known; sessionRecoveredCount = s.recovered;
+        }
         if (prev.wasCardPushed) {
             currentSessionDeck.pop();
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
+        if (prev.cardObjectSnapshot) currentClockObj = prev.cardObjectSnapshot;
+
         updateScoreboard();
+        updateLogBadges();
         generateQuestion();
         saveState();
     }
 
+    function handleNextWorkflow() {
+        if (sessionComplete) {
+            var compBtn = document.querySelector('.completion-btn.primary');
+            if (compBtn) compBtn.click();
+            return;
+        }
+        generateQuestion();
+    }
+
+    // ============================================================
+    // COMPLETION (F13 mastery)
+    // ============================================================
     function triggerCompletionState() {
         sessionComplete = true;
         sessionStarted = false;
+        document.body.classList.add('done');
         var accuracy = sessionTotal > 0 ? Math.round(sessionCorrect / sessionTotal * 100) : 0;
         var remainingPending = mistakeLog.filter(function(e) { return e.status === "pending"; }).length;
+
+        var universeTotal = computeStructuralUniverse();
+        var knownCount = getUniverseKnownCount();
+        var isPerfect = (knownCount === universeTotal) && mistakeLog.length === 0;
+
         var promptDisplay = document.getElementById('num-prompt-display');
         var subDisplay = document.getElementById('num-sub-display');
-        promptDisplay.innerHTML = "🎉 Отлично!";
-        promptDisplay.style.color = "var(--success)";
-        promptDisplay.style.fontSize = "3rem";
-        subDisplay.innerText = "All " + coreDeckOriginalCount + " cards cleared!";
         document.getElementById('num-track-badge').innerText = "";
         document.getElementById('btn-reveal-container').style.display = "none";
         document.getElementById('honour-system-controls').style.display = "none";
         document.getElementById('speak-btn').style.display = "none";
+        var warnEl = document.getElementById('warning-badge');
+        if (warnEl) warnEl.style.display = "none";
+
         var feedbackContainer = document.getElementById('feedback-container');
         var feedbackMessage = document.getElementById('feedback-message');
         feedbackMessage.className = "feedback correct-box";
+
+        if (isPerfect) {
+            promptDisplay.innerHTML = "👑 Совершенство!";
+            promptDisplay.style.color = "var(--success)";
+            promptDisplay.style.fontSize = "1.8rem";
+            subDisplay.innerText = "";
+            feedbackMessage.innerHTML =
+                '<div style="text-align:center;">' +
+                    '<div style="font-size:2.5rem; margin:0.5rem 0;">🇷🇺👑💪</div>' +
+                    '<div style="font-size:1rem; color:var(--text-main); margin:0.75rem 0;">Every card is Known. Nothing pending, nothing pinned, nothing left to drill.</div>' +
+                    '<div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;">All ' + universeTotal + ' cards mastered.</div>' +
+                    '<div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem;">Consider a fresh challenge — the hub has more trainers in the series.</div>' +
+                    '<div class="completion-stats">' +
+                        '<div><span class="completion-stat-label">Accuracy</span><span class="completion-stat-value">' + accuracy + '%</span></div>' +
+                        '<div><span class="completion-stat-label">Best Streak</span><span class="completion-stat-value">🔥 ' + sessionBestStreak + '</span></div>' +
+                    '</div>' +
+                '</div>';
+            var nextBtnP = document.getElementById('next-btn');
+            if (nextBtnP) nextBtnP.style.display = "none";
+            var existingBarP = feedbackContainer.querySelector('.completion-actions');
+            if (existingBarP) existingBarP.remove();
+            var actionsHtmlP = '<div class="completion-actions">';
+            actionsHtmlP += '<button class="completion-btn" onclick="resetAllProgress()">🔄 Reset progress</button>';
+            actionsHtmlP += '<button class="completion-btn primary" onclick="window.location.href=\'index.html\'">🌐 Return to Hub</button>';
+            actionsHtmlP += '</div>';
+            feedbackContainer.insertAdjacentHTML('beforeend', actionsHtmlP);
+            feedbackContainer.style.display = "block";
+            updateDrillPill();
+            setTimeout(function() { if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 450);
+            return;
+        }
+
+        promptDisplay.innerHTML = "🎉 Отлично!";
+        promptDisplay.style.color = "var(--success)";
+        promptDisplay.style.fontSize = "3rem";
+        subDisplay.innerText = "All " + coreDeckOriginalCount + " cards cleared!";
+
         var counts = computeCounts();
         var knownStat = sessionKnownCount > 0
             ? '<div><span class="completion-stat-label">Newly Known</span><span class="completion-stat-value" style="color:#4ade80;">+' + sessionKnownCount + '</span></div>' : '';
@@ -1562,8 +2108,10 @@
                 '<div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem;">' + counts.known + ' / ' + counts.total + ' known under current filters</div>' +
                 (playMode ? '<div style="font-size:0.75rem; color:#d8b4fe; margin-bottom:0.5rem;">🎮 Play mode active — progress not recorded</div>' : '') +
             '</div>';
+
         var nextBtn = document.getElementById('next-btn');
         if (nextBtn) nextBtn.style.display = "none";
+
         var existingBar = feedbackContainer.querySelector('.completion-actions');
         if (existingBar) existingBar.remove();
         var actionsHtml = '<div class="completion-actions">';
@@ -1577,46 +2125,26 @@
         feedbackContainer.style.display = "block";
         updateDrillPill();
         setTimeout(function() {
-            if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 450);
     }
 
-    function updateDrillPill() {
-        var pill = document.getElementById('drill-pill');
-        if (!pill) return;
-        if (sessionMode === "drill" && sessionStarted) {
-            pill.style.display = "inline-block";
-            document.getElementById('drill-count').innerText = currentSessionDeck.length - activeCardIndex;
-        } else {
-            pill.style.display = "none";
-        }
-    }
-
-    function handleNextWorkflow() {
-        generateQuestion();
-    }
-
+    // ← FIX: this was missing entirely from the original file
     function startNewSessionFromComplete() {
         var fb = document.getElementById('feedback-container');
         var bar = fb ? fb.querySelector('.completion-actions') : null;
         if (bar) bar.remove();
         var nb = document.getElementById('next-btn');
         if (nb) nb.style.display = "";
+        var shutterEl = document.getElementById('shutter-header-area');
+        if (shutterEl) shutterEl.classList.remove('collapsed');
         sessionComplete = false;
         initSessionDeck();
     }
 
-    function updateStreakEmoji() {
-        var emojiSpan = document.getElementById('streak-emoji');
-        if (emojiSpan) {
-            if (currentStreak >= 15) emojiSpan.innerHTML = "👑";
-            else if (currentStreak >= 10) emojiSpan.innerHTML = "🥷";
-            else if (currentStreak >= 6) emojiSpan.innerHTML = "🔥";
-            else if (currentStreak >= 3) emojiSpan.innerHTML = "⚡";
-            else emojiSpan.innerHTML = "🐣";
-        }
-    }
-
+    // ============================================================
+    // REVIEWS (F6 + F9 full)
+    // ============================================================
     function setReviewTab(bucket) {
         reviewTab = bucket;
         document.querySelectorAll('.review-tab').forEach(function(b) { b.classList.toggle('active', b.dataset.bucket === bucket); });
@@ -1686,7 +2214,7 @@
                 return;
             }
             headerEl.className = "review-header";
-            headerEl.innerHTML = "🔴 <strong>" + pinnedEntries.length + " cards in your watchlist.</strong><br>These stay in rotation indefinitely.";
+            headerEl.innerHTML = "🔴 <strong>" + pinnedEntries.length + " cards in your watchlist.</strong><br>These stay in rotation indefinitely. Retire them one by one with <strong>📤</strong> (→ Active) or <strong>✅</strong> (→ Known), or use the bulk buttons below.";
             renderLogTable(container, pinnedEntries, 'pinned');
             updateReviewActions(pinnedEntries.length);
             return;
@@ -1703,15 +2231,20 @@
             var item = entries[i];
             var entryIndex = mistakeLog.indexOf(item);
             var isPinned = item.status === "pinned";
-            var pinIcon = isPinned ? "📌" : "📍";
             html += "<tr>";
-            html += "<td class='prompt-cell'>" + item.prompt + "</td>";
-            html += "<td class='correct-cell'>" + item.correct + "</td>";
-            html += "<td class='wrong-cell'>" + (item.yours || "") + "</td>";
+            html += "<td class='prompt-cell'>" + plainText(item.prompt) + "</td>";
+            html += "<td class='correct-cell'>" + plainText(item.correct) + "</td>";
+            html += "<td class='wrong-cell'>" + plainText(item.yours) + "</td>";
             html += "<td class='fail-cell'>" + (item.failCount > 1 ? "×" + item.failCount : "") + "</td>";
             html += "<td class='actions-cell'>";
-            html += "<button onclick='togglePin(" + entryIndex + ")'>" + pinIcon + "</button>";
-            html += "<button onclick='deleteEntry(" + entryIndex + ")'>✖</button>";
+            html += "<button onclick='speakLogEntry(" + entryIndex + ")' title='Hear answer'>🔊</button>";
+            if (isPinned) {
+                html += "<button onclick='unpinToActive(" + entryIndex + ")' title='Unpin → Active'>📤</button>";
+                html += "<button onclick='unpinToKnown(" + entryIndex + ")' title='Unpin & Mark Known'>✅</button>";
+            } else {
+                html += "<button onclick='togglePin(" + entryIndex + ")' title='Pin (permanent drill)'>📍</button>";
+                html += "<button onclick='deleteEntry(" + entryIndex + ")' title='Clear (→ Active)'>✖</button>";
+            }
             html += "</td></tr>";
         }
         html += "</table>";
@@ -1721,6 +2254,18 @@
     function updateReviewActions(count) {
         var drillBtn = document.getElementById('drill-bucket-btn');
         var clearBtn = document.getElementById('clear-bucket-btn');
+        var knownClearBtn = document.getElementById('clear-bucket-known-btn');
+        var copyBtn = document.getElementById('copy-pinned-btn');
+
+        if (knownClearBtn) knownClearBtn.style.display = (reviewTab === "pinned") ? "inline-block" : "none";
+        if (copyBtn) {
+            copyBtn.style.display = (reviewTab === "pinned") ? "inline-block" : "none";
+            if (reviewTab === "pinned") {
+                copyBtn.innerText = "📋 Copy (" + count + ")";
+                copyBtn.disabled = count === 0;
+            }
+        }
+
         if (reviewTab === "active") {
             if (drillBtn) { drillBtn.innerText = "🎯 Drill"; drillBtn.disabled = true; }
             if (clearBtn) { clearBtn.innerText = "🗑️ Clear"; clearBtn.disabled = true; }
@@ -1732,8 +2277,19 @@
             return;
         }
         var bucketLabels = { pending: "Pending", pinned: "Pinned" };
-        if (drillBtn) { drillBtn.innerText = "🎯 Drill " + bucketLabels[reviewTab] + " (" + count + ")"; drillBtn.disabled = count === 0; }
-        if (clearBtn) { clearBtn.innerText = "🗑️ Clear " + bucketLabels[reviewTab] + " (" + count + ")"; clearBtn.disabled = count === 0; }
+        if (drillBtn) {
+            drillBtn.innerText = "🎯 Drill " + bucketLabels[reviewTab] + " (" + count + ")";
+            drillBtn.disabled = count === 0;
+        }
+        if (clearBtn) {
+            if (reviewTab === "pinned") clearBtn.innerText = "📤 Clear → Active (" + count + ")";
+            else clearBtn.innerText = "🗑️ Clear " + bucketLabels[reviewTab] + " (" + count + ")";
+            clearBtn.disabled = count === 0;
+        }
+        if (knownClearBtn && reviewTab === "pinned") {
+            knownClearBtn.innerText = "✅ Clear → Known (" + count + ")";
+            knownClearBtn.disabled = count === 0;
+        }
     }
 
     function pinAllPending() {
@@ -1743,7 +2299,6 @@
         for (var i = 0; i < pendingEntries.length; i++) pendingEntries[i].status = "pinned";
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
-
     function togglePin(entryIndex) {
         var e = mistakeLog[entryIndex];
         if (!e) return;
@@ -1751,7 +2306,31 @@
         else e.status = "pinned";
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
-
+    function unpinToActive(entryIndex) {
+        var e = mistakeLog[entryIndex];
+        if (!e || e.status !== "pinned") return;
+        mistakeLog.splice(entryIndex, 1);
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+    function unpinToKnown(entryIndex) {
+        var e = mistakeLog[entryIndex];
+        if (!e || e.status !== "pinned") return;
+        graduateToKnown(entryKey(e));
+        mistakeLog.splice(entryIndex, 1);
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
+    function clearPinnedToKnown() {
+        var pinnedEntries = mistakeLog.filter(function(e) { return e.status === "pinned"; });
+        if (pinnedEntries.length === 0) return;
+        if (!confirm("Mark all " + pinnedEntries.length + " pinned cards as Known?")) return;
+        for (var i = 0; i < pinnedEntries.length; i++) {
+            var e = pinnedEntries[i];
+            graduateToKnown(entryKey(e));
+            var idx = mistakeLog.indexOf(e);
+            if (idx >= 0) mistakeLog.splice(idx, 1);
+        }
+        saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
+    }
     function deleteEntry(entryIndex) {
         if (entryIndex < 0 || entryIndex >= mistakeLog.length) return;
         mistakeLog.splice(entryIndex, 1);
@@ -1763,9 +2342,7 @@
             var filteredKeys = getFilteredKnownKeys();
             if (filteredKeys.length === 0) return;
             if (!confirm("Forget " + filteredKeys.length + " known cards under current filters?")) return;
-            for (var i = 0; i < filteredKeys.length; i++) {
-                delete knownCards[filteredKeys[i]];
-            }
+            for (var i = 0; i < filteredKeys.length; i++) delete knownCards[filteredKeys[i]];
             saveState(); updateScoreboard(); updateLogBadges(); renderReviewList();
             return;
         }
@@ -1781,7 +2358,25 @@
         saveState(); updateLogBadges(); updateScoreboard(); renderReviewList();
     }
 
+    // ============================================================
+    // DRILL FROM LOG
+    // ============================================================
+    function buildCardFromEntry(entry) {
+        var item = masterNumberDictionary[entry.digit];
+        if (!item) return null;
+        if (!entry.caseKey) return null;
+        return {
+            digit: entry.digit,
+            range: item.range,
+            nominative: item.nom,
+            translit: item.tr,
+            caseKey: entry.caseKey,
+            answer: item[entry.caseKey]
+        };
+    }
+
     function drillFromLog(bucket) {
+        document.body.classList.remove('done');
         var pool;
         if (bucket === "pinned") pool = mistakeLog.filter(function(e) { return e.status === "pinned"; });
         else if (bucket === "pending") pool = mistakeLog.filter(function(e) { return e.status === "pending"; });
@@ -1790,17 +2385,8 @@
         if (pool.length === 0) return;
         currentSessionDeck = [];
         for (var i = 0; i < pool.length; i++) {
-            var entry = pool[i];
-            var item = masterNumberDictionary[entry.digit];
-            if (!item) continue;
-            currentSessionDeck.push({
-                digit: entry.digit,
-                range: item.range,
-                nominative: item.nom,
-                translit: item.tr,
-                caseKey: entry.caseKey,
-                answer: item[entry.caseKey]
-            });
+            var card = buildCardFromEntry(pool[i]);
+            if (card) currentSessionDeck.push(card);
         }
         if (currentSessionDeck.length === 0) return;
         for (var i = currentSessionDeck.length - 1; i > 0; i--) {
@@ -1810,11 +2396,7 @@
         activeCardIndex = 0;
         userActionHistory = [];
         sessionMode = "drill";
-        sessionFirstAttempts = {};
-        sessionCorrect = 0; sessionTotal = 0;
-        sessionCurrentStreak = 0; sessionBestStreak = 0;
-        sessionRecoveredCount = 0; sessionKnownCount = 0;
-        sessionComplete = false;
+        resetSessionCounters();
         emptyReason = null;
         coreDeckOriginalCount = currentSessionDeck.length;
         document.getElementById('deck-total').innerText = coreDeckOriginalCount;
@@ -1828,65 +2410,43 @@
         showStartScreen();
         updateDrillPill();
     }
-
     function drillActiveBucket() {
         if (reviewTab === "pending" || reviewTab === "pinned") drillFromLog(reviewTab);
     }
-
     function exitDrillToReview() { switchView('review'); }
 
-    function showStartScreen() {
-        sessionStarted = false;
-        sessionComplete = false;
-        var promptDisplay = document.getElementById('num-prompt-display');
-        var subDisplay = document.getElementById('num-sub-display');
-        var trackBadge = document.getElementById('num-track-badge');
-        document.getElementById('speak-btn').style.display = "none";
-        document.getElementById('feedback-container').style.display = "none";
-        document.getElementById('btn-reveal-container').style.display = "none";
-        document.getElementById('honour-system-controls').style.display = "none";
-        var readPanel = document.getElementById('panel-read-mode');
-        if (readPanel) readPanel.style.display = "none";
-        document.getElementById('deck-progress').innerText = "0";
-        var restoreIds = ['panel-read-mode', 'panel-universal-controls', 'honour-system-controls', 'btn-reveal-container'];
-        restoreIds.forEach(function(id) {
-            var el = document.getElementById(id);
-            if (el) el.classList.remove('hidden-during-feedback');
-        });
-        if (currentSessionDeck.length === 0) {
-            document.getElementById('start-btn-container').style.display = "none";
-            promptDisplay.style.fontSize = "1.6rem";
-            promptDisplay.style.color = "var(--accent)";
-            if (emptyReason === "all-known") {
-                promptDisplay.innerHTML = "🌟 All Known!";
-                promptDisplay.style.color = "var(--success)";
-                subDisplay.innerHTML = "All cards under these filters are known.<br><small>Switch to <strong>Full Sweep</strong> mode or change the card set.</small>";
-            } else if (emptyReason === "no-match") {
-                promptDisplay.innerText = "No Cards";
-                subDisplay.innerText = "No cards match the current filters. Try enabling another range or case in Options.";
-            } else {
-                promptDisplay.innerText = "Ready?";
-                subDisplay.innerText = "Click Start to begin";
+    // ============================================================
+    // AUDIT
+    // ============================================================
+    function auditCharacters() {
+        var cyrAllowed = /^[\u0400-\u04FF\s]+$/;
+        var trAllowed = /^[a-zA-Z'\s]+$/;
+        var issues = [];
+        var caseKeys = ['nom', 'gen', 'dat', 'acc', 'ins', 'prep'];
+        for (var digit in masterNumberDictionary) {
+            if (!masterNumberDictionary.hasOwnProperty(digit)) continue;
+            var item = masterNumberDictionary[digit];
+            if (!trAllowed.test(item.tr)) issues.push(digit + '.tr: ' + item.tr);
+            for (var c = 0; c < caseKeys.length; c++) {
+                var form = item[caseKeys[c]];
+                if (!form) continue;
+                var parts = form.split('/');
+                for (var p = 0; p < parts.length; p++) {
+                    if (!cyrAllowed.test(parts[p])) issues.push(digit + '.' + caseKeys[c] + ': ' + parts[p]);
+                }
             }
-            trackBadge.innerText = "";
-            updateDrillPill();
-            return;
         }
-        promptDisplay.innerText = "Ready?";
-        promptDisplay.style.fontSize = "2rem";
-        promptDisplay.style.color = "var(--accent)";
-        subDisplay.innerText = "Click Start to begin";
-        trackBadge.innerText = "";
-        document.getElementById('start-btn-container').style.display = "block";
-        var startBtn = document.getElementById('start-btn');
-        if (sessionMode === "drill") {
-            startBtn.innerText = "▶ Start Drill (" + currentSessionDeck.length + " cards) →";
+        if (issues.length > 0) {
+            console.warn('auditCharacters(): ' + issues.length + ' issue(s):', issues);
         } else {
-            startBtn.innerText = "▶ Start Session →";
+            console.log('auditCharacters(): passed.');
         }
-        updateDrillPill();
+        return issues;
     }
 
+    // ============================================================
+    // KEYBOARD
+    // ============================================================
     document.addEventListener('keydown', function(event) {
         var isFeedbackOpen = document.getElementById('feedback-container').style.display === 'block';
         var isHonourOpen = document.getElementById('honour-system-controls').style.display === 'flex';
@@ -1915,9 +2475,7 @@
         if (event.key === ' ' || event.code === 'Space' || event.key === 'Enter') {
             var useType = (currentQuizDirection === 'read' && productionMethod === 'type')
                        || (currentQuizDirection === 'write' && writeMethod === 'type');
-            if (isTyping && !isFeedbackOpen && useType) {
-                return;
-            }
+            if (isTyping && !isFeedbackOpen && useType) return;
             event.preventDefault();
             if (isFeedbackOpen) { handleNextWorkflow(); return; }
             if (useType) { checkAnswer(); return; }
@@ -1930,6 +2488,9 @@
         }
     });
 
+    // ============================================================
+    // SWIPE
+    // ============================================================
     var touchStartX = 0;
     var touchStartY = 0;
     document.addEventListener('touchstart', function(e) {
@@ -1968,12 +2529,18 @@
         }
     }, { passive: true });
 
+    // ============================================================
+    // BOOT
+    // ============================================================
     window.onload = function() {
+        try { window.speechSynthesis.getVoices(); } catch (e) {}
         loadState();
         initSessionDeck();
         updateLogBadges();
         updateScoreboard();
         updatePlayModePill();
+        updateAutoPinHint();
+        auditCharacters();
     };
 </script>
 <!-- polyglot-copyright -->
