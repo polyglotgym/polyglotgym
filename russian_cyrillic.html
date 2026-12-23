@@ -239,6 +239,8 @@ body.done #panel-read-mode,body.done #panel-write-mode,body.done #start-btn-cont
 .col .sh,.foc .is{color:#c084fc}
 .col .sg{color:#38bdf8}
 .col .cyr-italic .t{color:inherit}
+    body:has(#shutter-header-area.collapsed) .container > h1,
+        body:has(#shutter-header-area.collapsed) .container > .nav-tabs { display: none !important; }
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
@@ -1929,11 +1931,6 @@ body.done #panel-read-mode,body.done #panel-write-mode,body.done #start-btn-cont
             if (currentQuizDirection === 'read' && readProductionMethod === 'type') {
                 var inputField = document.getElementById('user-input');
                 if (inputField) { inputField.focus(); inputField.select(); }
-            } else {
-                var actionBtn = document.getElementById('btn-reveal-container');
-                if (actionBtn && actionBtn.style.display !== 'none') {
-                    actionBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
             }
         }, 50);
     }
@@ -2229,7 +2226,7 @@ body.done #panel-read-mode,body.done #panel-write-mode,body.done #start-btn-cont
             feedbackContainer.insertAdjacentHTML('beforeend', actionsHtmlP);
             feedbackContainer.style.display = "block";
             updateDrillPill();
-            setTimeout(function() { if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 450);
+            setTimeout(function() { if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 450);
             return;
         }
 
@@ -2275,7 +2272,7 @@ body.done #panel-read-mode,body.done #panel-write-mode,body.done #start-btn-cont
         feedbackContainer.style.display = "block";
         updateDrillPill();
         setTimeout(function() {
-            if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (feedbackContainer) feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 450);
     }
 
@@ -2371,6 +2368,8 @@ body.done #panel-read-mode,body.done #panel-write-mode,body.done #start-btn-cont
         }
     }
 
+    function plainText(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
     function renderLogTable(container, entries, bucket) {
         var actionHeader = "";
         if (bucket === 'pending' && entries.length > 1) {
@@ -2382,9 +2381,9 @@ body.done #panel-read-mode,body.done #panel-write-mode,body.done #start-btn-cont
             var entryIndex = mistakeLog.indexOf(item);
             var isPinned = item.status === "pinned";
             html += "<tr>";
-            html += "<td class='prompt-cell'>" + (item.prompt || "") + "</td>";
-            html += "<td class='correct-cell'>" + (item.correct || "") + "</td>";
-            html += "<td class='wrong-cell'>" + (item.yours || "") + "</td>";
+            html += "<td class='prompt-cell'>" + plainText(item.prompt) + "</td>";
+            html += "<td class='correct-cell'>" + plainText(item.correct) + "</td>";
+            html += "<td class='wrong-cell'>" + plainText(item.yours) + "</td>";
             html += "<td class='fail-cell'>" + (item.failCount > 1 ? "×" + item.failCount : "") + "</td>";
             html += "<td class='actions-cell'>";
             html += "<button onclick='speakLogEntry(" + entryIndex + ")' title='Hear answer'>🔊</button>";
