@@ -177,6 +177,7 @@
 <body>
 <div class="container">
     <div id="shutter-header-area">
+<button onclick="pinOpen()" style="width:100%;margin-bottom:0.5rem;padding:0.6rem;border-radius:0.5rem;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:bold;">📌 Pin the pronoun</button>
         <h1>French Verbs</h1>
         <div class="nav-tabs">
             <button class="nav-btn active" id="tab-quiz" onclick="switchView('quiz')">🎯 Drills</button>
@@ -444,6 +445,9 @@
                 <div class="guide-subsection">Listening</div>
                 <p>The pronoun is read aloud with the verb. Some answers still sound the same, such as <em>il parle</em> and <em>ils parlent</em>; after you reveal, the app lists them.</p>
 
+                <div class="guide-subsection">Pin the pronoun</div>
+                <p>Tap every pronoun that fits the form. Reading, listening and mixed rounds; reading and listening scores are kept separately, and your piles are not touched. <strong>Tricky only</strong> skips giveaways. With <strong>Strict é / è</strong> off, a near-twin such as <em>parlais</em> beside <em>parlez</em> is neither required nor wrong. An ending you have missed stays weak until you get it right five times running, and comes up more often.</p>
+
                 <div class="guide-subsection">Regular verbs only</div>
                 <p>This switch keeps just <em>parler, donner, écouter, finir, choisir, attendre, vendre, entendre</em> and <em>répondre</em>. Unticking Spelling-change removes <em>manger, appeler, acheter, préférer</em> and <em>recevoir</em>.</p>
 
@@ -643,6 +647,22 @@
     <div class="terminal-label">F-App 01</div>
 </div>
 
+<div id="pin-screen" style="display:none;position:fixed;inset:0;z-index:100;overflow-y:auto;background:var(--bg-color);color:var(--text-main);padding:0.75rem;">
+<div style="max-width:30rem;margin:0 auto;">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;"><strong>📌 Pin the pronoun</strong><button onclick="pinClose()" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">Close</button></div>
+<div style="margin:0.5rem 0;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;font-size:0.9rem;">
+<select id="pin-round" onchange="pinChanged()" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;"><option value="read">Reading</option><option value="listen">Listening</option><option value="mixed">Mixed</option></select>
+<label><input type="checkbox" id="pin-tricky" onchange="pinChanged()"> Tricky only</label>
+<label><input type="checkbox" id="pin-strict" onchange="pinChanged()"> Strict é / è</label></div>
+<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:0.75rem;padding:1rem;text-align:center;">
+<div id="pin-form" style="font-size:2rem;font-weight:bold;"></div><div id="pin-verb" style="color:var(--accent);font-size:0.9rem;"></div>
+<button id="pin-play" onclick="pinSpeak()" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">Play again 🔊</button></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.4rem;margin:0.6rem 0;"><button id="pin-p-je" onclick="pinToggle('je')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">je</button><button id="pin-p-tu" onclick="pinToggle('tu')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">tu</button><button id="pin-p-il" onclick="pinToggle('il')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">il</button><button id="pin-p-elle" onclick="pinToggle('elle')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">elle</button><button id="pin-p-on" onclick="pinToggle('on')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">on</button><button id="pin-p-nous" onclick="pinToggle('nous')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">nous</button><button id="pin-p-vous" onclick="pinToggle('vous')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">vous</button><button id="pin-p-ils" onclick="pinToggle('ils')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">ils</button><button id="pin-p-elles" onclick="pinToggle('elles')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">elles</button></div>
+<button id="pin-go" onclick="pinGo()" style="width:100%;height:2.8rem;border:none;border-radius:0.5rem;background:var(--accent);color:var(--bg-color);font-weight:bold;"></button>
+<div id="pin-result" style="margin:0.6rem 0;text-align:center;"></div>
+<button onclick="pinDrillWeak()" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">Drill my weakest endings</button>
+<div id="pin-stats" style="margin-top:0.5rem;font-size:0.85rem;color:var(--text-muted);"></div>
+</div></div>
 <script>
     var sessionStarted = false;
     var productionMethod = "type";
@@ -1355,6 +1375,177 @@
         updateFilterStatusLine();
     }
 
+/* ===== Pin the pronoun ===== */
+var PIN_P = ['je','tu','il','elle','on','nous','vous','ils','elles'];
+var pinData = { opts: { round: 'read', tricky: true, strict: false }, read: {}, listen: {} };
+var pinQ = null, pinSel = {}, pinWeakOnly = false, pinDone = false, pinRight = 0, pinTotal = 0, pinPool = null;
+
+// Rough sound of one word: e = é, E = è
+function pinWordSound(w, pl3) {
+    if (w === 'es' || w === 'est') return 'E';
+    if (pl3 && /ent$/.test(w) && !/aient$/.test(w)) w = w.slice(0, -3);
+    else if (/(aient|ais|ait)$/.test(w)) w = w.replace(/(aient|ais|ait)$/, 'E');
+    else if (/(ai|ez)$/.test(w)) w = w.replace(/(ai|ez)$/, 'e');
+    else if (/es$/.test(w) && !/ées$/.test(w)) w = w.slice(0, -2);
+    else if (/ées?$/.test(w)) w = w.replace(/es?$/, '');
+    else if (/e$/.test(w)) w = w.slice(0, -1);
+    else w = w.replace(/[stxd]+$/, '');
+    return w.replace(/é/g, 'e').replace(/[èê]/g, 'E');
+}
+function pinSound(form, p) {
+    var pl3 = p === 'ils' || p === 'elles';
+    return form.split(' ').map(function(w) { return pinWordSound(w, pl3); }).join(' ');
+}
+// every (pronoun, written form) of one verb, all tenses
+function pinForms(item) {
+    var out = [];
+    TENSES.forEach(function(t) {
+        var comp = item.auxiliary === 'être' && (t === 'pc' || t === 'pqp');
+        PIN_P.forEach(function(p) {
+            var base = bareForm(item.forms[t][p === 'elle' ? 'il' : p === 'elles' ? 'ils' : p]);
+            if (!comp) { out.push({ p: p, t: t, f: base }); return; }
+            var aux = base.split(' ').slice(0, -1).join(' ') + ' ' + item.participle;
+            ({ je: ['','e'], tu: ['','e'], il: [''], elle: ['e'], on: ['','e','s','es'], nous: ['s','es'], vous: ['','e','s','es'], ils: ['s'], elles: ['es'] })[p]
+                .forEach(function(e) { out.push({ p: p, t: t, f: aux + e }); });
+        });
+    });
+    return out;
+}
+function pinEnding(f) {
+    if (f.indexOf(' ') !== -1) return 'compound: ' + f.split(' ')[0] + ' …';
+    var m = f.match(/(aient|ions|iez|ais|ait|ont|ons|ez|ent|ai|as|es|a|e|s|t|d|x)$/);
+    return m ? '-' + m[1] : f;
+}
+function pinGroups(list) {
+    var g = {};
+    list.forEach(function(p) { g[p === 'elle' || p === 'on' ? 'il' : p === 'elles' ? 'ils' : p] = 1; });
+    return Object.keys(g).length;
+}
+function pinMake(item, all, f, p, mode) {
+    var s = pinSound(f, p), loose = s.replace(/E/g, 'e'), need = [], extra = [], family = [], spell = {};
+    all.forEach(function(x) {
+        var xs = pinSound(x.f, x.p), near = xs.replace(/E/g, 'e') === loose;
+        if (near && family.indexOf(x.p) === -1) family.push(x.p);
+        var fits = mode === 'read' ? x.f === f : xs === s;
+        if (!fits) return;
+        if (need.indexOf(x.p) === -1) need.push(x.p);
+        if (!spell[x.f]) spell[x.f] = [];
+        if (spell[x.f].indexOf(x.p) === -1) spell[x.f].push(x.p);
+    });
+    if (mode === 'listen' && !pinData.opts.strict) family.forEach(function(x) { if (need.indexOf(x) === -1) extra.push(x); });
+    var tricky = pinGroups(family) > 1 && !(mode === 'read' && /(ez|ons|ont)$/.test(f));
+    return { item: item, form: f, mode: mode, need: need, extra: extra, spell: spell, tricky: tricky, ending: pinEnding(f) };
+}
+function pinBuildPool() {
+    var sel = document.getElementById('verb-isolate-selector'), only = sel ? sel.value : 'all';
+    var modes = pinData.opts.round === 'mixed' ? ['read','listen'] : [pinData.opts.round];
+    var pool = [];
+    masterVerbDictionary.forEach(function(item) {
+        if (only !== 'all' ? item.verb !== only : !verbMatchesFilter(item)) return;
+        var all = pinForms(item), seen = {};
+        all.forEach(function(x) {
+            if (!selectedIntervals[x.t] || seen[x.f]) return;
+            seen[x.f] = 1;
+            modes.forEach(function(m) {
+                var q = pinMake(item, all, x.f, x.p, m);
+                if (!pinData.opts.tricky || q.tricky) pool.push(q);
+            });
+        });
+    });
+    return pool;
+}
+function pinWeak(mode, ending) { var r = pinData[mode][ending]; return !!r && r.miss > 0 && r.run < 5; }
+function pinEl(id) { return document.getElementById(id); }
+function pinPick() {
+    var pool = pinPool.filter(function(q) { return !pinWeakOnly || pinWeak(q.mode, q.ending); });
+    if (pinWeakOnly && !pool.length) { pinWeakOnly = false; pool = pinPool; }
+    if (pinData.opts.round === 'mixed') {
+        var m = Math.random() < 0.5 ? 'read' : 'listen', half = pool.filter(function(q) { return q.mode === m; });
+        if (half.length) pool = half;
+    }
+    if (pool.length > 1) pool = pool.filter(function(q) { return q !== pinQ; });
+    var w = pool.map(function(q) { return pinWeak(q.mode, q.ending) ? 4 : 1; });
+    var r = Math.random() * w.reduce(function(a, b) { return a + b; }, 0);
+    for (var i = 0; i < pool.length; i++) { r -= w[i]; if (r < 0) return pool[i]; }
+    return pool[pool.length - 1] || null;
+}
+function pinSpeak() {
+    if (!pinQ) return;
+    var u = new SpeechSynthesisUtterance(pinQ.form); u.lang = 'fr-FR'; u.rate = 0.8; speakNow(u);
+}
+function pinNext() {
+    pinQ = pinPick(); pinSel = {}; pinDone = false;
+    pinEl('pin-result').innerHTML = '';
+    pinEl('pin-go').textContent = 'Check';
+    var listening = pinQ && pinQ.mode === 'listen';
+    pinEl('pin-form').textContent = !pinQ ? 'No forms match these filters' : listening ? '🔊 Listen' : pinQ.form;
+    pinEl('pin-verb').textContent = pinQ ? pinQ.item.verb + ' · tap every pronoun that fits' : '';
+    pinEl('pin-play').style.display = listening ? 'inline-block' : 'none';
+    pinPaint(); pinStats();
+    if (listening) setTimeout(pinSpeak, 200);
+}
+function pinToggle(p) { if (pinDone || !pinQ) return; pinSel[p] = !pinSel[p]; pinPaint(); }
+function pinPaint() {
+    PIN_P.forEach(function(p) {
+        var b = pinEl('pin-p-' + p), on = !!pinSel[p], need = pinDone && pinQ.need.indexOf(p) !== -1;
+        b.style.background = on ? 'var(--accent)' : 'var(--border)';
+        b.style.color = on ? 'var(--bg-color)' : 'var(--text-main)';
+        b.style.borderColor = need ? 'var(--success)' : pinDone && on && pinQ.extra.indexOf(p) === -1 ? 'var(--warning)' : 'transparent';
+    });
+}
+function pinGo() {
+    if (!pinQ) return;
+    if (pinDone) { pinNext(); return; }
+    var picked = PIN_P.filter(function(p) { return pinSel[p]; });
+    if (!picked.length) return;
+    var ok = pinQ.need.every(function(p) { return pinSel[p]; }) &&
+        picked.every(function(p) { return pinQ.need.indexOf(p) !== -1 || pinQ.extra.indexOf(p) !== -1; });
+    pinDone = true; pinTotal++; if (ok) pinRight++;
+    if (!playMode) {
+        var r = pinData[pinQ.mode][pinQ.ending] || (pinData[pinQ.mode][pinQ.ending] = { seen: 0, miss: 0, run: 0 });
+        r.seen++; if (ok) r.run++; else { r.miss++; r.run = 0; }
+        saveState();
+    }
+    var h = '<strong>' + (ok ? 'Correct!' : 'Not quite.') + '</strong><br>' + Object.keys(pinQ.spell).map(function(f) { return pinQ.spell[f].join(', ') + ' <strong>' + escapeHtml(f) + '</strong>'; }).join('<br>');
+    if (pinQ.extra.length) h += '<br><small>é / è near-twin, also allowed: ' + pinQ.extra.join(', ') + '</small>';
+    pinEl('pin-result').innerHTML = h;
+    pinEl('pin-form').textContent = Object.keys(pinQ.spell).join(' / ');
+    pinEl('pin-go').textContent = 'Next';
+    pinPaint(); pinStats();
+}
+function pinStats() {
+    var html = '';
+    [['read','Reading'], ['listen','Listening']].forEach(function(m) {
+        var rows = Object.keys(pinData[m[0]]).filter(function(e) { return pinWeak(m[0], e); })
+            .sort(function(a, b) { var x = pinData[m[0]][a], y = pinData[m[0]][b]; return y.miss / y.seen - x.miss / x.seen; });
+        if (rows.length) html += '<br><strong>' + m[1] + ' pain points</strong><br>' + rows.slice(0, 6).map(function(e) {
+            var r = pinData[m[0]][e]; return escapeHtml(e) + ': missed ' + r.miss + ' of ' + r.seen; }).join('<br>');
+    });
+    pinEl('pin-stats').innerHTML = 'This visit: ' + pinRight + ' / ' + pinTotal + (playMode ? ' · Play Mode, not saved' : '') + html;
+}
+function pinSync() {
+    pinEl('pin-round').value = pinData.opts.round;
+    pinEl('pin-tricky').checked = pinData.opts.tricky;
+    pinEl('pin-strict').checked = pinData.opts.strict;
+}
+function pinChanged() {
+    pinData.opts = { round: pinEl('pin-round').value, tricky: pinEl('pin-tricky').checked, strict: pinEl('pin-strict').checked };
+    pinWeakOnly = false; saveState(); pinPool = pinBuildPool(); pinNext();
+}
+function pinDrillWeak() {
+    if (!pinPool.some(function(q) { return pinWeak(q.mode, q.ending); })) { pinEl('pin-result').textContent = 'No weak endings in this round yet.'; return; }
+    pinWeakOnly = true; pinNext();
+}
+function pinOpen() { pinEl('pin-screen').style.display = 'block'; pinRight = pinTotal = 0; pinWeakOnly = false; pinSync(); pinPool = pinBuildPool(); pinNext(); }
+function pinClose() { pinEl('pin-screen').style.display = 'none'; if (window.speechSynthesis) window.speechSynthesis.cancel(); }
+function pinLoad(d) {
+    pinData = { opts: { round: 'read', tricky: true, strict: false }, read: {}, listen: {} };
+    if (d && d.read && d.listen && d.opts) pinData = d;
+}
+// keys and swipes must not reach the main drill underneath
+window.addEventListener('keydown', function(e) { var s = pinEl('pin-screen'); if (s && s.style.display === 'block') e.stopImmediatePropagation(); }, true);
+['touchstart','touchmove','touchend'].forEach(function(n) { pinEl('pin-screen').addEventListener(n, function(e) { e.stopPropagation(); }); });
+
     function saveState() {
         try {
             if (isLoadingState) return;
@@ -1371,7 +1562,7 @@
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
                 cardUniverseTotal: masterVerbDictionary.length * TENSES.length * subjectPronounsArray.length,
-                mistakes: mistakeLog, cardHistory: cardHistory, regularOnly: regularOnly, purpleAccents: purpleAccents
+                mistakes: mistakeLog, cardHistory: cardHistory, pin: pinData, regularOnly: regularOnly, purpleAccents: purpleAccents
             };
             localStorage.setItem('fra_verbs_state', JSON.stringify(state));
         } catch (e) {}
@@ -1396,6 +1587,7 @@
                 if (state.cardHistory && typeof state.cardHistory === "object") cardHistory = state.cardHistory;
                 if (Array.isArray(state.mistakes)) { mistakeLog = state.mistakes; migrateLog(); }
             } catch (eData) {}
+            pinLoad(state.pin);
             regularOnly = state.regularOnly === true; applyRegularOnlyBox();
             if (state.filters) {
                 for (var k in state.filters) {
@@ -1577,7 +1769,7 @@
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
         try { localStorage.removeItem('fra_verbs_state'); } catch (e) {}
         totalCorrect = 0; totalQuestions = 0; currentStreak = 0;
-        mistakeLog = []; knownCards = {}; cardHistory = {}; regularOnly = false; applyRegularOnlyBox(); purpleAccents = true; applyPurple();
+        mistakeLog = []; knownCards = {}; cardHistory = {}; pinLoad(null); regularOnly = false; applyRegularOnlyBox(); purpleAccents = true; applyPurple();
         reviewTab = "pending"; guideTab = "user";
         knownMode = "adaptive"; playMode = false; autoPinThreshold = 3; accentMode = "lenient";
         pinnedInRotation = true; speakerGender = "masculine";
