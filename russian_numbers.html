@@ -235,6 +235,16 @@
         }
 body:has(#shutter-header-area.collapsed) .container > h1,body:has(#shutter-header-area.collapsed) .container > .nav-tabs{display:none!important}
 body.done #panel-read-mode,body.done #panel-write-mode,body.done #btn-reveal-container{display:none!important}
+body.ital .rl{font-style:italic;font-family:"Noto Serif",Georgia,serif}
+.col .fr,.col.e-friend .ye{color:#4ade80}
+.col .ff,.col.e-false .ye,.foc .ib{color:#fbbf24}
+.col .sh,.col.e-shifting .ye,.foc .is{color:#c084fc}
+.col .sg{color:#38bdf8}
+.col.ital .t{color:inherit}
+body.stress .stm{position:relative}
+body.stress .stm::after{content:"";position:absolute;left:52%;top:.08em;width:.07em;height:.24em;border-radius:1em;background:currentColor;transform:rotate(38deg);pointer-events:none}
+body.stress.ital .stm::after{left:62%}
+body.endmark .rl.end{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em}
 </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
@@ -403,7 +413,16 @@ body.done #panel-read-mode,body.done #panel-write-mode,body.done #btn-reveal-con
             </div>
             <p class="mode-hint"><strong>Pinned cards in rotation:</strong> when off, pinned cards are excluded from Adaptive sessions. Explicit drills (Drill Pinned, Drill All Reviews) still work. Full Sweep includes everything.</p>
 
-            <div class="settings-section-header">Progress</div>
+            <div class="settings-section-header">Russian letters</div>
+<div class="row-grid">
+<label class="row-label"><input type="checkbox" id="d-col" onchange="setDisplay()">Colour Russian letters</label>
+<label class="row-label"><input type="checkbox" id="d-ital" onchange="setDisplay()">Italic view</label>
+<label class="row-label"><input type="checkbox" id="d-foc" onchange="setDisplay()">Colour letters that change in italic form</label>
+<label class="row-label"><input type="checkbox" id="d-st" onchange="setDisplay()">Stress marks</label>
+<label class="row-label"><input type="checkbox" id="d-end" onchange="setEndings(this.checked)">Underline case endings</label>
+</div>
+<p style="font-size:0.8rem;opacity:0.85"><span style="color:#4ade80">● friends</span> · <span style="color:#fbbf24">● false friends</span> · <span style="color:#c084fc">● shifting vowels О Е</span> · <span style="color:#38bdf8">● signs Ъ Ь</span><br>Italic-form colours: <span style="color:#fbbf24">г д и й т change a lot</span> · <span style="color:#c084fc">л п change slightly</span></p>
+        <div class="settings-section-header">Progress</div>
 
             <input type="file" id="backup-file-input" accept=".json,application/json" style="display:none" onchange="restoreBackupFile(this.files[0])">
 <div class="row-grid"><button class="next-btn" onclick="saveBackup()">Save backup</button><button class="next-btn" onclick="var f=document.getElementById('backup-file-input');f.value='';f.click()">Restore backup</button></div>
@@ -425,6 +444,10 @@ body.done #panel-read-mode,body.done #panel-write-mode,body.done #btn-reveal-con
         <div style="font-size: 0.9rem; color: var(--accent); font-weight: bold; margin: 1.25rem 0 0.5rem 0;">Unpinning inline</div>
         <p style="font-size: 0.85rem; line-height: 1.6;">When a pinned card appears in a session and you answer it correctly, the feedback line carries a <strong>📌 Unpin?</strong> link. Click to remove it from the watchlist.</p>
 
+<h3 style="color: var(--accent); margin-top: 2rem; text-align: center;">Letters and saving</h3>
+<p style="font-size: 0.85rem; line-height: 1.6;"><strong>Russian letters</strong> (in Options) change the answer only: letter colours, italic view, letters that change in italic, stress marks and underlined case endings. Dictionary forms have no underline; in compounds both endings are underlined. Letter settings are shared with the other Russian apps on the same site; the underline switch is shared with Cases.</p>
+<p style="font-size: 0.85rem; line-height: 1.6;"><strong>Two instrumentals.</strong> 8, 80 and 800 also accept восемью, восемьюдесятью and восемьюстами.</p>
+<p style="font-size: 0.85rem; line-height: 1.6;"><strong>Backup.</strong> Save backup in Options downloads your progress; Restore backup loads it again. Full Sweep tends to bring up often-missed cards sooner.</p>
         <h3 style="color: var(--accent); margin-top: 2rem; text-align: center;">Declension Patterns</h3>
 
         <h4 style="color: var(--accent); margin-top: 1.25rem; font-size: 0.9rem;">5–20, 30 — soft-sign type</h4>
@@ -506,7 +529,7 @@ body.done #panel-read-mode,body.done #panel-write-mode,body.done #btn-reveal-con
         <p style="font-size: 0.8rem; color: var(--text-main);">Numeral accusative is animacy-dependent. With <em>inanimate</em> nouns (books, tables) it matches nominative. With <em>animate</em> nouns (people, animals) it matches genitive. <strong>This app drills the inanimate accusative</strong> — the form you'll see most often in everyday reading.</p>
 
         <h4 style="color: var(--accent); margin-top: 1.25rem; font-size: 0.9rem;">ё / е in numerals</h4>
-        <p style="font-size: 0.8rem; color: var(--text-main);">The forms <em>трёх, трём, трёмя, четырёх, четырём, четырьмя</em> contain ё. Because many writers omit ё in practice, the app treats ё and е as interchangeable — <em>трех</em> and <em>трёх</em> both pass. In formal writing, use ё.</p>
+        <p style="font-size: 0.8rem; color: var(--text-main);">The forms <em>трёх, трём, тремя, четырёх, четырём, четырьмя</em> contain ё. Because many writers omit ё in practice, the app treats ё and е as interchangeable — <em>трех</em> and <em>трёх</em> both pass. In formal writing, use ё.</p>
 
         <h4 style="color: var(--accent); margin-top: 1.25rem; font-size: 0.9rem;">Traps, at a glance</h4>
         <p style="font-size: 0.8rem; color: var(--text-main);"><strong>40 / 90 / 100</strong> — only two forms each.</p>
@@ -1674,17 +1697,21 @@ function plainText(s) { return String(s || "").replace(/&/g, "&amp;").replace(/<
             promptDisplay.style.fontSize = "1.6rem";
             promptDisplay.style.color = "var(--accent)";
             if (emptyReason === "all-known") {
+                promptDisplay.classList.remove('ans');
                 promptDisplay.innerHTML = "🌟 All Known!";
                 promptDisplay.style.color = "var(--success)";
                 subDisplay.innerHTML = "All cards under these filters are known.<br><small>Switch to <strong>Full Sweep</strong> mode in Options, or expand your filters.</small>";
             } else if (emptyReason === "all-deferred") {
+                promptDisplay.classList.remove('ans');
                 promptDisplay.innerHTML = "📌 Pinned Deferred";
                 promptDisplay.style.color = "var(--warning)";
                 subDisplay.innerHTML = "All remaining cards are Pinned and pinned rotation is off.<br><small>Re-enable <strong>Pinned cards in rotation</strong> in Options, or drill them from Reviews.</small>";
             } else if (emptyReason === "no-match") {
+                promptDisplay.classList.remove('ans');
                 promptDisplay.innerText = "No Cards";
                 subDisplay.innerText = "No cards match the current filters. Try enabling another range or case in Options.";
             } else {
+                promptDisplay.classList.remove('ans');
                 promptDisplay.innerText = "Ready?";
                 subDisplay.innerText = "Click Start to begin";
             }
@@ -1692,6 +1719,7 @@ function plainText(s) { return String(s || "").replace(/&/g, "&amp;").replace(/<
             updateDrillPill();
             return;
         }
+        promptDisplay.classList.remove('ans');
         promptDisplay.innerText = "Ready?";
         promptDisplay.style.fontSize = "2rem";
         promptDisplay.style.color = "var(--accent)";
@@ -1745,6 +1773,7 @@ function plainText(s) { return String(s || "").replace(/&/g, "&amp;").replace(/<
         var trackBadge = document.getElementById('num-track-badge');
         var caseLabel = caseNamesFullMap[currentClockObj.caseKey];
         if (currentQuizDirection === 'read') {
+            promptDisplay.classList.remove('ans');
             promptDisplay.innerText = currentClockObj.digit;
             subDisplay.innerText = "[" + caseLabel + " Case Drill]";
             promptDisplay.style.fontSize = "3.5rem";
@@ -1758,6 +1787,7 @@ function plainText(s) { return String(s || "").replace(/&/g, "&amp;").replace(/<
             }
             document.getElementById('speak-btn').style.display = "none";
         } else {
+            promptDisplay.classList.remove('ans');
             promptDisplay.innerText = "🔊 Listening...";
             subDisplay.innerText = "Identify: [" + caseLabel + "]";
             promptDisplay.style.fontSize = "2.2rem";
@@ -1852,11 +1882,11 @@ function plainText(s) { return String(s || "").replace(/&/g, "&amp;").replace(/<
         var caseLabel = caseNamesFullMap[currentClockObj.caseKey];
         var answerLine;
         if (currentQuizDirection === 'read') {
-            answerLine = "Answer: <strong>" + currentClockObj.answer + "</strong>";
+            answerLine = "Answer: <strong class='ans'>" + currentClockObj.answer + "</strong>";
             if (currentClockObj.answer.indexOf("/") !== -1) answerLine += " (either form)";
             answerLine += "<br><small>Digit: " + currentClockObj.digit + " · Case: " + caseLabel + "</small>";
         } else {
-            answerLine = "Form: <strong>" + currentClockObj.answer + "</strong><br>Digit: <strong>" + currentClockObj.digit + "</strong> · Case: " + caseLabel;
+            answerLine = "Form: <strong class='ans'>" + currentClockObj.answer + "</strong><br>Digit: <strong>" + currentClockObj.digit + "</strong> · Case: " + caseLabel;
         }
         var youTypedLine = "";
         if (!isCorrect) {
@@ -1898,6 +1928,7 @@ function plainText(s) { return String(s || "").replace(/&/g, "&amp;").replace(/<
         document.getElementById('honour-system-controls').style.display = "flex";
         var promptDisplay = document.getElementById('num-prompt-display');
         var subDisplay = document.getElementById('num-sub-display');
+        markAnswer(promptDisplay, currentClockObj);
         promptDisplay.innerText = currentClockObj.answer;
         promptDisplay.style.fontSize = "3rem";
         promptDisplay.style.color = "var(--text-main)";
@@ -2056,6 +2087,7 @@ function plainText(s) { return String(s || "").replace(/&/g, "&amp;").replace(/<
         feedbackMessage.className = "feedback correct-box";
 
         if (isPerfect) {
+            promptDisplay.classList.remove('ans');
             promptDisplay.innerHTML = "👑 Совершенство!";
             promptDisplay.style.color = "var(--success)";
             promptDisplay.style.fontSize = "1.8rem";
@@ -2086,6 +2118,7 @@ function plainText(s) { return String(s || "").replace(/&/g, "&amp;").replace(/<
             return;
         }
 
+        promptDisplay.classList.remove('ans');
         promptDisplay.innerHTML = "🎉 Отлично!";
         promptDisplay.style.color = "var(--success)";
         promptDisplay.style.fontSize = "3rem";
@@ -2542,6 +2575,25 @@ function plainText(s) { return String(s || "").replace(/&/g, "&amp;").replace(/<
         updateAutoPinHint();
         auditCharacters();
     };
+function applyDisplay(d){var b=document.body.classList,f=d.foc;
+b.toggle('col',!!d.col&&!f);b.toggle('foc',!!f);b.toggle('ital',!!d.ital);
+b.add('e-shifting');b.toggle('stress',!!d.st);
+['col','ital','foc','st'].forEach(function(k){var c=document.getElementById('d-'+k);c.checked=!!d[k];c.parentNode.classList.toggle('selected',!!d[k])});}
+function setDisplay(){var d={};['col','ital','foc','st'].forEach(function(k){d[k]=document.getElementById('d-'+k).checked});applyDisplay(d);try{localStorage.setItem('rus_verbs_display',JSON.stringify(d))}catch(e){}}
+function wrapLetters(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[],n;
+while((n=w.nextNode()))if(/[А-Яа-яЁё]/.test(n.nodeValue)&&!n.parentNode.closest('.rl,button,select'))list.push(n);
+list.forEach(function(t){var f=document.createDocumentFragment(),mark={};var sp=root.dataset.spec||'',pos=0,inEnd=0,ends={};for(var x=0;x<sp.length;x++){var ch=sp[x];if(ch==='[')inEnd=1;else if(ch===']')inEnd=0;else if(ch==="'")mark[pos-1]=1;else{if(inEnd)ends[pos]=1;pos++}}Array.from(t.nodeValue).forEach(function(c,n){
+if(!/[А-Яа-яЁё]/.test(c))return f.appendChild(document.createTextNode(c));
+var s=document.createElement('span'),k=['rl'];
+[['fr','АКМТакмт'],['ff','ВНРСУХвнрсух'],['sh','Оо'],['sg','ЪЬъь'],['ye','Ее'],['ib','гдийт'],['is','лп'],['t','т']].forEach(function(g){if(g[1].indexOf(c)>-1)k.push(g[0])});
+s.className=k.join(' ');s.lang='ru';s.textContent=c;if(mark[n])s.classList.add('stm');f.appendChild(s)});f.querySelectorAll('.rl').forEach(function(el,i){if(ends[i])el.classList.add('end')});t.replaceWith(f)})}
+var SPEC={"1":["оди'н","одн[ого']","одн[ому']","оди'н/одн[ого']","одн[и'м]","одн[о'м]"],"2":["два","дв[ух]","дв[ум]","два/дв[ух]","дв[умя']","дв[ух]"],"3":["три","тр[ёх]","тр[ём]","три/тр[ёх]","тр[емя']","тр[ёх]"],"4":["четы'ре","четыр[ёх]","четыр[ём]","четы'ре/четыр[ёх]","четыр[ьмя']","четыр[ёх]"],"5":["пять","пят[и']","пят[и']","пять","пят[ью']","пят[и']"],"6":["шесть","шест[и']","шест[и']","шесть","шест[ью']","шест[и']"],"7":["семь","сем[и']","сем[и']","семь","сем[ью']","сем[и']"],"8":["во'семь","восьм[и']","восьм[и']","во'семь","восьм[ью']","восьм[и']"],"9":["де'вять","девят[и']","девят[и']","де'вять","девят[ью']","девят[и']"],"10":["де'сять","десят[и']","десят[и']","де'сять","десят[ью']","десят[и']"],"20":["два'дцать","двадцат[и']","двадцат[и']","два'дцать","двадцат[ью']","двадцат[и']"],"30":["три'дцать","тридцат[и']","тридцат[и']","три'дцать","тридцат[ью']","тридцат[и']"],"11":["оди'ннадцать","оди'ннадцат[и]","оди'ннадцат[и]","оди'ннадцать","оди'ннадцат[ью]","оди'ннадцат[и]"],"12":["двена'дцать","двена'дцат[и]","двена'дцат[и]","двена'дцать","двена'дцат[ью]","двена'дцат[и]"],"13":["трина'дцать","трина'дцат[и]","трина'дцат[и]","трина'дцать","трина'дцат[ью]","трина'дцат[и]"],"14":["четы'рнадцать","четы'рнадцат[и]","четы'рнадцат[и]","четы'рнадцать","четы'рнадцат[ью]","четы'рнадцат[и]"],"15":["пятна'дцать","пятна'дцат[и]","пятна'дцат[и]","пятна'дцать","пятна'дцат[ью]","пятна'дцат[и]"],"16":["шестна'дцать","шестна'дцат[и]","шестна'дцат[и]","шестна'дцать","шестна'дцат[ью]","шестна'дцат[и]"],"17":["семна'дцать","семна'дцат[и]","семна'дцат[и]","семна'дцать","семна'дцат[ью]","семна'дцат[и]"],"18":["восемна'дцать","восемна'дцат[и]","восемна'дцат[и]","восемна'дцать","восемна'дцат[ью]","восемна'дцат[и]"],"19":["девятна'дцать","девятна'дцат[и]","девятна'дцат[и]","девятна'дцать","девятна'дцат[ью]","девятна'дцат[и]"],"50":["пятьдеся'т","пят[и']десят[и]","пят[и']десят[и]","пятьдеся'т","пят[ью']десят[ью]","пят[и']десят[и]"],"60":["шестьдеся'т","шест[и']десят[и]","шест[и']десят[и]","шестьдеся'т","шест[ью']десят[ью]","шест[и']десят[и]"],"70":["се'мьдесят","сем[и']десят[и]","сем[и']десят[и]","се'мьдесят","сем[ью']десят[ью]","сем[и']десят[и]"],"80":["во'семьдесят","восьм[и']десят[и]","восьм[и']десят[и]","во'семьдесят","восьм[ью']десят[ью]","восьм[и']десят[и]"],"40":["со'рок","сорок[а']","сорок[а']","со'рок","сорок[а']","сорок[а']"],"90":["девяно'сто","девяно'ст[а]","девяно'ст[а]","девяно'сто","девяно'ст[а]","девяно'ст[а]"],"100":["сто","ст[а]","ст[а]","сто","ст[а]","ст[а]"],"200":["две'сти","дв[ух]со'т","дв[ум]ст[а'м]","две'сти","дв[умя]ст[а'ми]","дв[ух]ст[а'х]"],"300":["три'ста","тр[ёх]со'т","тр[ём]ст[а'м]","три'ста","тр[емя]ст[а'ми]","тр[ёх]ст[а'х]"],"400":["четы'реста","четыр[ёх]со'т","четыр[ём]ст[а'м]","четы'реста","четыр[ьмя]ст[а'ми]","четыр[ёх]ст[а'х]"],"500":["пятьсо'т","пят[и]со'т","пят[и]ст[а'м]","пятьсо'т","пят[ью]ст[а'ми]","пят[и]ст[а'х]"],"600":["шестьсо'т","шест[и]со'т","шест[и]ст[а'м]","шестьсо'т","шест[ью]ст[а'ми]","шест[и]ст[а'х]"],"700":["семьсо'т","сем[и]со'т","сем[и]ст[а'м]","семьсо'т","сем[ью]ст[а'ми]","сем[и]ст[а'х]"],"800":["восемьсо'т","восьм[и]со'т","восьм[и]ст[а'м]","восемьсо'т","восьм[ью]ст[а'ми]","восьм[и]ст[а'х]"],"900":["девятьсо'т","девят[и]со'т","девят[и]ст[а'м]","девятьсо'т","девят[ью]ст[а'ми]","девят[и]ст[а'х]"]};
+function markAnswer(el,card){el.classList.add('ans');el.dataset.spec=(SPEC[card.digit]||[])[['nom','gen','dat','acc','ins','prep'].indexOf(card.caseKey)]||''}
+function setEndings(on){var c=document.getElementById('d-end');c.checked=on;c.parentNode.classList.toggle('selected',on);document.body.classList.toggle('endmark',on);try{localStorage.setItem('rus_cases_endings',on?'1':'')}catch(e){}}
+(function(){var p=document.getElementById('num-prompt-display'),f=document.getElementById('feedback-message');
+function go(){if(p.classList.contains('ans'))wrapLetters(p);f.querySelectorAll('.ans').forEach(function(el){if(!el.dataset.spec&&currentClockObj)markAnswer(el,currentClockObj);wrapLetters(el)})}
+[p,f].forEach(function(el){new MutationObserver(go).observe(el,{childList:true,subtree:true})});
+var d={},on=false;try{d=JSON.parse(localStorage.getItem('rus_verbs_display'))||d;on=!!localStorage.getItem('rus_cases_endings')}catch(e){}applyDisplay(d);setEndings(on)})();
 </script>
 <!-- polyglot-copyright -->
 <footer style="text-align:center; margin:1rem auto 0 auto; padding:1rem 20px 0 20px;
