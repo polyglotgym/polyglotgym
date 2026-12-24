@@ -261,6 +261,9 @@
             <label class="row-label selected" id="lbl-opt-irr"><input type="checkbox" id="chk-opt-irr" checked onchange="updateFilterSelection('irr')">Irregular</label>
             <label class="row-label selected" id="lbl-opt-ortho"><input type="checkbox" id="chk-opt-ortho" checked onchange="updateFilterSelection('ortho')">Spelling-change</label>
         </div>
+        <div class="row-grid" style="grid-template-columns: repeat(1, 1fr); margin-top: 0.4rem;">
+            <label class="row-label" id="lbl-opt-regularonly"><input type="checkbox" id="chk-opt-regularonly" onchange="updateRegularOnly()">Regular verbs only</label>
+        </div>
 
         <div class="grid-header-label">Active Tenses:</div>
         <div class="row-grid">
@@ -288,7 +291,7 @@
             <label class="row-label selected" id="lbl-gender-masc"><input type="radio" name="rad-gender" id="chk-gender-masc" checked onchange="updateSpeakerGender('masculine')">Masculine</label>
             <label class="row-label" id="lbl-gender-fem"><input type="radio" name="rad-gender" id="chk-gender-fem" onchange="updateSpeakerGender('feminine')">Feminine</label>
         </div>
-        <p class="mode-hint">Affects the passé composé / plus-que-parfait of <strong>être</strong> verbs for je / tu / on / nous / vous (je suis allé → allée). Third-person cards (il, ils) always drill the masculine form. <em>vous</em> is treated as singular/formal (allée); use <em>nous</em> for plural feminine.</p>
+        <p class="mode-hint">Affects <strong>être</strong> verbs in the passé composé and plus-que-parfait for <em>je, tu</em> and <em>nous</em> (je suis allé → allée). Cards for he/she, they, <em>on</em> and <em>vous</em> accept every ending that fits.</p>
 
         <div class="grid-header-label">Isolate Specific Verb Drill:</div>
         <select id="verb-isolate-selector" onchange="initSessionDeck()" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-top: 0.25rem; margin-bottom: 0.8rem;">
@@ -321,7 +324,7 @@
             <label class="row-label selected" id="lbl-accent-lenient"><input type="radio" name="rad-accent" id="chk-accent-lenient" checked onchange="updateAccentMode('lenient')">Lenient (forgiven)</label>
             <label class="row-label" id="lbl-accent-strict"><input type="radio" name="rad-accent" id="chk-accent-strict" onchange="updateAccentMode('strict')">Strict (required)</label>
         </div>
-        <p class="mode-hint"><strong>Lenient:</strong> parle passes for parlé — all diacritics and apostrophes are forgiven.<br><strong>Strict:</strong> everything must match exactly, including é vs è and the apostrophe.</p>
+        <p class="mode-hint"><strong>Lenient:</strong> parle passes for parlé — all diacritics and apostrophes are forgiven.<br><strong>Strict:</strong> everything must match exactly, including é vs è and the apostrophe (straight or curly are both fine).</p>
 
         <div class="grid-header-label">Hint Detail Level:</div>
         <div class="row-grid" style="grid-template-columns: repeat(3, 1fr);">
@@ -433,7 +436,16 @@
 
                 <div class="guide-subsection">Avoir or être?</div>
                 <p>Most verbs form the compound tenses with <strong>avoir</strong> (<em>j'ai parlé</em>). A core set of movement/change-of-state verbs uses <strong>être</strong> — in this deck: <em>aller, partir, sortir, venir</em> (the full mnemonic list — arriver, entrer, rester, retourner, tomber, etc. — follows the same pattern). With être, the participle agrees with the subject: <em>il est allé, elle est allée, ils sont allés</em>.</p>
-                <p>The <strong>Speaker Gender</strong> setting controls that agreement for the cards that refer to <em>you</em>: je, tu, on, nous, vous. Set it to Feminine and you'll drill <em>je suis allée, nous sommes allées</em>. Third-person cards (il, ils) always drill the masculine form, since the referent isn't you. <em>vous</em> is treated as singular/formal, so feminine is <em>allée</em>; use <em>nous</em> for plural feminine (<em>allées</em>). Your pile progress, Known cards, and review log are unaffected by the toggle — it's the same card either way.</p>
+                <p>The <strong>Speaker Gender</strong> setting controls agreement for <em>je</em>, <em>tu</em> and <em>nous</em> (<em>je suis allée, nous sommes allées</em>). Cards for he/she, they, <em>on</em> and <em>vous</em> (plural or formal) accept every ending that fits, and the others are shown after you answer. Your progress is the same whichever setting you use.</p>
+
+                <div class="guide-subsection">Pronouns</div>
+                <p>You may type the pronoun or leave it out: <em>parle</em> and <em>je parle</em> both pass, as do <em>ai parlé</em> and <em>j'ai parlé</em>. If you do type it, it must fit the card. Answers are always shown with the pronoun.</p>
+
+                <div class="guide-subsection">Listening</div>
+                <p>The pronoun is read aloud with the verb. Some answers still sound the same, such as <em>il parle</em> and <em>ils parlent</em>; after you reveal, the app lists them.</p>
+
+                <div class="guide-subsection">Regular verbs only</div>
+                <p>This switch keeps just <em>parler, donner, écouter, finir, choisir, attendre, vendre, entendre</em> and <em>répondre</em>. Unticking Spelling-change removes <em>manger, appeler, acheter, préférer</em> and <em>recevoir</em>.</p>
 
                 <div class="guide-subsection">The pronoun "on"</div>
                 <p>In spoken French, <em>on</em> has largely replaced <em>nous</em>: <em>on parle</em> = "we speak". It's drilled as its own pronoun. If you want a strictly written-formal deck, toggle <em>on</em> off in Options and keep <em>nous</em>; if you want to sound like a native, keep both — you'll notice <em>il</em> and <em>on</em> share forms in almost every tense.</p>
@@ -447,10 +459,10 @@
                 </ul>
 
                 <div class="guide-subsection">Accent handling</div>
-                <p>French accents are meaningful — <em>je préfère</em> and the future <em>je préférerai</em> differ only in accents. Two modes:</p>
+                <p>French accents are meaningful — <em>parle</em> (present) and <em>parlé</em> (past participle) differ only in the accent, as do <em>a</em> (has) and <em>à</em> (to). Two modes:</p>
                 <ul style="margin: 0.5rem 0 0.75rem 0; padding-left: 1.2rem;">
-                    <li><strong>Lenient</strong> (default) — all diacritics and apostrophes are forgiven: é, è, ê, à, â, ç, î, ï, ô, û, ù, œ, æ, and straight or curly apostrophes. Typing <em>parle</em> passes for <em>parlé</em>, <em>recois</em> for <em>reçois</em>, <em>jai</em> for <em>j'ai</em>. Convenient for casual drilling — but be aware it also forgives the difference between <em>parle</em> (present) and <em>parlé</em> (participle). If you rely on lenient mode, check the reveal screen carefully: the "same form" warning always compares strict forms.</li>
-                    <li><strong>Strict</strong> — everything must match exactly, including é vs è and the apostrophe. Essential once accents stop being your weak point.</li>
+                    <li><strong>Lenient</strong> (default) — all diacritics and apostrophes are forgiven: é, è, ê, à, â, ç, î, ï, ô, û, ù, and straight or curly apostrophes. Typing <em>parle</em> passes for <em>parlé</em>, <em>recois</em> for <em>reçois</em>, <em>jai</em> for <em>j'ai</em>. Convenient for casual drilling — but be aware it also forgives the difference between <em>parle</em> (present) and <em>parlé</em> (participle). If you rely on lenient mode, check the answer shown carefully.</li>
+                    <li><strong>Strict</strong> — everything must match exactly, including é vs è and the apostrophe (straight or curly are both fine). Essential once accents stop being your weak point.</li>
                 </ul>
 
                 <div class="guide-subsection">Coloured accents</div>
@@ -1002,26 +1014,53 @@
         return v;
     }
 
-    function applyGenderAgreement(form, card) {
-        if (card.auxiliary !== 'être' || (card.tense !== 'pc' && card.tense !== 'pqp')) return form;
-        if (speakerGender !== 'feminine') return form;
-        if (card.pronoun !== 'je' && card.pronoun !== 'tu' && card.pronoun !== 'on' && card.pronoun !== 'nous' && card.pronoun !== 'vous') return form;
-        var words = form.split(' ');
-        var part = words[words.length - 1];
-        if (part.charAt(part.length - 1) === 's') words[words.length - 1] = part.slice(0, -1) + 'es';
-        else words[words.length - 1] = part + 'e';
-        return words.join(' ');
+    var PLAIN_REGULAR = ['Parler', 'Donner', 'Écouter', 'Finir', 'Choisir', 'Attendre', 'Vendre', 'Entendre', 'Répondre'];
+    var regularOnly = false;
+    var VOWEL_START = /^[aàâeéèêiîoôuûh]/i;
+
+    function bareForm(form) { return form.replace(/^j'/, ''); }
+    function withPronoun(pronoun, bare) {
+        if (pronoun === 'je') return VOWEL_START.test(bare) ? "j'" + bare : "je " + bare;
+        return pronoun + " " + bare;
+    }
+    function takesAgreement(card) { return card.auxiliary === 'être' && (card.tense === 'pc' || card.tense === 'pqp'); }
+
+    // Every correct answer for a card. The first one is the one shown and spoken.
+    function answerChoices(card) {
+        var bare = bareForm(card.form), p = card.pronoun;
+        var heads = p === 'il' ? ['il', 'elle'] : p === 'ils' ? ['ils', 'elles'] : [p];
+        var list = [];
+        if (!takesAgreement(card)) {
+            var bares = [bare];
+            if (card.verb === 'Préférer' && (card.tense === 'fut' || card.tense === 'cond')) bares.push(bare.replace('préfér', 'préfèr'));
+            bares.forEach(function(b) { heads.forEach(function(h) { list.push({ pronoun: h, bare: b }); }); });
+            return list;
+        }
+        var aux = bare.split(' ').slice(0, -1).join(' ') + ' ';
+        var part = card.participle, fem = speakerGender === 'feminine';
+        function add(h, ending) { list.push({ pronoun: h, bare: aux + part + ending }); }
+        if (p === 'il') { add('il', ''); add('elle', 'e'); }
+        else if (p === 'ils') { add('ils', 's'); add('elles', 'es'); }
+        else if (p === 'je' || p === 'tu') add(p, fem ? 'e' : '');
+        else if (p === 'nous') add(p, fem ? 'es' : 's');
+        else {
+            var order = fem ? ['es', 's', 'e', ''] : ['s', 'es', '', 'e'];
+            order.forEach(function(e) { add(p, e); });
+        }
+        return list;
     }
 
-    function computeFullWord(card) { return applyGenderAgreement(card.form, card); }
+    function computeFullWord(card) { var c = answerChoices(card)[0]; return withPronoun(c.pronoun, c.bare); }
 
     function displayFormFor(verbName, tense, pronoun) {
         var item = findVerb(verbName);
         if (!item || !item.forms[tense] || item.forms[tense][pronoun] === undefined) return null;
-        return applyGenderAgreement(item.forms[tense][pronoun], { auxiliary: item.auxiliary, tense: tense, pronoun: pronoun });
+        return computeFullWord({ verb: item.verb, auxiliary: item.auxiliary, participle: item.participle, tense: tense, pronoun: pronoun, form: item.forms[tense][pronoun] });
     }
 
     function verbMatchesFilter(item) {
+        if (regularOnly && PLAIN_REGULAR.indexOf(item.verb) === -1) return false;
+        if (item.groups.indexOf('ortho') !== -1 && selectedIntervals.ortho === false) return false;
         for (var i = 0; i < item.groups.length; i++) { if (selectedIntervals[item.groups[i]] !== false) return true; }
         return false;
     }
@@ -1064,7 +1103,7 @@
         if (!tenseKey) return null;
         var item = findVerb(verb);
         if (!item || !item.forms[tenseKey] || item.forms[tenseKey][pronoun] === undefined) return null;
-        var computedCorrect = applyGenderAgreement(item.forms[tenseKey][pronoun], { auxiliary: item.auxiliary, tense: tenseKey, pronoun: pronoun });
+        var computedCorrect = displayFormFor(verb, tenseKey, pronoun);
         return { key: (verb + "|" + tenseKey + "|" + pronoun).toLowerCase(), verb: verb, tense: tenseKey, pronoun: pronoun,
             prompt: e.prompt, correct: computedCorrect || e.correct || "", yours: e.yours || "", status: "pending", failCount: 1,
             firstSeen: Date.now(), lastSeen: Date.now() };
@@ -1332,7 +1371,7 @@
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
                 cardUniverseTotal: masterVerbDictionary.length * TENSES.length * subjectPronounsArray.length,
-                mistakes: mistakeLog, cardHistory: cardHistory, purpleAccents: purpleAccents
+                mistakes: mistakeLog, cardHistory: cardHistory, regularOnly: regularOnly, purpleAccents: purpleAccents
             };
             localStorage.setItem('fra_verbs_state', JSON.stringify(state));
         } catch (e) {}
@@ -1357,6 +1396,7 @@
                 if (state.cardHistory && typeof state.cardHistory === "object") cardHistory = state.cardHistory;
                 if (Array.isArray(state.mistakes)) { mistakeLog = state.mistakes; migrateLog(); }
             } catch (eData) {}
+            regularOnly = state.regularOnly === true; applyRegularOnlyBox();
             if (state.filters) {
                 for (var k in state.filters) {
                     if (state.filters.hasOwnProperty(k) && typeof selectedIntervals[k] !== 'undefined') selectedIntervals[k] = state.filters[k];
@@ -1537,7 +1577,7 @@
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
         try { localStorage.removeItem('fra_verbs_state'); } catch (e) {}
         totalCorrect = 0; totalQuestions = 0; currentStreak = 0;
-        mistakeLog = []; knownCards = {}; cardHistory = {}; purpleAccents = true; applyPurple();
+        mistakeLog = []; knownCards = {}; cardHistory = {}; regularOnly = false; applyRegularOnlyBox(); purpleAccents = true; applyPurple();
         reviewTab = "pending"; guideTab = "user";
         knownMode = "adaptive"; playMode = false; autoPinThreshold = 3; accentMode = "lenient";
         pinnedInRotation = true; speakerGender = "masculine";
@@ -1690,6 +1730,17 @@
         if (currentClockObj && sessionStarted && !fbOpen) generateQuestion();
     }
 
+    function applyRegularOnlyBox() {
+        var chk = document.getElementById('chk-opt-regularonly');
+        chk.checked = regularOnly;
+        document.getElementById('lbl-opt-regularonly').classList.toggle('selected', regularOnly);
+    }
+    function updateRegularOnly() {
+        regularOnly = document.getElementById('chk-opt-regularonly').checked;
+        applyRegularOnlyBox();
+        verifyAndReloadFilters();
+    }
+
     function updateFilterSelection(optKey) {
         var chk = document.getElementById('chk-opt-' + optKey);
         var lbl = document.getElementById('lbl-opt-' + optKey);
@@ -1827,7 +1878,7 @@
                     var card = { verb: item.verb, groups: item.groups, meaning: item.meaning, english: item.english,
                         auxiliary: item.auxiliary, participle: item.participle,
                         tense: tenseKey, pronoun: pronoun, form: form,
-                        typeEndingOk: teOk, ending: teOk ? form.slice(stem.length) : null };
+                        typeEndingOk: teOk, ending: teOk ? bareForm(form).slice(stem.length) : null };
                     totalFilteredCount++;
                     var cKey = cardKey(card);
                     var isKnown = !!knownCards[cKey];
@@ -1882,7 +1933,7 @@
         return { verb: item.verb, groups: item.groups, meaning: item.meaning, english: item.english,
             auxiliary: item.auxiliary, participle: item.participle,
             tense: entry.tense, pronoun: entry.pronoun, form: item.forms[entry.tense][entry.pronoun],
-            typeEndingOk: teOk, ending: teOk ? item.forms[entry.tense][entry.pronoun].slice(stem.length) : null };
+            typeEndingOk: teOk, ending: teOk ? bareForm(item.forms[entry.tense][entry.pronoun]).slice(stem.length) : null };
     }
 
     function speakLogEntry(entryIndex) {
@@ -1938,7 +1989,7 @@
             var item = findVerb(card.verb);
             if (item) {
                 var parts = [];
-                for (var pi = 0; pi < subjectPronounsArray.length; pi++) parts.push(item.forms[card.tense][subjectPronounsArray[pi]]);
+                for (var pi = 0; pi < subjectPronounsArray.length; pi++) parts.push(displayFormFor(card.verb, card.tense, subjectPronounsArray[pi]));
                 h += " — " + parts.join(", ");
             }
         }
@@ -1998,7 +2049,7 @@
             else if (currentClockObj.tense === 'pc') trackBadge.innerText = "Compound — type auxiliary + participle in full";
             else if (currentClockObj.tense === 'pqp') trackBadge.innerText = "Compound — type auxiliary + participle in full";
             else if (currentClockObj.typeEndingOk) trackBadge.innerText = "Type the ending or the full form";
-            else trackBadge.innerText = "Irregular form — type the full form";
+            else trackBadge.innerText = currentClockObj.groups.indexOf('irr') !== -1 ? "Irregular verb — type the full form" : "Type the full form";
             cancelPendingInfinitive();
             if (autoSpeakInfinitiveSetting) {
                 pendingInfinitiveTimer = setTimeout(function() {
@@ -2032,18 +2083,25 @@
 
     function buildEnglishGloss(card) {
         var e = card.english || {};
-        var pronMap = { je: "I", tu: "you", il: "he/she", on: "one/we", nous: "we", vous: "you (pl.)", ils: "they" };
+        var pronMap = { je: "I", tu: "you", il: "he/she", on: "we (on)", nous: "we", vous: "you (plural/formal)", ils: "they" };
         var pron = pronMap[card.pronoun];
         var isThirdSg = (card.pronoun === 'il');
+        var singularBe = (card.pronoun === 'je' || isThirdSg);
+        function be(word) {
+            if (!word) return word;
+            if (word === 'was' || word.indexOf('was ') === 0) return (singularBe ? 'was' : 'were') + word.slice(3);
+            if (word === 'be' || word.indexOf('be ') === 0) return (card.pronoun === 'je' ? 'am' : isThirdSg ? 'is' : 'are') + word.slice(2);
+            return word;
+        }
         if (card.tense === 'pres') {
-            var presWord = isThirdSg ? (e.third || e.base) : e.base;
+            var presWord = be(isThirdSg && e.base !== 'be' && e.base.indexOf('be ') !== 0 ? (e.third || e.base) : e.base);
             var presTag = (!isThirdSg && e.base && e.base === e.past) ? " (present)" : "";
             return pron + " " + presWord + presTag;
         }
         if (card.tense === 'pc') {
             var pcWord = e.pretBase || e.past;
             var pcTag = (pcWord === e.base) ? " (past)" : "";
-            return pron + " " + pcWord + pcTag;
+            return pron + " " + be(pcWord) + pcTag;
         }
         if (card.tense === 'impf') return pron + " used to " + (e.impfBase || e.base);
         if (card.tense === 'pqp') return pron + " had " + (e.enPP || e.past);
@@ -2065,29 +2123,25 @@
     function requiresFullWord(card) { return !card.typeEndingOk; }
 
     function cleanString(str) {
-        var clean = str;
-        if (accentMode === 'strict') return clean.toLowerCase().trim();
-        return clean.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ç/g, "c").replace(/['\u2018\u2019]/g, "").toLowerCase().trim();
+        var clean = str.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim();
+        if (accentMode === 'strict') return clean;
+        return clean.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/'/g, "");
     }
 
-    function findVerbHomographs(currentCard) {
-        var target = computeFullWord(currentCard);
-        var matches = [];
-        for (var i = 0; i < masterVerbDictionary.length; i++) {
-            var entry = masterVerbDictionary[i];
-            for (var t = 0; t < TENSES.length; t++) {
-                var tenseKey = TENSES[t];
-                for (var p = 0; p < subjectPronounsArray.length; p++) {
-                    var pronounKey = subjectPronounsArray[p];
-                    if (entry.verb === currentCard.verb && tenseKey === currentCard.tense && pronounKey === currentCard.pronoun) continue;
-                    if (currentCard.pronoun === 'il' && pronounKey === 'on') continue;
-                    if (currentCard.pronoun === 'on' && pronounKey === 'il') continue;
-                    var word = applyGenderAgreement(entry.forms[tenseKey][pronounKey], { auxiliary: entry.auxiliary, tense: tenseKey, pronoun: pronounKey });
-                    if (word === target) matches.push({ verb: entry.verb, tense: tenseKey, pronoun: pronounKey });
-                }
-            }
+    // Other answers that sound the same as the one read aloud, pronoun included
+    function soundAlikes(card) {
+        var out = [];
+        if (currentQuizDirection === 'read') return out;
+        var item = findVerb(card.verb);
+        if (!item) return out;
+        var p = card.pronoun;
+        if (p === 'il' || p === 'ils') {
+            var a = bareForm(item.forms[card.tense].il), b = bareForm(item.forms[card.tense].ils);
+            var same = b === a + 'nt' || (/(ai|oi)t$/.test(a) && b === a.slice(0, -1) + 'ent');
+            if (same && !VOWEL_START.test(a)) out.push(displayFormFor(card.verb, card.tense, p === 'il' ? 'ils' : 'il'));
         }
-        return matches;
+        if (p === 'je' && (card.tense === 'fut' || card.tense === 'cond')) out.push(displayFormFor(card.verb, card.tense === 'fut' ? 'cond' : 'fut', p) + " (nearly the same)");
+        return out;
     }
 
     function speakFrenchPrompt() {
@@ -2113,11 +2167,15 @@
         var line;
         if (card.typeEndingOk) line = "Ending: <strong>-" + card.ending + "</strong> • Full form: <strong>" + fullFormShown + "</strong>";
         else line = "Full form: <strong>" + fullFormShown + "</strong>";
+        var others = [];
+        answerChoices(card).forEach(function(c) { var w = withPronoun(c.pronoun, c.bare); if (w !== fullFormShown && others.indexOf(w) === -1) others.push(w); });
+        if (others.length) line += "<br><small>Also correct: " + others.join(", ") + "</small>";
         if (card.tense === 'pc' || card.tense === 'pqp') line += "<br><small style='color:var(--text-muted);'>" + card.auxiliary + " + past participle (" + card.participle + ")</small>";
         return line;
     }
 
     function checkAnswer() {
+        if (sessionComplete || !sessionStarted) return;
         if (currentQuizDirection !== 'read') return;
         cancelPendingInfinitive();
         var inputField = document.getElementById('user-input');
@@ -2130,15 +2188,12 @@
         inputField.disabled = true;
         var undoSnap = captureUndoSnapshot();
         totalQuestions++; sessionTotal++;
-        var fullForm = computeFullWord(currentClockObj);
-        var cleanFull = cleanString(fullForm);
         var cleanInput = cleanString(userInput);
-        var isCorrect;
-        if (requiresFullWord(currentClockObj)) {
-            isCorrect = (cleanInput === cleanFull);
-        } else {
-            isCorrect = (cleanInput === cleanString(currentClockObj.ending) || cleanInput === cleanFull);
-        }
+        // the pronoun is optional; if typed, it must be the right one
+        var isCorrect = answerChoices(currentClockObj).some(function(c) {
+            return cleanInput === cleanString(c.bare) || cleanInput === cleanString(withPronoun(c.pronoun, c.bare));
+        });
+        if (!isCorrect && !requiresFullWord(currentClockObj)) isCorrect = (cleanInput === cleanString(currentClockObj.ending));
         userActionHistory.push({ undoSnapshot: undoSnap, streakBefore: currentStreak, correctBefore: totalCorrect, questionsBefore: totalQuestions - 1, activeCardIndexBefore: activeCardIndex, wasMistakeLogged: !isCorrect, wasCardPushed: !isCorrect, cardObjectSnapshot: Object.assign({}, currentClockObj) });
         if (isCorrect) {
             totalCorrect++; currentStreak++; sessionCorrect++; sessionCurrentStreak++;
@@ -2184,19 +2239,15 @@
         subDisplay.style.display = "block";
         var fullWord = computeFullWord(currentClockObj);
         promptDisplay.innerText = fullWord;
-        promptDisplay.style.fontSize = "3rem";
+        promptDisplay.style.fontSize = "2.2rem";
         promptDisplay.style.color = "var(--text-main)";
         var gloss = buildEnglishGloss(currentClockObj);
         var aspect = tenseAspectNote(currentClockObj.tense);
         var html = subjectLabelsFullMap[currentClockObj.pronoun] + " • " + tenseNamesFullMap[currentClockObj.tense] + " • " + currentClockObj.verb + " (" + currentClockObj.meaning + ")";
         if (gloss) html += "<br><span style='color:var(--text-main); font-style:italic;'>\"" + gloss + "\"</span> <span style='color:var(--text-muted); font-size:0.85rem;'>— " + aspect + "</span>";
         if (currentClockObj.tense === 'pc' || currentClockObj.tense === 'pqp') html += "<br><span style='color:var(--text-muted); font-size:0.8rem;'>" + currentClockObj.auxiliary + " + past participle (" + currentClockObj.participle + ")</span>";
-        var others = findVerbHomographs(currentClockObj);
-        if (others.length > 0) {
-            var parts = [];
-            for (var i = 0; i < others.length; i++) parts.push(others[i].verb + " " + tenseNamesFullMap[others[i].tense] + " " + subjectLabelsFullMap[others[i].pronoun]);
-            html += "<br><span style='color:var(--warning); font-size:0.85rem;'>⚠️ Same form also: " + parts.join(' • ') + "</span>";
-        }
+        var others = soundAlikes(currentClockObj);
+        if (others.length > 0) html += "<br><span style='color:var(--warning); font-size:0.85rem;'>👂 Sounds the same: " + others.join(' • ') + "</span>";
         subDisplay.innerHTML = html;
         document.getElementById('speak-btn').style.display = "block";
         setTimeout(speakFrenchPrompt, 150);
@@ -2217,13 +2268,9 @@
         var logResult = handleLogUpdate(currentClockObj, isCorrect, isCorrect ? "" : yoursLabel);
         var fullWord = computeFullWord(currentClockObj);
         var tenseLabel = tenseNamesFullMap[currentClockObj.tense];
-        var others = findVerbHomographs(currentClockObj);
+        var others = soundAlikes(currentClockObj);
         var warnHtml = "";
-        if (others.length > 0) {
-            var parts = [];
-            for (var i = 0; i < others.length; i++) parts.push(others[i].verb + " " + tenseNamesFullMap[others[i].tense] + " " + subjectLabelsFullMap[others[i].pronoun]);
-            warnHtml = "<br><span style='color:var(--warning); font-size:0.85rem;'>⚠️ Same form also: " + parts.join(' • ') + "</span>";
-        }
+        if (others.length > 0) warnHtml = "<br><span style='color:var(--warning); font-size:0.85rem;'>👂 Sounds the same: " + others.join(' • ') + "</span>";
         var auxHtml = "";
         if (currentClockObj.tense === 'pc' || currentClockObj.tense === 'pqp') auxHtml = "<br><span style='color:var(--text-muted); font-size:0.8rem;'>" + currentClockObj.auxiliary + " + past participle (" + currentClockObj.participle + ")</span>";
         var speakIconH = ' <span style="cursor:pointer; opacity:0.8;" onclick="speakFrenchPrompt();" title="Hear the answer">🔊</span>';
@@ -2274,6 +2321,7 @@
 
     function triggerCompletionState() {
         sessionComplete = true; sessionStarted = false;
+        ['panel-read-mode', 'panel-write-mode'].forEach(function(id) { var el = document.getElementById(id); if (el) el.classList.add('hidden-during-feedback'); });
         var accuracy = sessionTotal > 0 ? Math.round(sessionCorrect / sessionTotal * 100) : 0;
         var remainingPending = mistakeLog.filter(function(e) { return e.status === "pending"; }).length;
         var universeTotal = masterVerbDictionary.length * TENSES.length * subjectPronounsArray.length;
