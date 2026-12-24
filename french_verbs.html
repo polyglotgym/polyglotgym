@@ -177,7 +177,6 @@
 <body>
 <div class="container">
     <div id="shutter-header-area">
-<button onclick="pinOpen()" style="width:100%;margin-bottom:0.5rem;padding:0.6rem;border-radius:0.5rem;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:bold;">📌 Pin the pronoun</button>
         <h1>French Verbs</h1>
         <div class="nav-tabs">
             <button class="nav-btn active" id="tab-quiz" onclick="switchView('quiz')">🎯 Drills</button>
@@ -251,6 +250,7 @@
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
     <div class="settings-drawer" id="settings-drawer">
+<button onclick="pinOpen()" style="width:100%;margin-bottom:0.5rem;padding:0.6rem;border-radius:0.5rem;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:bold;">📌 Pin the pronoun</button>
 
         <div class="settings-section-header">Deck Content</div>
 
@@ -446,7 +446,7 @@
                 <p>The pronoun is read aloud with the verb. Some answers still sound the same, such as <em>il parle</em> and <em>ils parlent</em>; after you reveal, the app lists them.</p>
 
                 <div class="guide-subsection">Pin the pronoun</div>
-                <p>Tap every pronoun that fits the form. Reading, listening and mixed rounds; reading and listening scores are kept separately, and your piles are not touched. <strong>Tricky only</strong> skips giveaways. With <strong>Strict é / è</strong> off, a near-twin such as <em>parlais</em> beside <em>parlez</em> is neither required nor wrong. An ending you have missed stays weak until you get it right five times running, and comes up more often.</p>
+                <p>Tap every pronoun that fits the form. Reading, listening and mixed rounds; reading and listening scores are kept separately, and your piles are not touched. Open it from Options. Swipe right to check and to move on; swipe left to undo. A wrong tap shows what that pronoun would take. <strong>Tricky only</strong> skips giveaways. With <strong>Strict é / è</strong> off, a near-twin such as <em>parlais</em> beside <em>parlez</em> is neither required nor wrong. An ending you have missed stays weak until you get it right five times running, and comes up more often.</p>
 
                 <div class="guide-subsection">Regular verbs only</div>
                 <p>This switch keeps just <em>parler, donner, écouter, finir, choisir, attendre, vendre, entendre</em> and <em>répondre</em>. Unticking Spelling-change removes <em>manger, appeler, acheter, préférer</em> and <em>recevoir</em>.</p>
@@ -659,6 +659,7 @@
 <button id="pin-play" onclick="pinSpeak()" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">Play again 🔊</button></div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.4rem;margin:0.6rem 0;"><button id="pin-p-je" onclick="pinToggle('je')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">je</button><button id="pin-p-tu" onclick="pinToggle('tu')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">tu</button><button id="pin-p-il" onclick="pinToggle('il')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">il</button><button id="pin-p-elle" onclick="pinToggle('elle')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">elle</button><button id="pin-p-on" onclick="pinToggle('on')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">on</button><button id="pin-p-nous" onclick="pinToggle('nous')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">nous</button><button id="pin-p-vous" onclick="pinToggle('vous')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">vous</button><button id="pin-p-ils" onclick="pinToggle('ils')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">ils</button><button id="pin-p-elles" onclick="pinToggle('elles')" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">elles</button></div>
 <button id="pin-go" onclick="pinGo()" style="width:100%;height:2.8rem;border:none;border-radius:0.5rem;background:var(--accent);color:var(--bg-color);font-weight:bold;"></button>
+<button id="pin-undo" onclick="pinUndo()" style="display:none;margin:0.4rem auto 0;padding:0.5rem 1.2rem;border:none;border-radius:0.5rem;background:var(--warning);color:var(--bg-color);font-weight:bold;">← Undo</button>
 <div id="pin-result" style="margin:0.6rem 0;text-align:center;"></div>
 <button onclick="pinDrillWeak()" style="padding:0.6rem;border-radius:0.5rem;border:2px solid transparent;background:var(--border);color:var(--text-main);font-size:1rem;">Drill my weakest endings</button>
 <div id="pin-stats" style="margin-top:0.5rem;font-size:0.85rem;color:var(--text-muted);"></div>
@@ -1447,7 +1448,7 @@ function pinBuildPool() {
             if (!selectedIntervals[x.t] || seen[x.f]) return;
             seen[x.f] = 1;
             modes.forEach(function(m) {
-                var q = pinMake(item, all, x.f, x.p, m);
+                var q = pinMake(item, all, x.f, x.p, m); q.t = x.t; q.all = all;
                 if (!pinData.opts.tricky || q.tricky) pool.push(q);
             });
         });
@@ -1477,6 +1478,7 @@ function pinNext() {
     pinQ = pinPick(); pinSel = {}; pinDone = false;
     pinEl('pin-result').innerHTML = '';
     pinEl('pin-go').textContent = 'Check';
+    pinEl('pin-undo').style.display = 'none'; pinSnap = null;
     var listening = pinQ && pinQ.mode === 'listen';
     pinEl('pin-form').textContent = !pinQ ? 'No forms match these filters' : listening ? '🔊 Listen' : pinQ.form;
     pinEl('pin-verb').textContent = pinQ ? pinQ.item.verb + ' · tap every pronoun that fits' : '';
@@ -1500,6 +1502,8 @@ function pinGo() {
     if (!picked.length) return;
     var ok = pinQ.need.every(function(p) { return pinSel[p]; }) &&
         picked.every(function(p) { return pinQ.need.indexOf(p) !== -1 || pinQ.extra.indexOf(p) !== -1; });
+    var old = pinData[pinQ.mode][pinQ.ending];
+    pinSnap = { row: old ? Object.assign({}, old) : null, right: pinRight, total: pinTotal, saved: !playMode };
     pinDone = true; pinTotal++; if (ok) pinRight++;
     if (!playMode) {
         var r = pinData[pinQ.mode][pinQ.ending] || (pinData[pinQ.mode][pinQ.ending] = { seen: 0, miss: 0, run: 0 });
@@ -1508,10 +1512,36 @@ function pinGo() {
     }
     var h = '<strong>' + (ok ? 'Correct!' : 'Not quite.') + '</strong><br>' + Object.keys(pinQ.spell).map(function(f) { return pinQ.spell[f].join(', ') + ' <strong>' + escapeHtml(f) + '</strong>'; }).join('<br>');
     if (pinQ.extra.length) h += '<br><small>é / è near-twin, also allowed: ' + pinQ.extra.join(', ') + '</small>';
+    var wrong = picked.filter(function(p) { return pinQ.need.indexOf(p) === -1 && pinQ.extra.indexOf(p) === -1; });
+    wrong.forEach(function(p) {
+        var forms = [];
+        pinQ.all.forEach(function(x) { if (x.p === p && x.t === pinQ.t) { var w = withPronoun(p, x.f); if (forms.indexOf(w) === -1) forms.push(w); } });
+        h += '<br><span style="color:var(--warning);">For <strong>' + p + '</strong> it would be <strong>' + escapeHtml(forms.join(' / ')) + '</strong></span>';
+    });
     pinEl('pin-result').innerHTML = h;
+    pinEl('pin-undo').style.display = 'block';
     pinEl('pin-form').textContent = Object.keys(pinQ.spell).join(' / ');
     pinEl('pin-go').textContent = 'Next';
     pinPaint(); pinStats();
+    pinEl('pin-result').scrollIntoView({ block: 'nearest' });
+}
+var pinSnap = null;
+function pinUndo() {
+    if (!pinDone || !pinSnap) return;
+    if (pinSnap.saved) {
+        if (pinSnap.row) pinData[pinQ.mode][pinQ.ending] = pinSnap.row; else delete pinData[pinQ.mode][pinQ.ending];
+        saveState();
+    }
+    pinRight = pinSnap.right; pinTotal = pinSnap.total; pinSnap = null; pinDone = false; pinSel = {};
+    pinEl('pin-result').innerHTML = ''; pinEl('pin-go').textContent = 'Check'; pinEl('pin-undo').style.display = 'none';
+    pinEl('pin-form').textContent = pinQ.mode === 'listen' ? '🔊 Listen' : pinQ.form;
+    pinPaint(); pinStats();
+}
+// swipe right: check / next. swipe left: undo, or clear the taps before checking
+var pinX = 0, pinY = 0;
+function pinSwipe(dx, dy) {
+    if (Math.abs(dx) <= 70 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (dx > 0) pinGo(); else if (pinDone) pinUndo(); else { pinSel = {}; pinPaint(); }
 }
 function pinStats() {
     var html = '';
@@ -1544,7 +1574,13 @@ function pinLoad(d) {
 }
 // keys and swipes must not reach the main drill underneath
 window.addEventListener('keydown', function(e) { var s = pinEl('pin-screen'); if (s && s.style.display === 'block') e.stopImmediatePropagation(); }, true);
-['touchstart','touchmove','touchend'].forEach(function(n) { pinEl('pin-screen').addEventListener(n, function(e) { e.stopPropagation(); }); });
+['touchstart','touchmove','touchend'].forEach(function(n) { pinEl('pin-screen').addEventListener(n, function(e) {
+    e.stopPropagation();
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t || (e.target.closest && e.target.closest('select, input'))) return;
+    if (n === 'touchstart') { pinX = t.screenX; pinY = t.screenY; }
+    if (n === 'touchend') pinSwipe(t.screenX - pinX, t.screenY - pinY);
+}, { passive: true }); });
 
     function saveState() {
         try {
@@ -2472,10 +2508,10 @@ window.addEventListener('keydown', function(e) { var s = pinEl('pin-screen'); if
         var glossHtml = gloss ? "<br><em>\"" + gloss + "\"</em> <span style='color:var(--text-muted); font-size:0.85rem;'>— " + aspect + "</span>" : "";
         if (isCorrect) {
             feedbackMessage.className = "feedback correct-box";
-            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + speakIconH + "<br>Form: <strong>" + fullWord + "</strong> (" + tenseLabel + ")." + glossHtml + auxHtml + warnHtml + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Correct!</strong> 👍" + speakIconH + logUpdateMessage(logResult) + unpinHtml;
         } else {
             feedbackMessage.className = "feedback incorrect-box";
-            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + speakIconH + "<br>The target was <strong>" + fullWord + "</strong> (" + tenseLabel + ")." + glossHtml + auxHtml + warnHtml + logUpdateMessage(logResult) + unpinHtml;
+            feedbackMessage.innerHTML = "<strong>Marked Incorrect.</strong> 📚" + speakIconH + logUpdateMessage(logResult) + unpinHtml;
             currentSessionDeck.push(Object.assign({}, currentClockObj));
             document.getElementById('deck-total').innerText = currentSessionDeck.length;
         }
