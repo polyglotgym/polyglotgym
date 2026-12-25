@@ -290,6 +290,7 @@ body.endmark .rl.end{text-decoration:underline;text-decoration-thickness:2px;tex
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
     <div class="settings-drawer" id="settings-drawer">
+<button onclick="pinOpen()" style="width:100%;margin-bottom:0.5rem;padding:0.6rem;border-radius:0.5rem;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:bold;">📌 Pin the case</button>
 
         <div class="settings-section-header">Deck Content</div>
 
@@ -485,6 +486,9 @@ body.endmark .rl.end{text-decoration:underline;text-decoration-thickness:2px;tex
                     <li><strong>Progress: X / Y</strong> — current session only.</li>
                 </ul>
 
+                <div class="guide-subsection">Pin the case</div>
+<p>Open it from Options. You see or hear one form: tap every case it could be, then Check. Singular is the top block, plural the tinted block below. It asks only about the words, genders, cases and numbers ticked in Options; other correct answers are mentioned but don’t count for or against you.</p>
+<p><strong>Tricky only</strong> keeps forms that fit more than one button. With <strong>Strict</strong> off, unstressed endings that sound almost alike (мо́ре, мо́ря) are neither required nor wrong in listening. Strict makes them count, and shows stress marks in reading. For руки, окна and моря, listening accepts either stress. Swipe right to start, check and move on; left to undo. <strong>Weak spots</strong> are endings missed and not yet right five times running.</p>
                 <div class="guide-subsection">Hotkeys</div>
                 <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode), <strong>Ctrl+Z</strong> to undo the last answer.</p>
 
@@ -749,8 +753,10 @@ body.endmark .rl.end{text-decoration:underline;text-decoration-thickness:2px;tex
             return "Animate masc — Acc uses Gen form";
         }
         if (card.caseKey === 'ins' && card.number === 'sg') {
-            if (card.gender === 'fem') if (type.indexOf('3rd') !== -1) return "Ins Sg fem 3rd decl — -ью";
+            if (card.gender === 'fem') {
+                if (type.indexOf('3rd') !== -1) return "Ins Sg fem 3rd decl — -ью";
                 return isSoft ? "Ins Sg fem soft — -ей" : "Ins Sg fem hard — -ой";
+            }
             return isSoft ? "Ins Sg masc/neut soft — -ем/-ём" : "Ins Sg masc/neut hard — -ом";
         }
         if (card.caseKey === 'gen' && card.number === 'pl') {
@@ -1368,7 +1374,8 @@ body.endmark .rl.end{text-decoration:underline;text-decoration-thickness:2px;tex
                 knownCards: knownCards,
                 cardUniverseTotal: computeStructuralUniverse(),
                 mistakes: mistakeLog,
-                cardHistory: cardHistory
+                cardHistory: cardHistory,
+                pin: pinData
             };
             localStorage.setItem('rus_cases_state', JSON.stringify(state));
         } catch (e) {}
@@ -1383,6 +1390,7 @@ body.endmark .rl.end{text-decoration:underline;text-decoration-thickness:2px;tex
             if (!raw) return;
             var state = JSON.parse(raw);
             if (!state || typeof state !== "object") throw new Error("unreadable");
+            pinLoad(state.pin);
             if (state.cardHistory) cardHistory = state.cardHistory;
 
             if (state.filters) {
@@ -1570,6 +1578,7 @@ body.endmark .rl.end{text-decoration:underline;text-decoration-thickness:2px;tex
         currentStreak = 0;
         mistakeLog = [];
         cardHistory = {};
+        pinLoad(null);
         knownCards = {};
         sessionFirstAttempts = {};
         sessionRecoveredCount = 0;
@@ -3228,6 +3237,111 @@ function setEndings(on){var c=document.getElementById('d-end');c.checked=on;c.pa
 function go(){if(p.classList.contains('ans'))wrapLetters(p);f.querySelectorAll('.ans').forEach(function(el){if(!el.dataset.st&&currentClockObj)markAnswer(el,currentClockObj);wrapLetters(el)})}
 [p,f].forEach(function(el){new MutationObserver(go).observe(el,{childList:true,subtree:true})});
 var d={},on=false;try{d=JSON.parse(localStorage.getItem('rus_verbs_display'))||d;on=!!localStorage.getItem('rus_cases_endings')}catch(e){}applyDisplay(d);setEndings(on)})();
+</script>
+<style>
+#pin-screen button,#pin-screen .pc{font:inherit;color:var(--text-main);background:var(--card-bg);border:2px solid var(--border);border-radius:.6rem;padding:.55rem;cursor:pointer;box-sizing:border-box}
+#pin-screen .row{display:flex;gap:.4rem;margin:.4rem 0}#pin-screen .row>*{flex:1}
+#pin-screen button.on,#pin-screen button.main{background:var(--accent);border-color:var(--accent);color:#0d0c10;font-weight:700}
+#pin-screen button.wide{width:100%;margin-top:.4rem}
+#pin-screen .card{background:var(--card-bg);border:1px solid var(--border);border-radius:.9rem;padding:.75rem;margin:.6rem 0;text-align:center}
+#pin-screen .big{font-size:2.1rem;font-weight:700}
+#pin-screen .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.6rem 0}
+#pin-screen .pc{min-height:3.3rem;padding:.2rem;text-align:center;display:flex;flex-direction:column;justify-content:center}
+#pin-screen .pc.pl{background:#12303a}#pin-screen .pc.gap{margin-top:.6rem}
+#pin-screen .pc small{font-size:.7rem;color:#a8a2b5}#pin-screen .pc div{font-size:.95rem}
+#pin-screen .pc.sel{border:5px double var(--accent)}#pin-screen .pc.fit{border-color:var(--success)}#pin-screen .pc.bad{border-color:var(--warning)}
+#pin-screen .pinst .stm{position:relative}
+#pin-screen .pinst .stm::after{content:"";position:absolute;left:52%;top:.08em;width:.07em;height:.24em;border-radius:1em;background:currentColor;transform:rotate(38deg)}
+</style>
+<div id="pin-screen" style="display:none;position:fixed;inset:0;z-index:100;overflow-y:auto;background:var(--bg-color);color:var(--text-main);padding:.75rem">
+<div style="max-width:30rem;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center"><strong>📌 Pin the case</strong><button type="button" onclick="pinClose()" aria-label="Close">✕</button></div><div id="pin-body"></div></div></div>
+<script>
+var PIN_C=['nom','acc','gen','dat','ins','prep'],PIN_CELLS=[];
+['sg','pl'].forEach(function(n){PIN_C.forEach(function(c){PIN_CELLS.push({n:n,c:c,id:c+'_'+n,name:c.charAt(0).toUpperCase()+c.slice(1)+(n==='sg'?' Sg':' Pl')})})});
+var pinData,Q=null,pinSel={},pinDone=false,pinScreen='start',pinFilter=null,pinPool=[],pinAsked=0,pinRight=0,pinTotal=0,pinMsg='',pinSnap=null,pinResult='',pinSeen={};
+function pinLoad(d){pinData={opts:{round:'read',tricky:true,strict:false,len:'10'},read:{},listen:{}};if(d&&d.opts&&d.read&&d.listen)pinData=d}
+pinLoad(null);
+function $p(id){return document.getElementById(id)}
+function pinStressed(base,i){return STRESS_CASES[base][i]}
+// rough sound: unstressed vowels after the stress that are hard to tell apart
+function pinSound(s){var q=s.indexOf("'"),w=s.replace("'",''),p=q>0?q-1:w.indexOf('ё');if(p<0)p=w.search(/[аеиоуыэюя]/);
+ return w.slice(0,p+1)+w.slice(p+1).replace(/([цжш])е/g,'$1A').replace(/[ао]/g,'A').replace(/[еия]/g,'I')}
+function pinEnd(base,f){var st=(STEMS[base]||[base]).filter(function(s){return f.indexOf(s)===0})[0],e=st?f.slice(st.length):'';return e==='ь'||e==='й'?'':e}
+function pinTicked(x){return selectedIntervals[x.n]&&selectedIntervals[x.c]}
+function pinWords(){var s=$p('word-isolate-selector'),only=s?s.value:'all';return Object.keys(masterCaseDictionary).filter(function(w){return only!=='all'?w===only:wordMatchesFilter(masterCaseDictionary[w])})}
+function pinMake(base,i,mode){var d=masterCaseDictionary[base].declensions,strict=pinData.opts.strict,s=pinStressed(base,i),x=PIN_CELLS[i],f=d[x.n][x.c].cyr,q={base:base,mode:mode,form:f,s:s,need:[],alt:[],near:[]};
+ PIN_CELLS.forEach(function(y,j){var t=pinStressed(base,j),g=d[y.n][y.c].cyr;
+  if(mode==='read'){if(strict?t===s:g===f)q.need.push(y.id)}
+  else if(t===s)q.need.push(y.id);else if(g===f)q.alt.push(y.id);else if(pinSound(t)===pinSound(s))(strict?[]:q.near).push(y.id)});
+ q.key=base+'|'+(mode==='read'&&!strict?f:s)+'|'+mode;
+ q.ending=classifyNoun(base)+':'+pinEnd(base,f);
+ q.tricky=q.need.length+q.alt.length+q.near.length>1;return q}
+function pinOn(ids){return ids.filter(function(id){return pinTicked(PIN_CELLS.filter(function(x){return x.id===id})[0])})}
+function pinBuild(modes,tricky){var out=[],seen={};pinWords().forEach(function(w){PIN_CELLS.forEach(function(x,i){if(!pinTicked(x))return;modes.forEach(function(m){var q=pinMake(w,i,m);if(seen[q.key])return;seen[q.key]=1;if(!tricky||q.tricky)out.push(q)})})});return out}
+function pinWeak(m,e){var r=pinData[m][e];return!!r&&r.miss>0&&r.run<5}
+function pinStart(filter){pinFilter=filter;pinMsg='';var o=pinData.opts.round,modes=filter==='weak'?['read','listen']:filter?[filter.mode]:o==='mixed'?['read','listen']:[o];
+ function build(t){return pinBuild(modes,t).filter(function(q){return filter==='weak'?pinWeak(q.mode,q.ending):!filter||q.ending===filter.ending})}
+ pinPool=build(pinData.opts.tricky);if(!pinPool.length&&filter)pinPool=build(false);
+ if(!pinPool.length){pinMsg='Nothing to drill with what’s ticked in Options'+(pinData.opts.tricky?' (try switching off “Tricky only”).':'.');pinScreen='start';pinDraw();return}
+ pinAsked=pinRight=pinTotal=0;Q=null;pinSeen={};pinScreen='drill';pinNext()}
+function pinLength(){return pinData.opts.len==='endless'?0:+pinData.opts.len}
+function pinPick(){var pool=pinPool.filter(function(q){return pinFilter!=='weak'||pinWeak(q.mode,q.ending)});
+ if(pinData.opts.round==='mixed'||pinFilter==='weak'){var m=Math.random()<.5?'read':'listen',h=pool.filter(function(q){return q.mode===m});if(h.length)pool=h}
+ var fresh=pool.filter(function(q){return!pinSeen[q.key]});if(fresh.length)pool=fresh;else if(pool.length>1)pool=pool.filter(function(q){return!Q||q.key!==Q.key});
+ var bag=[];pool.forEach(function(q){for(var k=pinWeak(q.mode,q.ending)?4:1;k;k--)bag.push(q)});return bag[Math.floor(Math.random()*bag.length)]}
+function pinNext(){var q=pinLength()&&pinAsked>=pinLength()?null:pinPick();if(!q){pinFinish();return}
+ Q=q;pinSeen[q.key]=1;pinAsked++;pinSel={};pinDone=false;pinSnap=null;pinDraw();$p('pin-screen').scrollTop=0;if(q.mode==='listen')setTimeout(pinSpeak,200)}
+function pinFinish(to){pinMsg=pinTotal?'Round over: '+pinRight+' of '+pinTotal+' correct.':'';pinScreen=to||'start';pinDraw();$p('pin-screen').scrollTop=0}
+function pinSay(t){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.rate=.8;_pickVoice(u);setTimeout(function(){window.speechSynthesis.speak(u)},80)}
+function pinSpeak(){if(Q&&pinScreen==='drill')pinSay(Q.form)}
+function pinW(base,s,show){var f=s.replace("'",'');return'<span class="ans'+(show?' pinst':'')+'" data-st="'+(show?escapeHtml(s).replace(/"/g,''):'')+'" data-end="'+pinEnd(base,f).length+'">'+f+'</span>'}
+function pinNames(ids){return PIN_CELLS.filter(function(x){return ids.indexOf(x.id)>-1}).map(function(x){return x.name+' ('+pinW(Q.base,pinStressed(Q.base,PIN_CELLS.indexOf(x)),1)+')'}).join(', ')}
+function pinTap(id){if(!Q)return;if(pinDone){var x=id.split('_');pinSay(masterCaseDictionary[Q.base].declensions[x[1]][x[0]].cyr);return}pinSel[id]=!pinSel[id];pinDraw()}
+function pinGo(){if(pinScreen==='start'){pinStart(null);return}if(pinScreen!=='drill')return;if(pinDone){pinNext();return}
+ var picked=Object.keys(pinSel).filter(function(k){return pinSel[k]});if(!picked.length)return;
+ var groups=[pinOn(Q.need),pinOn(Q.alt)].filter(function(g){return g.length}),all=Q.need.concat(Q.alt,Q.near);
+ var wrong=picked.filter(function(k){return all.indexOf(k)<0}),full=groups.filter(function(g){return g.every(function(k){return pinSel[k]})}),ok=!wrong.length&&full.length>0;
+ var old=pinData[Q.mode][Q.ending];pinSnap={row:old?Object.assign({},old):null,right:pinRight,total:pinTotal,saved:!playMode};
+ pinDone=true;pinTotal++;if(ok)pinRight++;
+ if(!playMode){var r=pinData[Q.mode][Q.ending]||(pinData[Q.mode][Q.ending]={seen:0,miss:0,run:0});r.seen++;if(ok)r.run++;else{r.miss++;r.run=0}saveState()}
+ var h='<strong style="color:var(--'+(ok?'success':'warning')+')">'+(ok?'Correct!':'Not quite.')+'</strong>';
+ if(wrong.length)h+='<br>Not these: '+pinNames(wrong);
+ var missed=full.length?[]:groups[0].filter(function(k){return!pinSel[k]});if(missed.length)h+='<br>You missed: '+pinNames(missed);
+ var off=Q.need.filter(function(k){return pinOn([k]).length===0});if(off.length)h+='<br><small>FYI, also correct (not ticked in Options): '+pinNames(off)+'</small>';
+ if(Q.alt.length)h+='<br><small>Same spelling, other stress (accepted): '+pinNames(Q.alt)+'</small>';
+ if(Q.near.length)h+='<br><small>Sounds almost alike (not counted): '+pinNames(Q.near)+'</small>';
+ pinResult=h;pinDraw()}
+function pinUndo(){if(!pinDone||!pinSnap)return;if(pinSnap.saved){if(pinSnap.row)pinData[Q.mode][Q.ending]=pinSnap.row;else delete pinData[Q.mode][Q.ending];saveState()}
+ pinRight=pinSnap.right;pinTotal=pinSnap.total;pinSnap=null;pinDone=false;pinDraw()}
+function pinSet(k,v){pinData.opts[k]=v;pinMsg='';saveState();pinDraw()}
+function pinBtn(l,js,c){return'<button type="button" class="'+(c||'')+'" onclick="'+js+'">'+l+'</button>'}
+function pinSeg(k,list){return'<div class="row">'+list.map(function(x){return pinBtn(x[1],"pinSet('"+k+"','"+x[0]+"')",pinData.opts[k]===x[0]?'on':'')}).join('')+'</div>'}
+function pinPill(k,l){var on=pinData.opts[k];return pinBtn((on?'✓ ':'')+l,"pinSet('"+k+"',"+!on+")")}
+function pinWeakList(){var out=[];['read','listen'].forEach(function(m){Object.keys(pinData[m]).filter(function(e){return pinWeak(m,e)}).forEach(function(e){out.push({m:m,e:e,r:pinData[m][e]})})});return out}
+function pinLabel(key){var p=key.split(':'),g={M:'masculine',F:'feminine',N:'neuter'}[p[0].charAt(0)],k=p[0].slice(2).replace('Anim ','animate, ').replace('Inan ','inanimate, ').toLowerCase().replace('3rd soft','3rd declension'),eg='';
+ Object.keys(masterCaseDictionary).some(function(w){if(classifyNoun(w)!==p[0])return false;return PIN_CELLS.some(function(x){var f=masterCaseDictionary[w].declensions[x.n][x.c].cyr;if(pinEnd(w,f)!==p[1])return false;eg=' ('+f+')';return true})});
+ return(p[1]?'Ending -'+p[1]:'No ending')+' · '+g+', '+k+eg}
+function pinShow(s){pinScreen=s;pinMsg='';pinDraw();$p('pin-screen').scrollTop=0}
+function pinHtml(){var h=pinMsg?'<div class="card"><strong>'+pinMsg+'</strong></div>':'';
+ if(pinScreen==='start'){var n=pinWeakList().length;return h+'<h3>Round</h3>'+pinSeg('round',[['read','Reading'],['listen','Listening'],['mixed','Mixed']])+'<div class="row">'+pinPill('tricky','Tricky only')+pinPill('strict','Strict')+'</div><h3>Length</h3>'+pinSeg('len',[['10','10'],['20','20'],['endless','Endless']])+'<div class="card">Words, cases and numbers follow Options ('+pinWords().length+' words).'+(playMode?'<br>Play Mode: results are not saved':'')+'</div>'+pinBtn('Start ▶','pinStart(null)','main wide')+(n?pinBtn('Weak spots ('+n+')',"pinShow('weak')",'wide'):'<p>No weak spots yet.</p>')}
+ if(pinScreen==='weak'){var list=pinWeakList();h+=pinBtn('← Back',"pinShow('start')",'wide')+'<h3>Weak spots</h3>';if(!list.length)return h+'<p>No weak spots yet.</p>';
+  return h+pinBtn('Drill all my weak spots',"pinStart('weak')",'main wide')+list.map(function(w){return pinBtn(pinLabel(w.e)+'<br><small>'+(w.m==='read'?'Reading':'Listening')+' · missed '+w.r.miss+' of '+w.r.seen+'</small>',"pinStart({mode:'"+w.m+"',ending:'"+w.e+"'})",'wide')}).join('')}
+ var len=pinLength(),it=masterCaseDictionary[Q.base],show=Q.mode==='read'?pinData.opts.strict:pinDone;
+ h+='<div class="row"><small>Question '+pinAsked+(len?' of '+len:'')+'</small><small style="text-align:right">'+pinRight+' correct</small></div><div class="card"><div class="big">'+(Q.mode==='listen'&&!pinDone?'🔊 Listen':pinW(Q.base,Q.s,show))+'</div><div style="color:var(--accent)">'+Q.base+' <small>('+it.meaning+')</small></div>'+(Q.mode==='listen'?pinBtn('Play again 🔊','pinSpeak()'):'')+'</div>';
+ if(pinDone)h+='<div style="text-align:center">'+pinResult+'<br><small>Tap any case to hear it.</small></div>';
+ h+='<div class="grid">'+PIN_CELLS.map(function(x,i){var c='pc'+(x.n==='pl'?' pl':'')+(i>5&&i<9?' gap':'')+(pinSel[x.id]?' sel':'');
+  if(pinDone){if(pinOn([x.id]).length&&(Q.need.indexOf(x.id)>-1||(pinSel[x.id]&&Q.alt.indexOf(x.id)>-1)))c+=' fit';else if(pinSel[x.id]&&Q.need.concat(Q.alt,Q.near).indexOf(x.id)<0)c+=' bad'}
+  return'<div role="button" tabindex="0" aria-pressed="'+!!pinSel[x.id]+'" class="'+c+'" onclick="pinTap(\''+x.id+'\')">'+x.name.split(' ')[0]+'<small>'+(x.n==='sg'?'sing.':'plural')+'</small>'+(pinDone?'<div>'+pinW(Q.base,pinStressed(Q.base,i),1)+' 🔊</div>':'')+'</div>'}).join('')+'</div>';
+ h+=pinDone?'<div class="row">'+pinBtn('← Undo','pinUndo()')+pinBtn(len&&pinAsked>=len?'Finish':'Next','pinGo()','main')+'</div>':pinBtn('Check','pinGo()','main wide');
+ return h+pinBtn('End round and see weak spots',"pinFinish('weak')",'wide')}
+function pinDraw(){var b=$p('pin-body');b.innerHTML=pinHtml();b.querySelectorAll('.ans').forEach(wrapLetters)}
+function pinOpen(){cancelPendingSpeak();window.speechSynthesis.cancel();$p('user-input').blur();$p('pin-screen').style.display='block';pinShow('start')}
+function pinClose(){$p('pin-screen').style.display='none';window.speechSynthesis.cancel();pinScreen='start'}
+window.addEventListener('keydown',function(e){if($p('pin-screen').style.display==='block'){e.stopImmediatePropagation();if(e.key==='Enter'&&e.target.classList.contains('pc'))e.target.click()}},true);
+var pinX=0,pinY=0;
+['touchstart','touchend'].forEach(function(n){$p('pin-screen').addEventListener(n,function(e){e.stopPropagation();var t=e.changedTouches[0];if(n==='touchstart'){pinX=t.screenX;pinY=t.screenY;return}
+ var dx=t.screenX-pinX;if(Math.abs(dx)<=70||Math.abs(dx)<=Math.abs(t.screenY-pinY))return;
+ if(pinScreen==='weak'){if(dx<0)pinShow('start')}else if(dx>0)pinGo();else if(pinScreen==='drill'){if(pinDone)pinUndo();else{pinSel={};pinDraw()}}},{passive:true})});
 </script>
 <!-- polyglot-copyright -->
 <footer style="text-align:center; margin:1rem auto 0 auto; padding:1rem 20px 0 20px;
