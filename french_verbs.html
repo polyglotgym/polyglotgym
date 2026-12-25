@@ -463,7 +463,7 @@
 
                 <div class="guide-subsection">Pin the pronoun</div>
                 <p>Open it from Options. Choose Reading, Listening or Mixed and a round of 10 (the default), 20 or Endless, using the verbs and tenses ticked in Options. Tap every pronoun that fits, then Check. The answer shows the English for each tense that fits, and tapping any pronoun reads it with its verb form. Swipe right to start, check and move on; swipe left to undo.</p>
-                <p><strong>Tricky only</strong> skips giveaways. With <strong>Strict é / è</strong> off, a near-twin such as <em>parlais</em> beside <em>parlez</em> is neither required nor wrong. <strong>Pain Points</strong> are endings you have missed and not yet got right five times running; tap one to practise it. Scores are separate for reading and listening, and your piles are not touched.</p>
+                <p><strong>Tricky only</strong> skips giveaways. With <strong>Strict é / è</strong> off, a near-twin such as <em>parlais</em> beside <em>parlez</em> is neither required nor wrong. <strong>Weak spots</strong> are endings you have missed and not yet got right five times running; open them from the button under Start and tap one to practise it (swipe left to go back). Scores are separate for reading and listening, and your piles are not touched.</p>
 
                 <div class="guide-subsection">Regular verbs only</div>
                 <p>This switch keeps just <em>parler, donner, écouter, finir, choisir, attendre, vendre, entendre</em> and <em>répondre</em>. Unticking Spelling-change removes <em>manger, appeler, acheter, préférer</em> and <em>recevoir</em>.</p>
@@ -1440,7 +1440,7 @@ function pinMake(item, all, f, p, mode) {
     });
     if (mode === 'listen' && !pinData.opts.strict) family.forEach(function(x) { if (need.indexOf(x) === -1) extra.push(x); });
     var tricky = pinGroups(family) > 1 && !(mode === 'read' && /(ez|ons|ont)$/.test(f));
-    return { item: item, form: f, mode: mode, need: need, extra: extra, spell: spell, tricky: tricky, ending: pinEnding(f) };
+    return { item: item, form: f, sound: s, mode: mode, need: need, extra: extra, spell: spell, tricky: tricky, ending: pinEnding(f) };
 }
 function pinWeak(mode, ending) { var r = pinData[mode][ending]; return !!r && r.miss > 0 && r.run < 5; }
 function pinEl(id) { return document.getElementById(id); }
@@ -1494,9 +1494,9 @@ function pinStart(filter) {
     pinRight = pinTotal = pinAsked = 0; pinQ = null; pinScreen = 'drill'; pinNext();
 }
 function pinLength() { return pinData.opts.len === 'endless' ? 0 : Number(pinData.opts.len); }
-function pinFinish() {
+function pinFinish(to) {
     pinMsg = pinTotal ? 'Round over: ' + pinRight + ' of ' + pinTotal + ' correct.' : '';
-    pinScreen = 'start'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
+    pinScreen = to || 'start'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
 }
 function pinNext() {
     var q = pinLength() && pinAsked >= pinLength() ? null : pinPick();
@@ -1514,20 +1514,27 @@ function pinFormFor(p) {
     var x = pinQ.all.filter(function(x) { return x.p === p && x.t === pinQ.t; })[0];
     return x ? x.f : '';
 }
+// English names for the pronouns that fit: he and she, and the two "they"s, stay apart
+function pinWho(list) {
+    var names = { je: 'I', tu: 'you', il: 'he', elle: 'she', on: 'we (on)', nous: 'we', vous: 'you (plural/formal)' };
+    var m = list.indexOf('ils') !== -1, f = list.indexOf('elles') !== -1;
+    return PIN_P.filter(function(p) { return list.indexOf(p) !== -1 && !(p === 'elles' && m); })
+        .map(function(p) { return p === 'ils' ? (f ? 'they' : 'they (m)') : p === 'elles' ? 'they (f)' : names[p]; }).join(', ');
+}
 // one English line per tense that fits
 function pinMeanings() {
-    var sound = pinSound(pinQ.form, pinQ.need[0]), tenses = {};
+    var sound = pinQ.sound, tenses = {};
     var names = { je: 'I', tu: 'you', il: 'he/she', on: 'we (on)', nous: 'we', vous: 'you (plural/formal)', ils: 'they' };
     pinQ.all.forEach(function(x) {
         if (pinQ.mode === 'read' ? x.f !== pinQ.form : x.s !== sound) return;
         var p = x.p === 'elle' ? 'il' : x.p === 'elles' ? 'ils' : x.p;
         var g = buildEnglishGloss({ english: pinQ.item.english, pronoun: p, tense: x.t }), words = g.slice(names[p].length + 1);
         var t = tenses[x.t] || (tenses[x.t] = {}), who = t[words] || (t[words] = []);
-        if (who.indexOf(names[p]) === -1) who.push(names[p]);
+        if (who.indexOf(x.p) === -1) who.push(x.p);
     });
     return TENSES.filter(function(t) { return tenses[t]; }).map(function(t) {
         return '<div class="pin-mean"><small>' + pinAcc(tenseNamesFullMap[t]) + '</small><br>' +
-            Object.keys(tenses[t]).map(function(w) { return '<i>' + escapeHtml(tenses[t][w].join(', ') + ' ' + w) + '</i>'; }).join(' · ') + '</div>';
+            Object.keys(tenses[t]).map(function(w) { return '<i>' + escapeHtml(pinWho(tenses[t][w]) + ' ' + w) + '</i>'; }).join(' · ') + '</div>';
     }).join('');
 }
 function pinTap(p) {
@@ -1579,20 +1586,47 @@ function pinStartHtml() {
         '<div class="pin-card"><strong>' + (pinLength() ? pinLength() + ' questions' : 'No end: stop when you like') + '</strong><br>From Options: ' +
         nv + (nv === 1 ? ' verb' : ' verbs') + ' · ' + nt + (nt === 1 ? ' tense' : ' tenses') + '<br><small>' +
         (pinData.opts.tricky ? 'Tricky forms only: giveaways are left out' : 'All forms, including giveaways') + (playMode ? '<br>Play Mode: results are not saved' : '') + '</small></div>' +
-        pinBtn('Start ▶', 'pinStart(null)', 'pin-main') + '<h3>Pain Points</h3>';
-    var any = false;
+        pinBtn('Start ▶', 'pinStart(null)', 'pin-main');
+    var count = pinWeakList().length;
+    return h + (count ? pinBtn('Weak spots (' + count + ')', "pinShow('weak')", 'pin-wide')
+        : '<p>No weak spots yet. Endings you miss will be collected here.</p>');
+}
+function pinWeakList() {
+    var out = [];
     [['read','Reading'], ['listen','Listening']].forEach(function(m) {
         var d = pinData[m[0]];
         Object.keys(d).filter(function(e) { return pinWeak(m[0], e); })
-            .sort(function(a, b) { return d[b].miss / d[b].seen - d[a].miss / d[a].seen; }).slice(0, 6).forEach(function(e) {
-                any = true;
-                h += pinBtn('<strong>' + pinAcc(e.replace(/^compound: (.*) …$/, 'Compound with “$1”')) + '</strong><span>' + m[1] + ' · missed ' + d[e].miss + ' of ' + d[e].seen + '</span>',
-                    "pinStart({mode:'" + m[0] + "',ending:'" + e + "'})", 'pin-pain');
-            });
+            .sort(function(a, b) { return d[b].miss / d[b].seen - d[a].miss / d[a].seen; })
+            .forEach(function(e) { out.push({ mode: m[0], label: m[1], ending: e, r: d[e] }); });
     });
-    return h + (any ? '<small>Tap one to practise just that ending.</small>' + pinBtn('Drill all my weak endings', "pinStart('weak')", 'pin-wide')
-        : '<p>None yet. Endings you miss will appear here.</p>');
+    return out;
 }
+// plain name for an ending, with a real example from the deck
+function pinLabel(ending) {
+    var found = null;
+    masterVerbDictionary.some(function(v) {
+        found = pinForms(v).filter(function(x) { return pinEnding(x.f) === ending; })[0];
+        return !!found;
+    });
+    var eg = found ? ' (' + withPronoun(found.p, found.f) + ')' : '';
+    var c = ending.match(/^compound: (.*) …$/);
+    if (!c) return (ending.charAt(0) === '-' ? 'Endings in ' + ending : '“' + ending + '”') + eg;
+    var tense = found ? tenseNamesFullMap[found.t] : 'Past';
+    return tense + ' with “' + c[1] + '”' + eg;
+}
+function pinWeakHtml() {
+    var list = pinWeakList(), h = (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        pinBtn('← Back', "pinShow('start')", 'pin-wide') + '<h3>Weak spots</h3>';
+    if (!list.length) return h + '<p>No weak spots yet. Endings you miss will be collected here.</p>';
+    h += '<p><small>Tap one to practise just that ending. It leaves the list after 5 right in a row.</small></p>' +
+        pinBtn('Drill all my weak spots', "pinStart('weak')", 'pin-main') + '<div style="height:0.8rem"></div>';
+    list.forEach(function(w) {
+        h += pinBtn('<strong>' + pinAcc(pinLabel(w.ending)) + '</strong><span>' + w.label + ' · missed ' + w.r.miss + ' of ' + w.r.seen + '</span>',
+            "pinStart({mode:'" + w.mode + "',ending:'" + w.ending + "'})", 'pin-pain');
+    });
+    return h;
+}
+function pinShow(screen) { pinScreen = screen; pinMsg = ''; pinDraw(); pinEl('pin-screen').scrollTop = 0; }
 function pinDrillHtml() {
     var n = pinLength(), listening = pinQ.mode === 'listen' && !pinDone;
     var h = '<div class="pin-row"><small>Question ' + pinAsked + (n ? ' of ' + n : '') + '</small><small style="text-align:right">' + pinRight + ' correct</small></div>' +
@@ -1608,10 +1642,10 @@ function pinDrillHtml() {
                 (pinDone ? '<small>' + pinAcc(pinFormFor(p)) + ' 🔊</small>' : '') + '</button>';
         }).join('') + '</div><div class="pin-row">' +
         (pinDone ? pinBtn('← Undo', 'pinUndo()') + pinBtn(n && pinAsked >= n ? 'Finish' : 'Next', 'pinGo()', 'pin-main') : pinBtn('Check', 'pinGo()', 'pin-main')) +
-        '</div>' + pinBtn('End round and see Pain Points', 'pinFinish()', 'pin-wide');
+        '</div>' + pinBtn('End round and see weak spots', "pinFinish('weak')", 'pin-wide');
     return h;
 }
-function pinDraw() { pinEl('pin-body').innerHTML = pinScreen === 'start' ? pinStartHtml() : pinDrillHtml(); }
+function pinDraw() { pinEl('pin-body').innerHTML = pinScreen === 'start' ? pinStartHtml() : pinScreen === 'weak' ? pinWeakHtml() : pinDrillHtml(); }
 function pinOpen() { pinEl('pin-screen').style.display = 'block'; pinScreen = 'start'; pinMsg = ''; pinDraw(); pinEl('pin-screen').scrollTop = 0; }
 function pinClose() { pinEl('pin-screen').style.display = 'none'; if (window.speechSynthesis) window.speechSynthesis.cancel(); }
 function pinLoad(d) {
@@ -1621,6 +1655,7 @@ function pinLoad(d) {
 var pinX = 0, pinY = 0;
 function pinSwipe(dx, dy) {
     if (Math.abs(dx) <= 70 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (pinScreen === 'weak') { if (dx < 0) pinShow('start'); return; }
     if (dx > 0) pinGo();
     else if (pinScreen === 'drill') { if (pinDone) pinUndo(); else { pinSel = {}; pinDraw(); } }
 }
