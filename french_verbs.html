@@ -463,7 +463,7 @@
 
                 <div class="guide-subsection">Pin the pronoun</div>
                 <p>Open it from Options. Choose Reading, Listening or Mixed and a round of 10 (the default), 20 or Endless, using the verbs and tenses ticked in Options. Tap every pronoun that fits, then Check. The answer shows the English for each tense that fits, and tapping any pronoun reads it with its verb form. Swipe right to start, check and move on; swipe left to undo.</p>
-                <p><strong>Tricky only</strong> skips giveaways. With <strong>Strict é / è</strong> off, a near-twin such as <em>parlais</em> beside <em>parlez</em> is neither required nor wrong. <strong>Weak spots</strong> are endings you have missed and not yet got right five times running; open them from the button under Start and tap one to practise it (swipe left to go back). Scores are separate for reading and listening, and your piles are not touched.</p>
+                <p><strong>Tricky only</strong> keeps forms that sound like other forms, so some have just one right pronoun (<em>parles</em> sounds like <em>parle</em>). With <strong>Strict é / è</strong> off, a near-twin such as <em>parlais</em> beside <em>parlez</em> is neither required nor wrong. <strong>Weak spots</strong> are endings you have missed and not yet got right five times running; open them from the button under Start and tap one to practise it (swipe left to go back). Scores are separate for reading and listening, and your piles are not touched.</p>
 
                 <div class="guide-subsection">Regular verbs only</div>
                 <p>This switch keeps just <em>parler, donner, écouter, finir, choisir, attendre, vendre, entendre</em> and <em>répondre</em>. Unticking Spelling-change removes <em>manger, appeler, acheter, préférer</em> and <em>recevoir</em>.</p>
@@ -537,7 +537,7 @@
 
                 <div class="guide-section-header">Final Note</div>
                 <p>This deck covers the indicative core: présent, passé composé, imparfait, plus-que-parfait, futur simple, conditionnel — for the 35 highest-value verbs, including all the major irregular patterns. Master these and every other French verb is just a variation you can learn from a table.</p>
-                <p><strong>Complete the deck</strong> — all 1,470 cards known, nothing pending, nothing pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
+                <p><strong>Complete the deck</strong> — all 1,470 cards known, with nothing Active, Pending or Pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
             </div>
 
             <div id="guide-conj-content" style="display: none;">
@@ -744,7 +744,7 @@
           meaning: "to listen to",
           english: { base: "listen", third: "listens", past: "listened", enPP: "listened" },
           forms: { pres: { je: "j'écoute", tu: "écoutes", il: "écoute", on: "écoute", nous: "écoutons", vous: "écoutez", ils: "écoutent" }, pc: { je: "j'ai écouté", tu: "as écouté", il: "a écouté", on: "a écouté", nous: "avons écouté", vous: "avez écouté", ils: "ont écouté" }, impf: { je: "j'écoutais", tu: "écoutais", il: "écoutait", on: "écoutait", nous: "écoutions", vous: "écoutiez", ils: "écoutaient" }, pqp: { je: "j'avais écouté", tu: "avais écouté", il: "avait écouté", on: "avait écouté", nous: "avions écouté", vous: "aviez écouté", ils: "avaient écouté" }, fut: { je: "j'écouterai", tu: "écouteras", il: "écoutera", on: "écoutera", nous: "écouterons", vous: "écouterez", ils: "écouteront" }, cond: { je: "j'écouterais", tu: "écouterais", il: "écouterait", on: "écouterait", nous: "écouterions", vous: "écouteriez", ils: "écouteraient" } },
-          typeEndingOk: false },
+          typeEndingOk: true },
         { verb: "Manger", groups: ["er", "ortho"], participle: "mangé", auxiliary: "avoir",
           meaning: "to eat",
           english: { base: "eat", third: "eats", past: "ate", enPP: "eaten" },
@@ -1068,8 +1068,9 @@
         else if (p === 'ils') { add('ils', 's'); add('elles', 'es'); }
         else if (p === 'je' || p === 'tu') add(p, fem ? 'e' : '');
         else if (p === 'nous') add(p, fem ? 'es' : 's');
+        // "on" is shown as singular (on est allé); plural and feminine agreement is still accepted
         else {
-            var order = fem ? ['es', 's', 'e', ''] : ['s', 'es', '', 'e'];
+            var order = p === 'on' ? ['', 'e', 's', 'es'] : fem ? ['es', 's', 'e', ''] : ['s', 'es', '', 'e'];
             order.forEach(function(e) { add(p, e); });
         }
         return list;
@@ -1445,7 +1446,7 @@ function pinMake(item, all, f, p, mode) {
 function pinWeak(mode, ending) { var r = pinData[mode][ending]; return !!r && r.miss > 0 && r.run < 5; }
 function pinEl(id) { return document.getElementById(id); }
 var pinScreen = 'start', pinFilter = null, pinAsked = 0, pinMsg = '', pinSnap = null, pinResult = '';
-function pinAcc(s) { return escapeHtml(s).replace(/[àâäçéèêëîïôöûùü]/g, '<span class="acc">$&</span>'); }
+function pinAcc(s) { return escapeHtml(s).replace(/[àâäçéèêëîïôöùûüÿœæÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒÆ]/g, '<span class="acc">$&</span>'); }
 function pinVerbs() {
     var sel = pinEl('verb-isolate-selector'), only = sel ? sel.value : 'all';
     return masterVerbDictionary.filter(function(v) { return only !== 'all' ? v.verb === only : verbMatchesFilter(v); });
@@ -1490,7 +1491,7 @@ function pinStart(filter) {
     }
     pinPool = build(pinData.opts.tricky);
     if (!pinPool.length && filter) pinPool = build(false);
-    if (!pinPool.length) { pinMsg = 'Nothing to drill with the verbs and tenses ticked in Options.'; pinDraw(); return; }
+    if (!pinPool.length) { pinMsg = pinData.opts.tricky && build(false).length ? 'No tricky forms in the verbs and tenses ticked. Switch off “Tricky only” to drill them all.' : 'Nothing to drill with the verbs and tenses ticked in Options.'; pinDraw(); return; }
     pinRight = pinTotal = pinAsked = 0; pinQ = null; pinScreen = 'drill'; pinNext();
 }
 function pinLength() { return pinData.opts.len === 'endless' ? 0 : Number(pinData.opts.len); }
@@ -1551,7 +1552,7 @@ function pinGo() {
     var wrong = picked.filter(function(p) { return pinQ.need.indexOf(p) === -1 && pinQ.extra.indexOf(p) === -1; });
     var ok = !wrong.length && pinQ.need.every(function(p) { return pinSel[p]; });
     var old = pinData[pinQ.mode][pinQ.ending];
-    pinSnap = { row: old ? Object.assign({}, old) : null, right: pinRight, total: pinTotal, saved: !playMode };
+    pinSnap = { sel: Object.assign({}, pinSel), row: old ? Object.assign({}, old) : null, right: pinRight, total: pinTotal, saved: !playMode };
     pinDone = true; pinTotal++; if (ok) pinRight++;
     if (!playMode) {
         var r = pinData[pinQ.mode][pinQ.ending] || (pinData[pinQ.mode][pinQ.ending] = { seen: 0, miss: 0, run: 0 });
@@ -1560,6 +1561,8 @@ function pinGo() {
     }
     var h = '<strong style="color:var(--' + (ok ? 'success' : 'warning') + ')">' + (ok ? 'Correct!' : 'Not quite.') + '</strong>';
     wrong.forEach(function(p) { var f = pinFormFor(p); if (f) h += '<br>For <strong>' + p + '</strong> it would be <strong>' + pinAcc(withPronoun(p, f)) + '</strong>'; });
+    var missed = pinQ.need.filter(function(p) { return !pinSel[p]; });
+    if (missed.length) h += '<br>You missed: <strong>' + missed.join(', ') + '</strong>';
     if (pinQ.extra.length) h += '<br><small>é / è near-twin, also allowed: ' + pinQ.extra.join(', ') + '</small>';
     pinResult = h; pinDraw();
 }
@@ -1569,7 +1572,7 @@ function pinUndo() {
         if (pinSnap.row) pinData[pinQ.mode][pinQ.ending] = pinSnap.row; else delete pinData[pinQ.mode][pinQ.ending];
         saveState();
     }
-    pinRight = pinSnap.right; pinTotal = pinSnap.total; pinSnap = null; pinDone = false; pinSel = {}; pinResult = ''; pinDraw();
+    pinRight = pinSnap.right; pinTotal = pinSnap.total; pinSel = pinSnap.sel; pinSnap = null; pinDone = false; pinResult = ''; pinDraw();
 }
 function pinSet(key, value) { pinData.opts[key] = value; pinMsg = ''; saveState(); pinDraw(); }
 function pinBtn(label, js, cls) { return '<button type="button" class="' + (cls || '') + '" onclick="' + js + '">' + label + '</button>'; }
@@ -1646,7 +1649,7 @@ function pinDrillHtml() {
     return h;
 }
 function pinDraw() { pinEl('pin-body').innerHTML = pinScreen === 'start' ? pinStartHtml() : pinScreen === 'weak' ? pinWeakHtml() : pinDrillHtml(); }
-function pinOpen() { pinEl('pin-screen').style.display = 'block'; pinScreen = 'start'; pinMsg = ''; pinDraw(); pinEl('pin-screen').scrollTop = 0; }
+function pinOpen() { document.getElementById('user-input').blur(); pinEl('pin-screen').style.display = 'block'; pinScreen = 'start'; pinMsg = ''; pinDraw(); pinEl('pin-screen').scrollTop = 0; }
 function pinClose() { pinEl('pin-screen').style.display = 'none'; if (window.speechSynthesis) window.speechSynthesis.cancel(); }
 function pinLoad(d) {
     pinData = { opts: { round: 'read', tricky: true, strict: false, len: '10' }, read: {}, listen: {} };
@@ -2561,6 +2564,9 @@ window.addEventListener('keydown', function(e) { var s = pinEl('pin-screen'); if
         var html = subjectLabelsFullMap[currentClockObj.pronoun] + " • " + tenseNamesFullMap[currentClockObj.tense] + " • " + currentClockObj.verb + " (" + currentClockObj.meaning + ")";
         if (gloss) html += "<br><span style='color:var(--text-main); font-style:italic;'>\"" + gloss + "\"</span> <span style='color:var(--text-muted); font-size:0.85rem;'>— " + aspect + "</span>";
         if (currentClockObj.tense === 'pc' || currentClockObj.tense === 'pqp') html += "<br><span style='color:var(--text-muted); font-size:0.8rem;'>" + currentClockObj.auxiliary + " + past participle (" + currentClockObj.participle + ")</span>";
+        var valid = [];
+        answerChoices(currentClockObj).forEach(function(c) { var w = withPronoun(c.pronoun, c.bare); if (w !== fullWord && valid.indexOf(w) === -1) valid.push(w); });
+        if (valid.length) html += "<br><span style='font-size:0.85rem;'>Also correct: " + valid.join(", ") + "</span>";
         var others = soundAlikes(currentClockObj);
         if (others.length > 0) html += "<br><span style='color:var(--warning); font-size:0.85rem;'>👂 Sounds the same: " + others.join(' • ') + "</span>";
         subDisplay.innerHTML = html;
