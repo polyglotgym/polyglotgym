@@ -3249,7 +3249,8 @@ var d={},on=false;try{d=JSON.parse(localStorage.getItem('rus_verbs_display'))||d
 #pin-screen .pc{min-height:3.3rem;padding:.2rem;text-align:center;display:flex;flex-direction:column;justify-content:center}
 #pin-screen .pc.pl{background:#12303a}#pin-screen .pc.gap{margin-top:.6rem}
 #pin-screen .pc small{font-size:.7rem;color:#a8a2b5}#pin-screen .pc div{font-size:.95rem}
-#pin-screen .pc.sel{border:5px double var(--accent)}#pin-screen .pc.fit{border-color:var(--success)}#pin-screen .pc.bad{border-color:var(--warning)}
+#pin-screen .pc.sel{border:3px solid var(--accent)}#pin-screen .pc.pl.sel{border-width:5px;border-style:double}
+#pin-screen .pc.fit{border-color:var(--success)}#pin-screen .pc.bad{border-color:var(--warning)}#pin-screen .pc.miss{border:3px solid var(--error)}#pin-screen .pc.ntr{border-color:var(--text-muted)}
 #pin-screen .pinst .stm{position:relative}
 #pin-screen .pinst .stm::after{content:"";position:absolute;left:52%;top:.08em;width:.07em;height:.24em;border-radius:1em;background:currentColor;transform:rotate(38deg)}
 </style>
@@ -3330,7 +3331,7 @@ function pinHtml(){var h=pinMsg?'<div class="card"><strong>'+pinMsg+'</strong></
  h+='<div class="row"><small>Question '+pinAsked+(len?' of '+len:'')+'</small><small style="text-align:right">'+pinRight+' correct</small></div><div class="card"><div class="big">'+(Q.mode==='listen'&&!pinDone?'🔊 Listen':pinW(Q.base,Q.s,show))+'</div><div style="color:var(--accent)">'+Q.base+' <small>('+it.meaning+')</small></div>'+(Q.mode==='listen'?pinBtn('Play again 🔊','pinSpeak()'):'')+'</div>';
  if(pinDone)h+='<div style="text-align:center">'+pinResult+'<br><small>Tap any case to hear it.</small></div>';
  h+='<div class="grid">'+PIN_CELLS.map(function(x,i){var c='pc'+(x.n==='pl'?' pl':'')+(i>5&&i<9?' gap':'')+(pinSel[x.id]?' sel':'');
-  if(pinDone){if(pinOn([x.id]).length&&(Q.need.indexOf(x.id)>-1||(pinSel[x.id]&&Q.alt.indexOf(x.id)>-1)))c+=' fit';else if(pinSel[x.id]&&Q.need.concat(Q.alt,Q.near).indexOf(x.id)<0)c+=' bad'}
+  if(pinDone){var a=pinOn(Q.alt),altOk=a.length&&a.every(function(k){return pinSel[k]});if(pinOn([x.id]).length&&(Q.need.indexOf(x.id)>-1||(pinSel[x.id]&&Q.alt.indexOf(x.id)>-1)))c+=pinSel[x.id]?' fit':altOk?'':' miss';else if(pinSel[x.id])c+=Q.need.concat(Q.alt,Q.near).indexOf(x.id)<0?' bad':' ntr'}
   return'<div role="button" tabindex="0" aria-pressed="'+!!pinSel[x.id]+'" class="'+c+'" onclick="pinTap(\''+x.id+'\')">'+x.name.split(' ')[0]+'<small>'+(x.n==='sg'?'sing.':'plural')+'</small>'+(pinDone?'<div>'+pinW(Q.base,pinStressed(Q.base,i),1)+' 🔊</div>':'')+'</div>'}).join('')+'</div>';
  h+=pinDone?'<div class="row">'+pinBtn('← Undo','pinUndo()')+pinBtn(len&&pinAsked>=len?'Finish':'Next','pinGo()','main')+'</div>':pinBtn('Check','pinGo()','main wide');
  return h+pinBtn('End round and see weak spots',"pinFinish('weak')",'wide')}
