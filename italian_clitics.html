@@ -3033,7 +3033,12 @@ if (currentCard.traps.indexOf("modal-placement") !== -1) trapLabels.push("dual-p
     };
 </script>
 <style>
-#pin-screen{display:none;position:fixed;inset:0;z-index:1000;overflow-y:auto;background:var(--bg-color);color:var(--text-main);padding:.6rem}
+#pin-screen{display:none;flex-direction:column;position:fixed;inset:0;z-index:1000;background:var(--bg-color);color:var(--text-main)}
+#pin-scroll{flex:1;min-height:0;overflow-y:auto;padding:.6rem}
+#pin-foot{position:relative;border-top:1px solid var(--border);padding:0 .6rem env(safe-area-inset-bottom,0px)}
+#pin-foot:empty{display:none}
+#pin-screen #pin-more{position:absolute;bottom:calc(100% + .4rem);left:50%;transform:translateX(-50%);width:2.4rem;height:2.4rem;padding:0;border-radius:50%;border-color:var(--accent)}
+#pin-screen button:disabled{opacity:.4}
 #pin-screen .wrap{max-width:26rem;margin:0 auto}
 #pin-screen button{font:inherit;color:var(--text-main);background:var(--card-bg);border:2px solid var(--border);border-radius:.6rem;padding:.55rem;cursor:pointer}
 #pin-screen .row,#pin-screen .opts{display:grid;gap:.4rem;margin:.5rem 0;grid-auto-flow:column;grid-auto-columns:1fr}
@@ -3048,7 +3053,7 @@ if (currentCard.traps.indexOf("modal-placement") !== -1) trapLabels.push("dual-p
 #pin-screen th{font-size:.7rem;font-weight:400}#pin-screen tbody th{text-align:right}
 #pin-screen td button{width:100%;height:2.6rem;padding:0}#pin-screen td[rowspan] button{height:5.45rem}
 </style>
-<div id="pin-screen"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><strong>📌 Pin the pronoun</strong><button type="button" onclick="pinClose()" aria-label="Close">✕</button></div><div id="pin-body"></div></div></div>
+<div id="pin-screen"><div id="pin-scroll" onscroll="pinArrow()"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><strong>📌 Pin the pronoun</strong><button type="button" onclick="pinClose()" aria-label="Close">✕</button></div><div id="pin-body"></div></div></div><div id="pin-foot"></div></div>
 <script>
 var PIN_WHY={A:['Direct objects','lo, la, li, le go before the verb and match what they replace.'],
 B:['mi, ti, ci, vi','mi, ti, ci, vi go before the verb. Depending on the verb they are direct (me) or indirect (to me).'],
@@ -3165,6 +3170,10 @@ glieli|d6 i2 i3 i6|Glieli porto.
 gliele|d7 i2 i3 i6|Gliele mostro.`.split('\n').map(function(l){var p=l.split('|');return{m:'grid',it:p[0],a:p[1].split(' '),ex:p[2].split(';'),p:p[0]}});
 var PIN_DECK={build:PIN_BUILD,mean:PIN_MEAN,grid:PIN_GRID},PIN_NAME={build:'Build',mean:'Meaning',grid:'Grid'};
 var PIN_ROWS=['me','you','him / it (m)','her / it (f) / you (formal)','us','you all','them (m)','them (f)'];
+var PIN_CELL={d:[['mi','Mi vedi?'],['ti','Ti chiamo.'],['lo','Lo conosco.'],['la','La conosco.'],['ci','Ci aiutano.'],['vi','Vi aspetto.'],['li','Li vedo.'],['le','Le compro.']],
+i:[['mi','Mi scrivi?'],['ti','Ti mando un messaggio.'],['gli','Gli scrivo.'],['le','Le scrivo.'],['ci','Ci dicono tutto.'],['vi','Vi porto il conto.'],['gli','Gli ho detto di sì.']],
+p:[['me','È per me.'],['te','Vengo con te.'],['lui','Lavoro con lui.'],['lei','È per lei.'],['noi','Resta con noi.'],['voi','Parlo di voi.'],['loro','Usciamo con loro.']]};
+function pinCellInfo(k){return PIN_CELL[k.charAt(0)][+k.charAt(1)]}
 var pinData,pinScreen='start',pinQ=null,pinSel=[],pinDone=false,pinPool=[],pinUsed=[],pinAsked=0,pinRight=0,pinTotal=0,pinOpts=[],pinSnap=null,pinMsg='';
 function pinLoad(d){pinData=d&&d.stats?d:{round:'build',len:'10',stats:{}}}
 (function(){var d=null;try{d=JSON.parse(localStorage.getItem('ita_clitics_state')).pin}catch(e){}pinLoad(d)})();
@@ -3188,13 +3197,13 @@ function pinNext(){var n=+pinData.len;if(n&&pinAsked>=n){pinFinish();return}
  var w=pool.map(function(q){return(pinWeak(pinKey(q))?3:1)*(q.m==='grid'&&q.a.length===1&&q.a[0][0]==='p'?.3:1)}),r=Math.random()*w.reduce(function(a,b){return a+b},0),i=0;
  while(i<pool.length-1&&(r-=w[i])>0)i++;
  pinQ=pool[i];pinUsed.push(pinQ);pinAsked++;pinReset()}
-function pinReset(){pinSel=[];pinDone=false;pinSnap=null;pinOpts=pinQ.o?pinShuffle(pinQ.o):[];pinDraw();pinEl('pin-screen').scrollTop=0;if(pinQ.m==='mean'&&autoSpeakSetting)pinHear()}
+function pinReset(){pinSel=[];pinDone=false;pinSnap=null;pinOpts=pinQ.o?pinShuffle(pinQ.o):[];pinDraw();pinEl('pin-scroll').scrollTop=0;if(pinQ.m==='mean'&&autoSpeakSetting)pinHear()}
 function pinOk(){return pinQ.m==='build'?pinJoin(pinSel)===pinJoin(pinQ.a):pinSel.length===pinQ.a.length&&pinQ.a.every(function(x){return pinSel.indexOf(x)>-1})}
 function pinCheck(){if(pinDone||!pinSel.length)return;var k=pinKey(pinQ),ok=pinOk(),old=pinData.stats[k];
  pinSnap={k:k,row:old?{seen:old.seen,miss:old.miss,run:old.run}:null,right:pinRight,total:pinTotal,saved:!playMode};
  pinDone=true;pinTotal++;if(ok)pinRight++;
  if(!playMode){var r=old||(pinData.stats[k]={seen:0,miss:0,run:0});r.seen++;if(ok)r.run++;else{r.miss++;r.run=0}saveState()}
- pinDraw();if(pinQ.m==='build'&&autoSpeakSetting)pinHear()}
+ pinDraw();if(pinQ.m==='grid'){pinEl('pin-scroll').scrollTop=0;pinArrow()}if(pinQ.m==='build'&&autoSpeakSetting)pinHear()}
 function pinUndo(){if(!pinDone){pinSel=[];pinDraw();return}
  if(pinSnap.saved){if(pinSnap.row)pinData.stats[pinSnap.k]=pinSnap.row;else delete pinData.stats[pinSnap.k];saveState()}
  pinRight=pinSnap.right;pinTotal=pinSnap.total;pinSnap=null;pinDone=false;pinSel=[];pinDraw()}
@@ -3202,14 +3211,32 @@ function pinTap(n){if(pinDone)return;
  if(pinQ.m==='build'){pinSel.push(pinOpts[n]);if(pinSel.length<pinQ.a.length)pinDraw();else pinCheck();return}
  var v=pinQ.m==='grid'?n:pinOpts[n],i=pinSel.indexOf(v);if(i<0)pinSel.push(v);else pinSel.splice(i,1);pinDraw()}
 function pinMark(v){var s=pinSel.indexOf(v)>-1,r=pinQ.a.indexOf(v)>-1;return!pinDone?(s?'on':''):r?(s?'hit':'miss'):s?'bad':''}
-function pinFinish(){pinMsg=pinTotal?'Round over: '+pinRight+' of '+pinTotal+' correct.':'';pinScreen='end';pinDraw();pinEl('pin-screen').scrollTop=0}
-function pinShow(s){pinScreen=s;pinMsg='';pinDraw();pinEl('pin-screen').scrollTop=0}
+function pinFinish(){pinMsg=pinTotal?'Round over: '+pinRight+' of '+pinTotal+' correct.':'';pinScreen='end';pinDraw();pinEl('pin-scroll').scrollTop=0}
+function pinShow(s){pinScreen=s;pinMsg='';pinDraw();pinEl('pin-scroll').scrollTop=0}
 function pinSet(k,v){pinData[k]=v;saveState();pinDraw()}
 function pinBtn(l,js,c,x){return'<button type="button" class="'+(c||'')+'" onclick="'+js+'"'+(x||'')+'>'+l+'</button>'}
 function pinSeg(k,list){return'<div class="row">'+list.map(function(x){return pinBtn(x[1],"pinSet('"+k+"','"+x[0]+"')",pinData[k]===x[0]?'on':'')}).join('')+'</div>'}
 function pinWeakHtml(){var keys=pinWeakKeys();if(!keys.length)return'<p>No weak spots yet.</p>';
  return'<h3>Weak spots</h3>'+pinBtn('Drill all my weak spots',"pinStart('')")+keys.map(function(k){var p=k.split('|'),r=pinData.stats[k];return'<div class="row">'+pinBtn(PIN_NAME[p[0]]+': '+(p[0]==='build'?PIN_WHY[p[1]][0]:p[1])+'<br><small>missed '+r.miss+' of '+r.seen+'</small>',"pinStart('"+k+"')")+'</div>'}).join('')}
-function pinCell(y,x){if(x!=='d'&&y===7)return'';var k=x+y;return'<td'+(x!=='d'&&y===6?' rowspan="2"':'')+'>'+pinBtn('',"pinTap('"+k+"')",pinMark(k),' aria-label="'+(x!=='d'&&y===6?'them':PIN_ROWS[y])+', '+{d:'direct',i:'indirect',p:'after preposition'}[x]+'"')+'</td>'}
+function pinRel(k){return pinQ.a.indexOf(k)>-1||pinSel.indexOf(k)>-1}
+function pinTable(){
+ // after checking, keep only the rows that have an answer or a tap in them
+ var merged=pinRel('i6')||pinRel('p6'),show=PIN_ROWS.map(function(r,y){if(!pinDone)return true;if(y===6)return pinRel('d6')||merged;if(y===7)return pinRel('d7');return pinRel('d'+y)||pinRel('i'+y)||pinRel('p'+y)});
+ var span=show[6]&&show[7];
+ var body=PIN_ROWS.map(function(r,y){if(!show[y])return'';if(y===6&&!span&&!pinRel('d6'))r='them';
+  return'<tr><th>'+r+'</th>'+['d','i','p'].map(function(x){
+   if(x!=='d'&&y===7)return span?'':'<td></td>';
+   var k=x+y,m=pinMark(k),label=(x!=='d'&&y===6?'them':PIN_ROWS[y])+', '+{d:'direct',i:'indirect',p:'after preposition'}[x];
+   return'<td'+(x!=='d'&&y===6&&span?' rowspan="2"':'')+'>'+pinBtn(m==='bad'?pinCellInfo(k)[0]:'',"pinTap('"+k+"')",m,' aria-label="'+label+'"')+'</td>'}).join('')+'</tr>'}).join('');
+ return'<table><colgroup><col style="width:30%"><col><col><col></colgroup><thead><tr><th></th><th>Direct</th><th>Indirect</th><th>After prep</th></tr></thead><tbody>'+body+'</tbody></table>'}
+function pinFixes(){var wrong=pinSel.filter(function(k){return pinQ.a.indexOf(k)<0});
+ return wrong.map(function(k){var c=pinCellInfo(k),note='';
+  if(k==='i3'&&pinQ.it==='gli')note='gli can mean “to her” only inside glie-, as in glielo.';
+  if((k==='d6'&&pinQ.it==='le')||(k==='d7'&&pinQ.it==='li'))note='li is masculine or mixed; le is feminine.';
+  return'<div class="row">'+pinBtn('<strong>'+c[0]+'</strong>: '+c[1]+' 🔊',"pinSay('"+c[1]+"')")+'</div>'+(note?'<small>'+note+'</small>':'')}).join('')}
+var pinBar='';
+function pinArrow(){var e=pinEl('pin-scroll'),m=pinEl('pin-more');if(m)m.style.display=e.scrollHeight-e.scrollTop-e.clientHeight>8?'block':'none'}
+window.addEventListener('resize',pinArrow);
 function pinHtml(){
  if(pinScreen==='start')return'<h3>Round</h3>'+pinSeg('round',[['build','Build'],['mean','Meaning'],['grid','Grid']])+'<h3>Length</h3>'+pinSeg('len',[['10','10'],['20','20'],['0','Endless']])+(playMode?'<p>Play Mode: results are not saved.</p>':'')+'<div class="row">'+pinBtn('Start ▶','pinStart()','main')+'</div>'+pinWeakHtml();
  if(pinScreen==='end')return'<div class="card"><strong>'+(pinMsg||'Round ended.')+'</strong></div><div class="row">'+pinBtn('Back to start',"pinShow('start')",'main')+'</div>'+pinWeakHtml();
@@ -3217,16 +3244,17 @@ function pinHtml(){
  if(q.m==='build'){var got=pinJoin(pinSel);
   h+='<div class="card">'+q.en+'<div class="big">'+(pinDone?pinFill(q,pinJoin(q.a)):pinSel.length?pinFill(q,got+' …'):q.it)+'</div>'+(pinDone?'<small>Your answer: '+got+'</small>':'')+'</div><div class="opts">'+pinOpts.map(function(o,n){return pinBtn(o,'pinTap('+n+')',pinDone?(q.a.indexOf(o)>-1?(pinSel.indexOf(o)>-1?'hit':'miss'):pinSel.indexOf(o)>-1?'bad':''):pinSel.indexOf(o)>-1?'on':'')}).join('')+'</div>'}
  else if(q.m==='mean')h+='<div class="card"><div class="big">'+q.it+'</div>'+q.en+'<br>'+pinBtn('🔊','pinHear()','',' aria-label="Listen"')+'</div><div class="opts">'+pinOpts.map(function(o,n){return pinBtn(o,'pinTap('+n+')',pinMark(o))}).join('')+'</div>';
- else h+='<div class="card"><div class="big">'+q.it+'</div></div><table><colgroup><col style="width:30%"><col><col><col></colgroup><thead><tr><th></th><th>Direct</th><th>Indirect</th><th>After prep</th></tr></thead><tbody>'+PIN_ROWS.map(function(r,y){return'<tr><th>'+r+'</th>'+['d','i','p'].map(function(x){return pinCell(y,x)}).join('')+'</tr>'}).join('')+'</tbody></table>';
+ else h+='<div class="card"><div class="big">'+q.it+'</div></div>'+pinTable();
  if(pinDone){var ok=pinOk(),why=q.m==='build'?PIN_WHY[q.p][1]:q.why||'';
-  h+='<div class="card"><strong style="color:var(--'+(ok?'success':'warning')+')">'+(ok?'Correct!':'Not quite.')+'</strong>'+(why?'<br>'+why:'')+(q.ex?q.ex.map(function(e,n){return'<div class="row">'+pinBtn(e+(e==='Ho parlato loro.'?' <small>(formal)</small>':'')+' 🔊','pinSay(pinQ.ex['+n+'])')+'</div>'}).join(''):'<br>'+pinBtn('🔊 Listen','pinHear()'))+'</div><div class="row">'+pinBtn('← Undo','pinUndo()')+pinBtn(+pinData.len&&pinAsked>=+pinData.len?'Finish':'Next','pinNext()','main')+'</div>'}
- else if(q.m!=='build')h+='<div class="row">'+pinBtn('Check','pinCheck()','main')+'</div>';
- else if(pinSel.length)h+='<div class="row">'+pinBtn('← Clear','pinUndo()')+'</div>';
+  h+='<div class="card"><strong style="color:var(--'+(ok?'success':'warning')+')">'+(ok?'Correct!':'Not quite.')+'</strong>'+(why?'<br>'+why:'')+(q.m==='grid'?pinFixes():'')+(q.ex?q.ex.map(function(e,n){return'<div class="row">'+pinBtn(e+(e==='Ho parlato loro.'?' <small>(formal)</small>':'')+' 🔊','pinSay(pinQ.ex['+n+'])')+'</div>'}).join(''):'<br>'+pinBtn('🔊 Listen','pinHear()'))+'</div>';pinBar=pinBtn('← Undo','pinUndo()')+pinBtn(+pinData.len&&pinAsked>=+pinData.len?'Finish':'Next','pinNext()','main')}
+ else if(q.m!=='build')pinBar=pinBtn('Check','pinCheck()','main');
+ else pinBar=pinBtn('← Clear','pinUndo()','',pinSel.length?'':' disabled');
  return h+'<div class="row">'+pinBtn('End round','pinFinish()')+'</div>'}
-function pinDraw(){pinEl('pin-body').innerHTML=pinHtml()}
-function pinOpen(){window.speechSynthesis.cancel();pinEl('user-input').blur();pinEl('pin-screen').style.display='block';pinShow('start')}
+function pinDraw(){pinBar='';pinEl('pin-body').innerHTML=pinHtml();
+ pinEl('pin-foot').innerHTML=pinBar?'<button type="button" id="pin-more" aria-label="Scroll down" onclick="pinEl(\'pin-scroll\').scrollBy({top:200,behavior:\'smooth\'})">▼</button><div class="wrap"><div class="row">'+pinBar+'</div></div>':'';pinArrow()}
+function pinOpen(){window.speechSynthesis.cancel();pinEl('user-input').blur();pinEl('pin-screen').style.display='flex';pinShow('start')}
 function pinClose(){pinEl('pin-screen').style.display='none';window.speechSynthesis.cancel();pinScreen='start'}
-window.addEventListener('keydown',function(e){if(pinEl('pin-screen').style.display==='block'){e.stopImmediatePropagation();if(e.key==='Escape')pinClose()}},true);
+window.addEventListener('keydown',function(e){if(pinEl('pin-screen').style.display==='flex'){e.stopImmediatePropagation();if(e.key==='Escape')pinClose()}},true);
 var pinX=0,pinY=0;
 pinEl('pin-screen').addEventListener('touchstart',function(e){e.stopPropagation();pinX=e.changedTouches[0].screenX;pinY=e.changedTouches[0].screenY},{passive:true});
 pinEl('pin-screen').addEventListener('touchend',function(e){e.stopPropagation();var dx=e.changedTouches[0].screenX-pinX,dy=e.changedTouches[0].screenY-pinY;
