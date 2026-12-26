@@ -311,6 +311,7 @@
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
     <div class="settings-drawer" id="settings-drawer">
+<button onclick="pinOpen()" style="width:100%;margin-bottom:0.5rem;padding:0.6rem;border-radius:0.5rem;border:1px solid var(--accent);background:none;color:var(--text-main);font-weight:bold;cursor:pointer;">📌 Pin the pronoun</button>
 
         <div class="settings-section-header">Deck Content</div>
 
@@ -557,7 +558,9 @@
                 <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode), <strong>Ctrl+Z</strong> to undo the last answer. Swipes and Ctrl+Z work only on the Drills screen.</p>
                 <p><strong>Swipes.</strong> Swipe right to check your answer, reveal it, or move on to the next card (on the start screen it starts the session). Swipe left to undo the last answer, or to mark a card incorrect in self-assess mode. While the typing box is active, a right swipe does nothing and a left swipe clears the box.</p>
 
-                <div class="guide-section-header">Completion</div>
+                <div class="guide-subsection">Pin the pronoun</div>
+<p>Open it from Options. <strong>Build</strong>: fill the gap (pairs take two taps). <strong>Meaning</strong>: tap every ending that works, then Check. <strong>Grid</strong>: tap every role the word can have. Green is correct, amber missed, red wrong. Swipe right to check or move on, left to undo. <strong>Weak spots</strong> stay until right five times running. It uses its own cards, whatever is ticked in Options.</p>
+<div class="guide-section-header">Completion</div>
                 <p><strong>Complete the deck</strong> — all 180 cards known, nothing pending, nothing pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
                 <div class="guide-subsection">Accents, colour, Undo and backup</div>
                 <p><strong>Accent handling.</strong> Every answer in this deck is written without accents, because Italian does not mark accents on clitic-attached forms. <em>Lenient</em> (the default) forgives a stray typed accent — <em>dà</em>, <em>dì</em> or <em>dàllo</em> pass for <em>da</em>, <em>di</em> and <em>dallo</em>. <em>Strict</em> counts a typed accent as wrong. Lenient never lets through a wrong consonant, missing doubling or wrong placement.</p>
@@ -1528,6 +1531,7 @@
                 cardUniverseTotal: masterDeck.length,
                 mistakes: mistakeLog,
                 cardHistory: cardHistory,
+            pin: pinData,
                 purpleAccents: purpleAccents
             };
             localStorage.setItem('ita_clitics_state', JSON.stringify(state));
@@ -1770,7 +1774,7 @@ if (currentCard.traps.indexOf("modal-placement") !== -1) labels.push("dual-place
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
         try { localStorage.removeItem('ita_clitics_state'); } catch (e) {}
         totalCorrect = 0; totalQuestions = 0; currentStreak = 0;
-        mistakeLog = []; knownCards = {}; cardHistory = {}; purpleAccents = true; applyPurple();
+        mistakeLog = []; knownCards = {}; cardHistory = {}; purpleAccents = true; applyPurple(); pinLoad(null);
         reviewTab = "pending"; guideTab = "user";
         knownMode = "adaptive"; playMode = false; autoPinThreshold = 3;
         pinnedInRotation = true;
@@ -3027,6 +3031,208 @@ if (currentCard.traps.indexOf("modal-placement") !== -1) trapLabels.push("dual-p
         updatePlayModePill();
         updateAutoPinHint();
     };
+</script>
+<style>
+#pin-screen{display:none;position:fixed;inset:0;z-index:1000;overflow-y:auto;background:var(--bg-color);color:var(--text-main);padding:.6rem}
+#pin-screen .wrap{max-width:26rem;margin:0 auto}
+#pin-screen button{font:inherit;color:var(--text-main);background:var(--card-bg);border:2px solid var(--border);border-radius:.6rem;padding:.55rem;cursor:pointer}
+#pin-screen .row,#pin-screen .opts{display:grid;gap:.4rem;margin:.5rem 0;grid-auto-flow:column;grid-auto-columns:1fr}
+#pin-screen .opts{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+#pin-screen .on,#pin-screen .main{background:var(--accent);border-color:var(--accent);color:#071a0f;font-weight:700}
+#pin-screen .card{background:var(--card-bg);border-radius:.9rem;padding:.7rem;text-align:center;margin:.5rem 0}
+#pin-screen .big{font-size:1.6rem;font-weight:700}
+#pin-screen .hit{background:var(--success);border-color:var(--success);color:#071a0f}
+#pin-screen .miss{background:var(--warning);border-color:var(--warning);color:#071a0f}
+#pin-screen .bad{background:var(--error);border-color:var(--error);color:#fff}
+#pin-screen table{width:100%;table-layout:fixed;border-spacing:.25rem}
+#pin-screen th{font-size:.7rem;font-weight:400}#pin-screen tbody th{text-align:right}
+#pin-screen td button{width:100%;height:2.6rem;padding:0}#pin-screen td[rowspan] button{height:5.45rem}
+</style>
+<div id="pin-screen"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><strong>📌 Pin the pronoun</strong><button type="button" onclick="pinClose()" aria-label="Close">✕</button></div><div id="pin-body"></div></div></div>
+<script>
+var PIN_WHY={A:['Direct objects','lo, la, li, le go before the verb and match what they replace.'],
+B:['mi, ti, ci, vi','mi, ti, ci, vi go before the verb. Depending on the verb they are direct (me) or indirect (to me).'],
+C:['Formal “you”','Formal singular “you” is La (direct) or Le (to you), for men and women.'],
+D:['gli and le','“To him” is gli, “to her” is le. In everyday Italian gli also means “to them” (formal: loro).'],
+E:['After a preposition','After a preposition use me, te, lui, lei, noi, voi, loro.'],
+F:['Reflexives','Reflexives are mi, ti, si, ci, vi, si. With plural subjects they can also mean “each other”.'],
+G:['sé','After a preposition, sé means himself, herself, themselves or oneself.'],
+H:['andarsene','andarsene (to leave): me ne, te ne, se ne, ce ne, ve ne.'],
+I:['Two pronouns','Before lo, la, li, le and ne, the words mi, ti, si, ci, vi become me, te, se, ce, ve, and they come first.'],
+K:['glie-','gli and le + lo, la, li, le become one word: glielo, gliela, glieli, gliele. glie- never stands alone.'],
+L:['ne','ne = of it, of them, about it or them. It is also used with quantities.'],
+M:['ci','ci = there, or replaces “a” + a thing (credo ai fantasmi → ci credo).']};
+var PIN_BUILD=`I know him.|___ conosco.|lo|lo gli la le|A
+I know her.|___ conosco.|la|la le lo lei|A
+The keys? I can’t find them.|Le chiavi? Non ___ trovo.|le|le li la gli|A
+The books? I’ve already read them.|I libri? ___ ho già letti.|li|li le lo gli|A
+Will you call me tonight?|___ chiami stasera?|mi|mi me io si|B
+I’ll wait for you outside.|___ aspetto fuori.|ti|ti te tu si|B
+They often help us.|___ aiutano spesso.|ci|ci noi ne si|B
+I can hear you all.|___ sento.|vi|vi voi si li|B
+Thank you, doctor. (formal: I thank you)|Dottore, ___ ringrazio.|La|La Le Lo Ti|C
+I’m writing to her.|___ scrivo.|le|le la gli lei|D
+I’m lending him the car.|___ presto la macchina.|gli|gli lo le lui|D
+Madam, may I offer you a coffee?|Signora, ___ offro un caffè?|Le|Le La Ti Gli|C
+I’ll send you a message.|___ mando un messaggio.|ti|ti te tu si|B
+I told them to wait.|___ ho detto di aspettare.|gli|gli li le lo|D
+This present is for me.|Questo regalo è per ___.|me|me mi io mio|E
+I’m coming with you.|Vengo con ___.|te|te ti tu tuo|E
+I work with him.|Lavoro con ___.|lui|lui lo gli egli|E
+This is for her.|Questo è per ___.|lei|lei la le ella|E
+Stay with us.|Resta con ___.|noi|noi ci ne nostro|E
+We’re going out with them.|Usciamo con ___.|loro|loro li gli le|E
+I’m talking about you all.|Parlo di ___.|voi|voi vi loro vostro|E
+I’m washing my hands.|___ lavo le mani.|mi|mi me io si|F
+Are you enjoying yourself?|___ diverti?|ti|ti te si vi|F
+Marco gets up early.|Marco ___ alza presto.|si|si se lo gli|F
+We’ll see each other tomorrow.|___ vediamo domani.|ci|ci noi ne si|F
+Are you all feeling well?|___ sentite bene?|vi|vi voi si ci|F
+The children are getting ready.|I bambini ___ preparano.|si|si li se gli|F
+He only thinks of himself.|Pensa solo a ___.|sé|sé si se lui|G
+I’m leaving.|___ vado.|me ne|me mi ne lo|H
+Are you leaving already?|___ vai già?|te ne|te ti ne lo|H
+He’s leaving.|___ va.|se ne|se si ne lo|H
+We’re leaving.|___ andiamo.|ce ne|ce ci ne lo|H
+Are you all leaving?|___ andate?|ve ne|ve vi ne lo|H
+She remembers it well.|___ ricorda bene.|se lo|se si lo le|I
+My hands? I’m washing them.|Le mani? ___ lavo.|me le|me mi le li|I
+The jacket? Are you putting it on?|La giacca? ___ metti?|te la|te ti la lo|I
+Will you give it (the book) to me?|___ dai?|me lo|me mi lo la|I
+The photo? I’ll send it to you.|La foto? ___ mando.|te la|te ti la lo|I
+The truth? They always tell it to us.|La verità? ___ dicono sempre.|ce la|ce ci la lo|I
+The wine? I’ll bring it to you all.|Il vino? ___ porto.|ve lo|ve vi lo la|I
+The passport? I’ll give it to him.|Il passaporto? ___ do.|glie lo|glie gli lo la|K
+The key? I’ll leave it for her.|La chiave? ___ lascio.|glie la|glie le la lo|K
+The flowers? I’m bringing them to her.|I fiori? ___ porto.|glie li|glie le li lo|K
+The photos? I’ll show them to them.|Le foto? ___ mostro.|glie le|glie loro le li|K
+Biscuits? I’ll take two.|I biscotti? ___ prendo due.|ne|ne li ci le|L
+Rome? I often go there.|Roma? ___ vado spesso.|ci|ci ne la gli|M
+The film? Yes, let’s talk about it.|Il film? Sì, ___ parliamo.|ne|ne ci lo gli|L
+There are lots of them.|___ sono tanti.|ce ne|ce ci ne li|I
+Bread? I’ll give you some.|Il pane? ___ do un po’.|te ne|te ti ne lo|I
+Ghosts? I don’t believe in them.|Ai fantasmi? Non ___ credo.|ci|ci ne li lo|M`.split('\n').map(function(l){var p=l.split('|');return{m:'build',en:p[0],it:p[1],a:p[2].split(' '),o:p[3].split(' '),p:p[4]}});
+var PIN_MEAN=`Le scrivo.|I write…|to her;to you (formal);them (the letters)|to him;to them|Le = to her or to you (formal). le = them (feminine).|le
+Gli parlo.|I speak…|to him;to them|to her;to you (formal)|gli = to him, or to them in everyday Italian.|gli
+La conosco.|I know…|her;it;you (formal)|him;them|La = her, it (feminine) or formal you.|la
+Lo sento.|I hear…|him;it|her;to him|lo = him or it (masculine).|lo
+Li vedo.|I see…|them (male or mixed group)|them (all female);to them;him|li = them, masculine or mixed.|li
+Ti porto un caffè.|I’m bringing a coffee…|to you;for you|to me;to him|ti = to or for you.|ti
+Ci scrivono.|They write…|to us|to each other;about us;to you all|ci = to us. “To each other” would be si scrivono.|ci
+Vi vedete?|Do you all see…|each other;yourselves|them;us|vi can be each other or yourselves.|vi
+Si lavano.|They wash…|themselves;each other|them;him|si can be themselves or each other.|si
+Si alza presto.|Who gets up early?|he;she;you (formal)|they;I|A singular verb: he, she or formal you.|si
+Ne parliamo.|We’ll talk…|about it;about them;about him or her|there;to them|ne = about something or someone.|ne
+Ne ho due.|I have two…|of them|there;for him;of us|ne = of them.|ne
+Ci penso.|I’ll…|think about it;take care of it|talk about it;think of some|ci penso: I’ll think about it, or see to it.|ci
+Glielo do.|I give it…|to him;to her;to you (formal);to them|to us|glie- covers him, her, formal you and them.|glielo
+Me ne vado.|I’m…|leaving|going to get some;bringing it|andarsene means to leave.|me ne
+Se lo compra.|Buys it… for whom?|for himself;for herself;for yourself (formal)|for another man;for them|se = for oneself.|se lo
+Te li mando.|I’ll send…|them to you|them to you all;it to you;you to them|te = to you, li = them.|te li
+Ce ne sono.|This means…|there are some|we’re leaving;they’re ours|ce ne sono = there are some.|ce ne
+Lo fa per sé.|He does it…|for himself|for another man;by chance|sé refers back to the subject.|sé
+Le piace.|Who likes it?|she;you (formal)|he;they|Le piace = it pleases her, or you (formal).|le`.split('\n').map(function(l){var p=l.split('|'),r=p[2].split(';');return{m:'mean',it:p[0],en:p[1],a:r,o:r.concat(p[3].split(';')),why:p[4],p:p[5]}});
+// cells: d=direct i=indirect p=after prep; rows 0 me,1 you,2 him,3 her,4 us,5 you all,6 them m,7 them f
+var PIN_GRID=`mi|d0 i0|Mi vedi?;Mi scrivi?
+ti|d1 i1|Ti chiamo.;Ti mando un messaggio.
+ci|d4 i4|Ci aiutano.;Ci dicono tutto.
+vi|d5 i5|Vi aspetto.;Vi porto il conto.
+lo|d2|Lo conosco.
+la|d3|La conosco.;La ringrazio, dottore.
+li|d6|Li vedo.
+le|d7 i3|Le compro.;Le scrivo.
+gli|i2 i6|Gli scrivo.;Gli ho detto di sì.
+me|p0|È per me.
+te|p1|Vengo con te.
+lui|p2|Lavoro con lui.
+lei|p3|È per lei.
+noi|p4|Resta con noi.
+voi|p5|Parlo di voi.
+loro|p6 i6|Usciamo con loro.;Ho parlato loro.
+me lo|i0 d2|Me lo dai?
+me la|i0 d3|Me la presti?
+me li|i0 d6|Me li porti?
+te lo|i1 d2|Te lo dico.
+te li|i1 d6|Te li mando.
+te le|i1 d7|Te le regalo.
+ce lo|i4 d2|Ce lo spiegano.
+ce la|i4 d3|Ce la mostrano.
+ve lo|i5 d2|Ve lo prometto.
+ve li|i5 d6|Ve li presento.
+glielo|d2 i2 i3 i6|Glielo spiego.
+gliela|d3 i2 i3 i6|Gliela lascio.
+glieli|d6 i2 i3 i6|Glieli porto.
+gliele|d7 i2 i3 i6|Gliele mostro.`.split('\n').map(function(l){var p=l.split('|');return{m:'grid',it:p[0],a:p[1].split(' '),ex:p[2].split(';'),p:p[0]}});
+var PIN_DECK={build:PIN_BUILD,mean:PIN_MEAN,grid:PIN_GRID},PIN_NAME={build:'Build',mean:'Meaning',grid:'Grid'};
+var PIN_ROWS=['me','you','him / it (m)','her / it (f) / you (formal)','us','you all','them (m)','them (f)'];
+var pinData,pinScreen='start',pinQ=null,pinSel=[],pinDone=false,pinPool=[],pinUsed=[],pinAsked=0,pinRight=0,pinTotal=0,pinOpts=[],pinSnap=null,pinMsg='';
+function pinLoad(d){pinData=d&&d.stats?d:{round:'build',len:'10',stats:{}}}
+(function(){var d=null;try{d=JSON.parse(localStorage.getItem('ita_clitics_state')).pin}catch(e){}pinLoad(d)})();
+function pinEl(id){return document.getElementById(id)}
+function pinSay(t){var u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=.85;speakNow(u)}
+function pinJoin(a){return a.join(a[0]==='glie'?'':' ')}
+function pinFill(q,w){var s=q.it.replace('___',function(){return w});return s.charAt(0).toUpperCase()+s.slice(1)}
+function pinHear(){pinSay(pinQ.m==='build'?pinFill(pinQ,pinJoin(pinQ.a)):pinQ.it)}
+function pinShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pinKey(q){return q.m+'|'+q.p}
+function pinWeak(k){var r=pinData.stats[k];return!!r&&r.miss>0&&r.run<5}
+function pinWeakKeys(){return Object.keys(pinData.stats).filter(pinWeak)}
+function pinStart(f){var all=PIN_BUILD.concat(PIN_MEAN,PIN_GRID);
+ pinPool=f===undefined?PIN_DECK[pinData.round]:all.filter(function(q){return f===''?pinWeak(pinKey(q)):pinKey(q)===f});
+ if(!pinPool.length){pinShow('start');return}
+ pinUsed=[];pinAsked=pinRight=pinTotal=0;pinQ=null;pinScreen='drill';pinNext()}
+function pinNext(){var n=+pinData.len;if(n&&pinAsked>=n){pinFinish();return}
+ var pool=pinPool.filter(function(q){return pinUsed.indexOf(q)<0});
+ if(!pool.length){pinUsed=[];pool=pinPool.filter(function(q){return q!==pinQ||pinPool.length<2})}
+ // weak points come up more often; the single after-preposition grid cards less often
+ var w=pool.map(function(q){return(pinWeak(pinKey(q))?3:1)*(q.m==='grid'&&q.a.length===1&&q.a[0][0]==='p'?.3:1)}),r=Math.random()*w.reduce(function(a,b){return a+b},0),i=0;
+ while(i<pool.length-1&&(r-=w[i])>0)i++;
+ pinQ=pool[i];pinUsed.push(pinQ);pinAsked++;pinReset()}
+function pinReset(){pinSel=[];pinDone=false;pinSnap=null;pinOpts=pinQ.o?pinShuffle(pinQ.o):[];pinDraw();pinEl('pin-screen').scrollTop=0;if(pinQ.m==='mean'&&autoSpeakSetting)pinHear()}
+function pinOk(){return pinQ.m==='build'?pinJoin(pinSel)===pinJoin(pinQ.a):pinSel.length===pinQ.a.length&&pinQ.a.every(function(x){return pinSel.indexOf(x)>-1})}
+function pinCheck(){if(pinDone||!pinSel.length)return;var k=pinKey(pinQ),ok=pinOk(),old=pinData.stats[k];
+ pinSnap={k:k,row:old?{seen:old.seen,miss:old.miss,run:old.run}:null,right:pinRight,total:pinTotal,saved:!playMode};
+ pinDone=true;pinTotal++;if(ok)pinRight++;
+ if(!playMode){var r=old||(pinData.stats[k]={seen:0,miss:0,run:0});r.seen++;if(ok)r.run++;else{r.miss++;r.run=0}saveState()}
+ pinDraw();if(pinQ.m==='build'&&autoSpeakSetting)pinHear()}
+function pinUndo(){if(!pinDone){pinSel=[];pinDraw();return}
+ if(pinSnap.saved){if(pinSnap.row)pinData.stats[pinSnap.k]=pinSnap.row;else delete pinData.stats[pinSnap.k];saveState()}
+ pinRight=pinSnap.right;pinTotal=pinSnap.total;pinSnap=null;pinDone=false;pinSel=[];pinDraw()}
+function pinTap(n){if(pinDone)return;
+ if(pinQ.m==='build'){pinSel.push(pinOpts[n]);if(pinSel.length<pinQ.a.length)pinDraw();else pinCheck();return}
+ var v=pinQ.m==='grid'?n:pinOpts[n],i=pinSel.indexOf(v);if(i<0)pinSel.push(v);else pinSel.splice(i,1);pinDraw()}
+function pinMark(v){var s=pinSel.indexOf(v)>-1,r=pinQ.a.indexOf(v)>-1;return!pinDone?(s?'on':''):r?(s?'hit':'miss'):s?'bad':''}
+function pinFinish(){pinMsg=pinTotal?'Round over: '+pinRight+' of '+pinTotal+' correct.':'';pinScreen='end';pinDraw();pinEl('pin-screen').scrollTop=0}
+function pinShow(s){pinScreen=s;pinMsg='';pinDraw();pinEl('pin-screen').scrollTop=0}
+function pinSet(k,v){pinData[k]=v;saveState();pinDraw()}
+function pinBtn(l,js,c,x){return'<button type="button" class="'+(c||'')+'" onclick="'+js+'"'+(x||'')+'>'+l+'</button>'}
+function pinSeg(k,list){return'<div class="row">'+list.map(function(x){return pinBtn(x[1],"pinSet('"+k+"','"+x[0]+"')",pinData[k]===x[0]?'on':'')}).join('')+'</div>'}
+function pinWeakHtml(){var keys=pinWeakKeys();if(!keys.length)return'<p>No weak spots yet.</p>';
+ return'<h3>Weak spots</h3>'+pinBtn('Drill all my weak spots',"pinStart('')")+keys.map(function(k){var p=k.split('|'),r=pinData.stats[k];return'<div class="row">'+pinBtn(PIN_NAME[p[0]]+': '+(p[0]==='build'?PIN_WHY[p[1]][0]:p[1])+'<br><small>missed '+r.miss+' of '+r.seen+'</small>',"pinStart('"+k+"')")+'</div>'}).join('')}
+function pinCell(y,x){if(x!=='d'&&y===7)return'';var k=x+y;return'<td'+(x!=='d'&&y===6?' rowspan="2"':'')+'>'+pinBtn('',"pinTap('"+k+"')",pinMark(k),' aria-label="'+(x!=='d'&&y===6?'them':PIN_ROWS[y])+', '+{d:'direct',i:'indirect',p:'after preposition'}[x]+'"')+'</td>'}
+function pinHtml(){
+ if(pinScreen==='start')return'<h3>Round</h3>'+pinSeg('round',[['build','Build'],['mean','Meaning'],['grid','Grid']])+'<h3>Length</h3>'+pinSeg('len',[['10','10'],['20','20'],['0','Endless']])+(playMode?'<p>Play Mode: results are not saved.</p>':'')+'<div class="row">'+pinBtn('Start ▶','pinStart()','main')+'</div>'+pinWeakHtml();
+ if(pinScreen==='end')return'<div class="card"><strong>'+(pinMsg||'Round ended.')+'</strong></div><div class="row">'+pinBtn('Back to start',"pinShow('start')",'main')+'</div>'+pinWeakHtml();
+ var q=pinQ,h='<div style="display:flex;justify-content:space-between"><small>Question '+pinAsked+(+pinData.len?' of '+pinData.len:'')+'</small><small>'+pinRight+' correct</small></div>';
+ if(q.m==='build'){var got=pinJoin(pinSel);
+  h+='<div class="card">'+q.en+'<div class="big">'+(pinDone?pinFill(q,pinJoin(q.a)):pinSel.length?pinFill(q,got+' …'):q.it)+'</div>'+(pinDone?'<small>Your answer: '+got+'</small>':'')+'</div><div class="opts">'+pinOpts.map(function(o,n){return pinBtn(o,'pinTap('+n+')',pinDone?(q.a.indexOf(o)>-1?(pinSel.indexOf(o)>-1?'hit':'miss'):pinSel.indexOf(o)>-1?'bad':''):pinSel.indexOf(o)>-1?'on':'')}).join('')+'</div>'}
+ else if(q.m==='mean')h+='<div class="card"><div class="big">'+q.it+'</div>'+q.en+'<br>'+pinBtn('🔊','pinHear()','',' aria-label="Listen"')+'</div><div class="opts">'+pinOpts.map(function(o,n){return pinBtn(o,'pinTap('+n+')',pinMark(o))}).join('')+'</div>';
+ else h+='<div class="card"><div class="big">'+q.it+'</div></div><table><colgroup><col style="width:30%"><col><col><col></colgroup><thead><tr><th></th><th>Direct</th><th>Indirect</th><th>After prep</th></tr></thead><tbody>'+PIN_ROWS.map(function(r,y){return'<tr><th>'+r+'</th>'+['d','i','p'].map(function(x){return pinCell(y,x)}).join('')+'</tr>'}).join('')+'</tbody></table>';
+ if(pinDone){var ok=pinOk(),why=q.m==='build'?PIN_WHY[q.p][1]:q.why||'';
+  h+='<div class="card"><strong style="color:var(--'+(ok?'success':'warning')+')">'+(ok?'Correct!':'Not quite.')+'</strong>'+(why?'<br>'+why:'')+(q.ex?q.ex.map(function(e,n){return'<div class="row">'+pinBtn(e+(e==='Ho parlato loro.'?' <small>(formal)</small>':'')+' 🔊','pinSay(pinQ.ex['+n+'])')+'</div>'}).join(''):'<br>'+pinBtn('🔊 Listen','pinHear()'))+'</div><div class="row">'+pinBtn('← Undo','pinUndo()')+pinBtn(+pinData.len&&pinAsked>=+pinData.len?'Finish':'Next','pinNext()','main')+'</div>'}
+ else if(q.m!=='build')h+='<div class="row">'+pinBtn('Check','pinCheck()','main')+'</div>';
+ else if(pinSel.length)h+='<div class="row">'+pinBtn('← Clear','pinUndo()')+'</div>';
+ return h+'<div class="row">'+pinBtn('End round','pinFinish()')+'</div>'}
+function pinDraw(){pinEl('pin-body').innerHTML=pinHtml()}
+function pinOpen(){window.speechSynthesis.cancel();pinEl('user-input').blur();pinEl('pin-screen').style.display='block';pinShow('start')}
+function pinClose(){pinEl('pin-screen').style.display='none';window.speechSynthesis.cancel();pinScreen='start'}
+window.addEventListener('keydown',function(e){if(pinEl('pin-screen').style.display==='block'){e.stopImmediatePropagation();if(e.key==='Escape')pinClose()}},true);
+var pinX=0,pinY=0;
+pinEl('pin-screen').addEventListener('touchstart',function(e){e.stopPropagation();pinX=e.changedTouches[0].screenX;pinY=e.changedTouches[0].screenY},{passive:true});
+pinEl('pin-screen').addEventListener('touchend',function(e){e.stopPropagation();var dx=e.changedTouches[0].screenX-pinX,dy=e.changedTouches[0].screenY-pinY;
+ if(Math.abs(dx)<=70||Math.abs(dx)<=Math.abs(dy))return;
+ if(dx>0){if(pinScreen==='start')pinStart();else if(pinScreen==='drill'){if(pinDone)pinNext();else if(pinQ.m!=='build')pinCheck()}}
+ else if(pinScreen==='drill')pinUndo()},{passive:true});
 </script>
 <!-- polyglot-copyright -->
 <footer style="text-align:center; margin:1rem auto 0 auto; padding:1rem 20px 0 20px;
