@@ -312,6 +312,7 @@
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
     <div class="settings-drawer" id="settings-drawer">
+<button onclick="pinOpen()" style="width:100%;margin-bottom:0.5rem;padding:0.6rem;border-radius:0.5rem;border:1px solid var(--accent);background:none;color:var(--text-main);font-weight:bold;cursor:pointer;">📌 Pronoun Drills</button>
 
         <div class="settings-section-header">Deck Content</div>
 
@@ -342,7 +343,7 @@
             <option value="20">20 cards</option>
             <option value="30">30 cards</option>
             <option value="50">50 cards</option>
-            <option value="9999" id="deck-size-full-option">All selected cards (180)</option>
+            <option value="9999" id="deck-size-full-option">All selected cards (234)</option>
         </select>
 
         <div class="settings-section-header">Display</div><div class="row-grid"><label class="row-label selected" id="lbl-opt-purple"><input type="checkbox" id="chk-opt-purple" checked onchange="updatePurple()">Colour accented letters</label></div>
@@ -566,7 +567,7 @@
 
                 <div class="guide-section-header">What's not covered</div>
                 <ul>
-                    <li><strong>Reflexive verbs as objects</strong> (<em>lavar-se</em>) — separate skill</li>
+                    <li><strong>Reflexive verbs as objects</strong> (<em>lavar-se</em>) — not in the main deck; Pronoun Drills include them</li>
                     <li><strong>Se impersonal / passive</strong> (<em>vende-se</em>) — different grammar</li>
                     <li><strong>Possessives</strong> (<em>vosso/vossa</em>) — not clitics</li>
                     <li><strong>Inflected infinitive with clitics</strong> — reference only</li>
@@ -584,7 +585,9 @@
 
                 <div class="guide-section-header">Hotkeys</div>
                 <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode), <strong>Ctrl+Z</strong> to undo the last answer.</p>
-            <div class="guide-section-header">Completion</div>
+            <div class="guide-subsection">Pronoun Drills</div>
+<p>Open it from Options. <strong>Build</strong>: fill the gap. <strong>Meaning</strong>: tap every ending that works, then Check. <strong>Grid</strong>: tap every role the word can have. Green is correct, amber missed, red wrong.</p>
+<div class="guide-section-header">Completion</div>
                 <p><strong>Complete the deck</strong> — all 234 cards known, nothing pending, nothing pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
             <div style="color: var(--accent); font-weight: bold; font-size: 1.05rem; margin: 1.5rem 0 0.5rem;">Coloured accents, Undo and backup</div><p>Accented letters (including ã, õ and ç) are coloured in questions, answers and Reviews: purple in white text, white in coloured text (switch off in Options). Undo fully reverses an answer. Save backup and Restore backup in Options keep a copy of your progress. Full Sweep favours cards you have missed.</p>
 <div class="guide-subsection">Swipes</div><p>On the drill screen, swipe right to check, reveal or move on (on the start screen it starts the session). Swipe left to undo, or to mark yourself wrong in self-assess. While the typing box is active, a right swipe does nothing and a left swipe clears the box.</p>
@@ -749,7 +752,7 @@
     };
 
     // ============================================================
-    // DECK CONSTRUCTION — 180 cards
+    // DECK CONSTRUCTION — 234 cards
     // ============================================================
     var masterDeck = [];
 
@@ -943,7 +946,7 @@
         ["fut", "cond"].forEach(function(t) {
             ["o", "a", "lhe"].forEach(function(p) {
                 var answer = v[t][p];
-                if (p === "lhe" && v.verb === "ter") return;
+                if (p === "lhe" && v.verb === "ter") return; // ter-lhe-ei: valid but rare, left out of the cards on purpose
                 var label = (p === "lhe") ? (v.verb === "comprar" ? "for him/her" : "to him/her") : DIRECT_PRON_LABELS[p];
                 var tenseEng = (t === "fut") ? "will" : "would";
                 var traps = (p === "lhe") ? ["mesoclisis"] : ["mesoclisis", "allomorph"];
@@ -1534,11 +1537,10 @@
                 guideTab: guideTab,
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
-                // #4 — fixed full-deck size, not filter-dependent
-                cardUniverseTotal: masterDeck.length,
                 mistakes: mistakeLog,
                 cardHistory: cardHistory,
-                purpleAccents: purpleAccents
+                purpleAccents: purpleAccents,
+                pin: window.pinData || (function(){ try { return JSON.parse(localStorage.getItem('por_clitics_state')).pin; } catch (e) {} })()
             };
             localStorage.setItem('por_clitics_state', JSON.stringify(state));
         } catch (e) {}
@@ -1639,7 +1641,6 @@
                 document.getElementById('chk-opt-detailed-traps').checked = detailedTrapHints;
                 document.getElementById('lbl-opt-detailed-traps').classList.toggle('selected', detailedTrapHints);
             }
-            if (state.knownCards) knownCards = state.knownCards;
             if (state.verbIsolate) {
                 var isolateSel = document.getElementById('verb-isolate-selector');
                 if (isolateSel) isolateSel.value = state.verbIsolate;
@@ -1777,7 +1778,7 @@
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
         try { localStorage.removeItem('por_clitics_state'); } catch (e) {}
         totalCorrect = 0; totalQuestions = 0; currentStreak = 0;
-        mistakeLog = []; knownCards = {}; cardHistory = {}; purpleAccents = true; applyPurple();
+        mistakeLog = []; knownCards = {}; cardHistory = {}; purpleAccents = true; applyPurple(); if (window.pinLoad) pinLoad(null);
         reviewTab = "pending"; guideTab = "user";
         knownMode = "adaptive"; playMode = false; autoPinThreshold = 3;
         pinnedInRotation = true;
@@ -1786,7 +1787,7 @@
         productionMethod = "type";
         comprehensionMethod = "type";
         comprehensionPromptMode = "reading";
-        selectedCats = { direct: true, indirect: true, modal: true, gerund: true };
+        selectedCats = { direct: true, indirect: true, contractions: true, mesoclisis: true, modal: true };
 
         Object.keys(selectedCats).forEach(function(k) {
             document.getElementById('chk-cat-' + k).checked = true;
@@ -1825,6 +1826,7 @@
         document.getElementById('chk-opt-pinned-in-rotation').checked = true;
         document.getElementById('lbl-opt-pinned-in-rotation').classList.add('selected');
         document.getElementById('card-set-selector').value = "all";
+        document.getElementById('verb-isolate-selector').value = "all";
         document.getElementById('deck-size-selector').value = "10";
         currentQuizDirection = "production";
         document.getElementById('dir-r').classList.add('active');
@@ -2600,7 +2602,7 @@
         feedbackMessage.className = "feedback correct-box";
 
         if (isPerfect) {
-            prompt.innerHTML = "👑 ¡MAESTRÍA TOTAL! 💪";
+            prompt.innerHTML = "👑 MESTRIA TOTAL! 💪";
             prompt.style.color = "var(--success)";
             prompt.style.fontSize = "1.6rem";
             prompt.style.fontFamily = "-apple-system, sans-serif";
@@ -2634,7 +2636,7 @@
             return;
         }
 
-        prompt.innerHTML = "🎉 ¡Perfecto!";
+        prompt.innerHTML = "🎉 Perfeito!";
         prompt.style.color = "var(--success)";
         prompt.style.fontSize = "2rem";
         prompt.style.fontFamily = "-apple-system, sans-serif";
@@ -3040,6 +3042,120 @@
         updatePlayModePill();
         updateAutoPinHint();
     };
+</script>
+<style>
+#pin-screen{display:none;flex-direction:column;position:fixed;inset:0;z-index:1000;background:var(--bg-color);color:var(--text-main)}
+#pin-scroll{flex:1;min-height:0;overflow-y:auto;padding:.6rem}
+#pin-foot{position:relative;border-top:1px solid var(--border);padding:0 .6rem env(safe-area-inset-bottom,0px)}
+#pin-foot:empty{display:none}
+#pin-screen button:disabled{opacity:.4}
+#pin-screen .wrap{max-width:26rem;margin:0 auto}
+#pin-screen button{font:inherit;color:var(--text-main);background:var(--card-bg);border:2px solid var(--border);border-radius:.6rem;padding:.55rem;cursor:pointer}
+#pin-screen .row,#pin-screen .opts{display:grid;gap:.4rem;margin:.5rem 0;grid-auto-flow:column;grid-auto-columns:1fr}
+#pin-screen .opts{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+#pin-screen .on,#pin-screen .main{background:var(--accent);border-color:var(--accent);color:#071a0f;font-weight:700}
+#pin-screen .card{background:var(--card-bg);border-radius:.9rem;padding:.7rem;text-align:center;margin:.5rem 0}
+#pin-screen .big{font-size:1.6rem;font-weight:700}
+#pin-screen .hit{background:var(--success);border-color:var(--success);color:#071a0f}
+#pin-screen .miss{background:var(--warning);border-color:var(--warning);color:#071a0f}
+#pin-screen .bad{background:var(--error);border-color:var(--error);color:#fff}
+#pin-screen table{width:100%;table-layout:fixed;border-spacing:.25rem}
+#pin-screen th{font-size:.7rem;font-weight:400}#pin-screen tbody th{text-align:right}
+#pin-screen td button{width:100%;height:2.6rem;padding:0}#pin-screen td[rowspan] button{height:5.45rem}
+</style>
+<div id="pin-screen"><div id="pin-scroll"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><strong>📌 Pronoun Drills</strong><button type="button" onclick="pinClose()" aria-label="Close">✕</button></div><div id="pin-body"></div></div></div><div id="pin-foot"></div></div>
+<script>
+var PIN_WHY={"A": ["Direct o, a, os, as", "These agree in gender and number with the direct object. After an affirmative verb they normally follow with a hyphen: vejo-a, compro-os. os and as can also mean formal “you” to more than one person."], "B": ["me, te, nos, vos", "These can be direct or indirect object pronouns. te is informal singular; vos is plural; nos here is “us”, not the changed form of os."], "C": ["Formal “you”", "European formal “you” uses o/a as direct object, lhe as indirect object, and si after prepositions. It is not the same as Brazilian você placement."], "D": ["Indirect lhe, lhes", "lhe is singular indirect; lhes is plural indirect. They do not replace a direct object."], "E": ["apetecer and agradar", "Both take an indirect pronoun for the person who feels it: apetece-me, agrada-nos."], "F": ["After a preposition", "Use mim, ti, si, ele, ela, nós, vocês, eles, elas after prepositions. Do not use me, te, o, a in these slots."], "G": ["comigo, contigo, consigo, connosco, convosco", "Five forms join “with” and the pronoun into one word: comigo, contigo, consigo, connosco, convosco. Others stay separate, for example com ele, com ela and com vocês."], "H": ["Joined forms", "mo, ma, to, ta, lho, lha, no-lo, no-la and plurals combine an indirect and a direct pronoun. lho and its variants can represent lhe/lhes + o/a; no-lo and no-la represent nos + o/a. lho and its variants do not say who receives: him, her, them or formal “you”."], "I": ["Changed forms lo, la, no, na", "After a verb ending in -r, -s or -z, the ending drops and o, a, os, as become lo, la, los, las: comprá-lo, pô-la. After a nasal ending they become no, na, nos, nas: põe-no, põe-nas."], "J": ["Position", "In a plain statement the pronoun usually follows the verb: vejo-a. It moves before the verb after words such as não, que, já, sempre, também, question words, ninguém and todos."], "K": ["Reflexives and “each other”", "Reflexive pronouns are me, te, se, nos, vos. se, nos and vos can also mean “each other”; the context decides."]};
+var PIN_BUILD=[{"m": "build", "en": "I see her.", "it": "Vejo-___.", "a": ["a"], "o": ["a", "o", "as", "os"], "p": "A"}, {"m": "build", "en": "I see him.", "it": "Vejo-___.", "a": ["o"], "o": ["o", "a", "os", "as"], "p": "A"}, {"m": "build", "en": "I see them (the books).", "it": "Vejo-___.", "a": ["os"], "o": ["os", "as", "o", "a"], "p": "A"}, {"m": "build", "en": "I see them (the keys).", "it": "Vejo-___.", "a": ["as"], "o": ["as", "os", "a", "o"], "p": "A"}, {"m": "build", "en": "I buy it (the book).", "it": "Compro-___.", "a": ["o"], "o": ["o", "a", "os", "as"], "p": "A"}, {"m": "build", "en": "I buy it (the house).", "it": "Compro-___.", "a": ["a"], "o": ["a", "o", "as", "os"], "p": "A"}, {"m": "build", "en": "I buy them (the tickets).", "it": "Compro-___.", "a": ["os"], "o": ["os", "as", "o", "a"], "p": "A"}, {"m": "build", "en": "I buy them (the apples).", "it": "Compro-___.", "a": ["as"], "o": ["as", "os", "a", "o"], "p": "A"}, {"m": "build", "en": "He sees me.", "it": "Ele vê-___.", "a": ["me"], "o": ["me", "te", "nos", "vos"], "p": "B"}, {"m": "build", "en": "He sees you (informal).", "it": "Ele vê-___.", "a": ["te"], "o": ["te", "me", "nos", "vos"], "p": "B"}, {"m": "build", "en": "He sees us.", "it": "Ele vê-___.", "a": ["nos"], "o": ["nos", "me", "te", "vos"], "p": "B"}, {"m": "build", "en": "He sees you all.", "it": "Ele vê-___.", "a": ["vos"], "o": ["vos", "nos", "me", "te"], "p": "B"}, {"m": "build", "en": "They call me.", "it": "Chamam-___.", "a": ["me"], "o": ["me", "te", "nos", "vos"], "p": "B"}, {"m": "build", "en": "They call you (informal).", "it": "Chamam-___.", "a": ["te"], "o": ["te", "me", "nos", "vos"], "p": "B"}, {"m": "build", "en": "They call us.", "it": "Chamam-___.", "a": ["nos"], "o": ["nos", "me", "te", "vos"], "p": "B"}, {"m": "build", "en": "They call you all.", "it": "Chamam-___.", "a": ["vos"], "o": ["vos", "nos", "me", "te"], "p": "B"}, {"m": "build", "en": "I see you (formal, man).", "it": "Vejo-___.", "a": ["o"], "o": ["o", "a", "lhe", "si"], "p": "C"}, {"m": "build", "en": "I see you (formal, woman).", "it": "Vejo-___.", "a": ["a"], "o": ["a", "o", "lhe", "si"], "p": "C"}, {"m": "build", "en": "I give the book to you (formal, man).", "it": "Dou-___ o livro.", "a": ["lhe"], "o": ["lhe", "o", "a", "si"], "p": "C"}, {"m": "build", "en": "I give the book to you (formal, woman).", "it": "Dou-___ o livro.", "a": ["lhe"], "o": ["lhe", "o", "a", "si"], "p": "C"}, {"m": "build", "en": "This is for you (formal, man).", "it": "Isto é para ___.", "a": ["si"], "o": ["si", "o", "a", "lhe"], "p": "C"}, {"m": "build", "en": "I am thinking of you (formal, woman).", "it": "Estou a pensar em ___.", "a": ["si"], "o": ["si", "o", "a", "lhe"], "p": "C"}, {"m": "build", "en": "I give the book to him.", "it": "Dou-___ o livro.", "a": ["lhe"], "o": ["lhe", "lhes", "o", "a"], "p": "D"}, {"m": "build", "en": "I give the book to her.", "it": "Dou-___ o livro.", "a": ["lhe"], "o": ["lhe", "lhes", "o", "a"], "p": "D"}, {"m": "build", "en": "I give the book to them (the men).", "it": "Dou-___ o livro.", "a": ["lhes"], "o": ["lhes", "lhe", "o", "a"], "p": "D"}, {"m": "build", "en": "I give the book to them (the women).", "it": "Dou-___ o livro.", "a": ["lhes"], "o": ["lhes", "lhe", "o", "a"], "p": "D"}, {"m": "build", "en": "I phone him.", "it": "Telefono-___.", "a": ["lhe"], "o": ["lhe", "lhes", "o", "a"], "p": "D"}, {"m": "build", "en": "I phone them (the women).", "it": "Telefono-___.", "a": ["lhes"], "o": ["lhes", "lhe", "o", "a"], "p": "D"}, {"m": "build", "en": "I fancy the cake.", "it": "Apetece-___ o bolo.", "a": ["me"], "o": ["me", "te", "lhe", "nos"], "p": "E"}, {"m": "build", "en": "You (informal) fancy the cake.", "it": "Apetece-___ o bolo.", "a": ["te"], "o": ["te", "me", "lhe", "nos"], "p": "E"}, {"m": "build", "en": "He fancies the cake.", "it": "Apetece-___ o bolo.", "a": ["lhe"], "o": ["lhe", "me", "te", "nos"], "p": "E"}, {"m": "build", "en": "The idea pleases us.", "it": "A ideia agrada-___.", "a": ["nos"], "o": ["nos", "me", "te", "lhe"], "p": "E"}, {"m": "build", "en": "The idea pleases them (the women).", "it": "A ideia agrada-___.", "a": ["lhes"], "o": ["lhes", "nos", "me", "te"], "p": "E"}, {"m": "build", "en": "This is for me.", "it": "Isto é para ___.", "a": ["mim"], "o": ["mim", "me", "ti", "si"], "p": "F"}, {"m": "build", "en": "This is for you (informal).", "it": "Isto é para ___.", "a": ["ti"], "o": ["ti", "te", "mim", "si"], "p": "F"}, {"m": "build", "en": "This is for you (formal, man).", "it": "Isto é para ___.", "a": ["si"], "o": ["si", "o", "lhe", "ti"], "p": "F"}, {"m": "build", "en": "This is for him.", "it": "Isto é para ___.", "a": ["ele"], "o": ["ele", "o", "lhe", "si"], "p": "F"}, {"m": "build", "en": "This is for her.", "it": "Isto é para ___.", "a": ["ela"], "o": ["ela", "a", "lhe", "si"], "p": "F"}, {"m": "build", "en": "This is for us.", "it": "Isto é para ___.", "a": ["nós"], "o": ["nós", "nos", "me", "ti"], "p": "F"}, {"m": "build", "en": "This is for you all.", "it": "Isto é para ___.", "a": ["vocês"], "o": ["vocês", "vos", "nós", "eles"], "p": "F"}, {"m": "build", "en": "This is for them (the men).", "it": "Isto é para ___.", "a": ["eles"], "o": ["eles", "os", "lhes", "elas"], "p": "F"}, {"m": "build", "en": "This is for them (the women).", "it": "Isto é para ___.", "a": ["elas"], "o": ["elas", "as", "lhes", "eles"], "p": "F"}, {"m": "build", "en": "This is for you (formal, woman).", "it": "Isto é para ___.", "a": ["si"], "o": ["si", "ela", "lhe", "ti"], "p": "F"}, {"m": "build", "en": "Come with me.", "it": "Vem ___.", "a": ["comigo"], "o": ["comigo", "contigo", "consigo", "connosco"], "p": "G"}, {"m": "build", "en": "I am going with you (informal).", "it": "Vou ___.", "a": ["contigo"], "o": ["contigo", "comigo", "consigo", "convosco"], "p": "G"}, {"m": "build", "en": "He is going with you (formal, man).", "it": "Ele vai ___.", "a": ["consigo"], "o": ["consigo", "comigo", "contigo", "connosco"], "p": "G"}, {"m": "build", "en": "They are going with us.", "it": "Eles vão ___.", "a": ["connosco"], "o": ["connosco", "convosco", "comigo", "consigo"], "p": "G"}, {"m": "build", "en": "I am going with you all.", "it": "Vou ___.", "a": ["convosco"], "o": ["convosco", "connosco", "contigo", "consigo"], "p": "G"}, {"m": "build", "en": "He gives it (the book) to me.", "it": "Ele dá-___.", "a": ["mo"], "o": ["mo", "to", "lho", "ma"], "p": "H"}, {"m": "build", "en": "He gives it (the pen) to me.", "it": "Ele dá-___.", "a": ["ma"], "o": ["ma", "mo", "lha", "ta"], "p": "H"}, {"m": "build", "en": "He gives it (the book) to you (informal).", "it": "Ele dá-___.", "a": ["to"], "o": ["to", "mo", "lho", "ta"], "p": "H"}, {"m": "build", "en": "He gives it (the pen) to you (informal).", "it": "Ele dá-___.", "a": ["ta"], "o": ["ta", "to", "ma", "lha"], "p": "H"}, {"m": "build", "en": "He gives it (the book) to him.", "it": "Ele dá-___.", "a": ["lho"], "o": ["lho", "mo", "to", "lha"], "p": "H"}, {"m": "build", "en": "He gives it (the pen) to her.", "it": "Ele dá-___.", "a": ["lha"], "o": ["lha", "lho", "ma", "ta"], "p": "H"}, {"m": "build", "en": "He gives them (the books) to him.", "it": "Ele dá-___.", "a": ["lhos"], "o": ["lhos", "lhas", "lho", "lha"], "p": "H"}, {"m": "build", "en": "He gives them (the pens) to them (the women).", "it": "Ele dá-___.", "a": ["lhas"], "o": ["lhas", "lhos", "lha", "lho"], "p": "H"}, {"m": "build", "en": "He gives it (the book) to us.", "it": "Ele dá-___.", "a": ["no-lo"], "o": ["no-lo", "no-la", "mo", "lho"], "p": "H"}, {"m": "build", "en": "He gives it (the pen) to us.", "it": "Ele dá-___.", "a": ["no-la"], "o": ["no-la", "no-lo", "ma", "lha"], "p": "H"}, {"m": "build", "en": "I am going to buy it (the book).", "it": "Vou ___.", "a": ["comprá-lo"], "o": ["comprá-lo", "comprar-o", "comprá-no", "comprá-la"], "p": "I"}, {"m": "build", "en": "I am going to buy it (the house).", "it": "Vou ___.", "a": ["comprá-la"], "o": ["comprá-la", "comprar-a", "comprá-na", "comprá-lo"], "p": "I"}, {"m": "build", "en": "I am going to buy them (the books).", "it": "Vou ___.", "a": ["comprá-los"], "o": ["comprá-los", "comprar-os", "comprar-nos", "comprá-las"], "p": "I"}, {"m": "build", "en": "I am going to buy them (the apples).", "it": "Vou ___.", "a": ["comprá-las"], "o": ["comprá-las", "comprar-as", "comprar-nos", "comprá-los"], "p": "I"}, {"m": "build", "en": "I am going to put it (the book) there.", "it": "Vou ___ ali.", "a": ["pô-lo"], "o": ["pô-lo", "pôr-o", "pô-no", "pô-la"], "p": "I"}, {"m": "build", "en": "I am going to put it (the key) there.", "it": "Vou ___ ali.", "a": ["pô-la"], "o": ["pô-la", "pôr-a", "pô-na", "pô-lo"], "p": "I"}, {"m": "build", "en": "He puts them (the books) on the table.", "it": "Ele ___ na mesa.", "a": ["põe-nos"], "o": ["põe-nos", "põe-os", "põe-los", "põe-nas"], "p": "I"}, {"m": "build", "en": "She puts them (the keys) on the table.", "it": "Ela ___ na mesa.", "a": ["põe-nas"], "o": ["põe-nas", "põe-as", "põe-las", "põe-nos"], "p": "I"}, {"m": "build", "en": "He puts it (the book) on the table.", "it": "Ele ___ na mesa.", "a": ["põe-no"], "o": ["põe-no", "põe-o", "põe-lo", "põe-na"], "p": "I"}, {"m": "build", "en": "She puts it (the key) on the table.", "it": "Ela ___ na mesa.", "a": ["põe-na"], "o": ["põe-na", "põe-a", "põe-la", "põe-no"], "p": "I"}, {"m": "build", "en": "I don’t see her.", "it": "Não ___.", "a": ["a vejo"], "o": ["a vejo", "vejo-a", "o vejo", "vejo-o"], "p": "J"}, {"m": "build", "en": "I see him every day.", "it": "___ todos os dias.", "a": ["vejo-o"], "o": ["vejo-o", "o vejo", "vejo-a", "a vejo"], "p": "J"}, {"m": "build", "en": "I have already seen it (the book).", "it": "Já ___.", "a": ["o vi"], "o": ["o vi", "vi-o", "a vi", "vi-a"], "p": "J"}, {"m": "build", "en": "I always see her.", "it": "Sempre ___.", "a": ["a vejo"], "o": ["a vejo", "vejo-a", "o vejo", "vejo-o"], "p": "J"}, {"m": "build", "en": "I also see him.", "it": "Também ___.", "a": ["o vejo"], "o": ["o vejo", "vejo-o", "a vejo", "vejo-a"], "p": "J"}, {"m": "build", "en": "When do you see her?", "it": "Quando ___?", "a": ["a vês"], "o": ["a vês", "vê-la", "o vês", "vê-lo"], "p": "J"}, {"m": "build", "en": "She sees me on Mondays.", "it": "Ela ___ à segunda-feira.", "a": ["vê-me"], "o": ["vê-me", "me vê", "vê-te", "te vê"], "p": "J"}, {"m": "build", "en": "Nobody sees him.", "it": "Ninguém ___.", "a": ["o vê"], "o": ["o vê", "vê-o", "a vê", "vê-a"], "p": "J"}, {"m": "build", "en": "Everyone sees her.", "it": "Todos ___.", "a": ["a veem"], "o": ["a veem", "veem-na", "o veem", "veem-no"], "p": "J"}, {"m": "build", "en": "I know her well.", "it": "___ bem.", "a": ["conheço-a"], "o": ["conheço-a", "a conheço", "conheço-o", "o conheço"], "p": "J"}, {"m": "build", "en": "I bought it (the house) yesterday.", "it": "___ ontem.", "a": ["comprei-a"], "o": ["comprei-a", "a comprei", "comprei-o", "o comprei"], "p": "J"}, {"m": "build", "en": "I know that she sees him.", "it": "Sei que ela ___.", "a": ["o vê"], "o": ["o vê", "vê-o", "a vê", "vê-a"], "p": "J"}, {"m": "build", "en": "I get up early.", "it": "Levanto-___ cedo.", "a": ["me"], "o": ["me", "te", "se", "nos"], "p": "K"}, {"m": "build", "en": "You (informal) get up early.", "it": "Levantas-___ cedo.", "a": ["te"], "o": ["te", "me", "se", "vos"], "p": "K"}, {"m": "build", "en": "He gets up early.", "it": "Levanta-___ cedo.", "a": ["se"], "o": ["se", "me", "te", "nos"], "p": "K"}, {"m": "build", "en": "We get up early.", "it": "Levantamo-___ cedo.", "a": ["nos"], "o": ["nos", "me", "te", "vos"], "p": "K"}, {"m": "build", "en": "You all get up early.", "it": "Levantam-___ cedo.", "a": ["se"], "o": ["se", "me", "te", "nos"], "p": "K"}, {"m": "build", "en": "They see each other every day.", "it": "Veem-___ todos os dias.", "a": ["se"], "o": ["se", "me", "te", "nos"], "p": "K"}, {"m": "build", "en": "We phone each other every week.", "it": "Telefonamo-___ todas as semanas.", "a": ["nos"], "o": ["nos", "me", "te", "vos"], "p": "K"}, {"m": "build", "en": "You all help each other.", "it": "Ajudam-___.", "a": ["se"], "o": ["se", "nos", "vos", "me"], "p": "K"}];
+var PIN_MEAN=[{"m": "mean", "it": "Conheço-a.", "en": "I know…", "a": ["her", "it (the letter)", "you (formal, woman)"], "o": ["her", "it (the letter)", "you (formal, woman)", "him", "them (the men)"], "why": "a = her, it (feminine), or you (formal, woman).", "p": "a"}, {"m": "mean", "it": "Vejo-o.", "en": "I see…", "a": ["him", "it (the book)", "you (formal, man)"], "o": ["him", "it (the book)", "you (formal, man)", "her", "them (the women)"], "why": "o = him, it (masculine), or you (formal, man).", "p": "o"}, {"m": "mean", "it": "Comprei-lhe o livro.", "en": "I bought the book for…", "a": ["him", "her", "you (formal)"], "o": ["him", "her", "you (formal)", "me", "them (the men)"], "why": "lhe = to or for one person: him, her or you (formal).", "p": "lhe"}, {"m": "mean", "it": "Telefonei-lhes.", "en": "I phoned…", "a": ["them (the men)", "them (the women)", "you (formal, more than one person)"], "o": ["them (the men)", "them (the women)", "you (formal, more than one person)", "him", "you (formal, one person)"], "why": "lhes = them, or formal you to more than one person.", "p": "lhes"}, {"m": "mean", "it": "Ele deu-mo.", "en": "He gave it (the book) to…", "a": ["me"], "o": ["me", "you (informal)", "him", "us", "her"], "why": "mo = me + o.", "p": "mo"}, {"m": "mean", "it": "Ele deu-ma.", "en": "He gave it (the pen) to…", "a": ["me"], "o": ["me", "you (informal)", "him", "us", "her"], "why": "ma = me + a.", "p": "ma"}, {"m": "mean", "it": "Ele deu-to.", "en": "He gave it (the book) to…", "a": ["you (informal)"], "o": ["you (informal)", "me", "him", "us", "her"], "why": "to = te + o.", "p": "to"}, {"m": "mean", "it": "Ele deu-lho.", "en": "He gave it (the book) to…", "a": ["him", "her", "them", "you (formal)"], "o": ["him", "her", "them", "you (formal)", "me", "us"], "why": "lho does not say who: him, her, them or formal you.", "p": "lho"}, {"m": "mean", "it": "Ele deu-lha.", "en": "He gave it (the pen) to…", "a": ["him", "her", "them", "you (formal)"], "o": ["him", "her", "them", "you (formal)", "me", "us"], "why": "lha does not say who: him, her, them or formal you.", "p": "lha"}, {"m": "mean", "it": "Ele deu-no-lo.", "en": "He gave it (the book) to…", "a": ["us"], "o": ["us", "me", "you (informal)", "him", "them"], "why": "no-lo = nos + o.", "p": "no-lo"}, {"m": "mean", "it": "Ele deu-no-la.", "en": "He gave it (the pen) to…", "a": ["us"], "o": ["us", "me", "you (informal)", "him", "them"], "why": "no-la = nos + a.", "p": "no-la"}, {"m": "mean", "it": "Estou a pensar em si.", "en": "I am thinking of…", "a": ["you (formal)"], "o": ["you (formal)", "him", "her", "me", "you (informal)"], "why": "si is the formal prepositional form.", "p": "si"}, {"m": "mean", "it": "Vou consigo.", "en": "I am going with…", "a": ["you (formal)"], "o": ["you (formal)", "him", "her", "me", "you (informal)"], "why": "consigo is com + si.", "p": "consigo"}, {"m": "mean", "it": "Ele falou comigo.", "en": "He spoke with…", "a": ["me"], "o": ["me", "you (informal)", "him", "her", "us"], "why": "comigo = com + mim.", "p": "comigo"}, {"m": "mean", "it": "Ele falou contigo.", "en": "He spoke with…", "a": ["you (informal)"], "o": ["you (informal)", "me", "him", "her", "us"], "why": "contigo = com + ti.", "p": "contigo"}, {"m": "mean", "it": "Ele falou connosco.", "en": "He spoke with…", "a": ["us"], "o": ["us", "me", "you (informal)", "him", "them"], "why": "connosco = com + nós.", "p": "connosco"}, {"m": "mean", "it": "Eles veem-se.", "en": "They see…", "a": ["each other", "themselves"], "o": ["each other", "themselves", "me", "him", "her"], "why": "se can be reflexive or reciprocal here.", "p": "se"}, {"m": "mean", "it": "Ela lavou-se.", "en": "She washed…", "a": ["herself"], "o": ["herself", "me", "him", "her", "them"], "why": "se is reflexive with lavar-se.", "p": "se"}, {"m": "mean", "it": "Deram-me o livro.", "en": "They gave the book to…", "a": ["me"], "o": ["me", "you (informal)", "him", "her", "us"], "why": "me is the indirect object here.", "p": "me"}, {"m": "mean", "it": "Deram-te o livro.", "en": "They gave the book to…", "a": ["you (informal)"], "o": ["you (informal)", "me", "him", "her", "us"], "why": "te is the informal indirect object.", "p": "te"}, {"m": "mean", "it": "Deram-nos o livro.", "en": "They gave the book to…", "a": ["us"], "o": ["us", "me", "you (informal)", "him", "them"], "why": "nos here means “us”; it is not the changed form of os.", "p": "nos"}, {"m": "mean", "it": "Deram-vos o livro.", "en": "They gave the book to…", "a": ["you all"], "o": ["you all", "me", "us", "him", "them"], "why": "vos is the plural informal indirect object.", "p": "vos"}, {"m": "mean", "it": "Não o vejo.", "en": "I don’t see…", "a": ["him", "it (the book)", "you (formal, man)"], "o": ["him", "it (the book)", "you (formal, man)", "her", "them (the women)"], "why": "o before the verb after não.", "p": "o"}, {"m": "mean", "it": "Já a vi.", "en": "I have already seen…", "a": ["her", "it (the house)", "you (formal, woman)"], "o": ["her", "it (the house)", "you (formal, woman)", "him", "them (the men)"], "why": "a before the verb after já.", "p": "a"}, {"m": "mean", "it": "Vou vê-lo.", "en": "I am going to see…", "a": ["him", "it (the film)", "you (formal, man)"], "o": ["him", "it (the film)", "you (formal, man)", "her", "them (the men)"], "why": "ver + o = vê-lo.", "p": "lo"}, {"m": "mean", "it": "Quero vê-la.", "en": "I want to see…", "a": ["her", "it (the house)", "you (formal, woman)"], "o": ["her", "it (the house)", "you (formal, woman)", "him", "them (the women)"], "why": "ver + a = vê-la.", "p": "la"}, {"m": "mean", "it": "Eles levam-nos a casa.", "en": "They take home…", "a": ["us", "them (the men)", "you (formal, more than one man)"], "o": ["us", "them (the men)", "you (formal, more than one man)", "me", "him"], "why": "After -m, os becomes nos, so this is also \"us\".", "p": "nos"}, {"m": "mean", "it": "Eles ouvem-nas.", "en": "They hear…", "a": ["them (the women)", "them (the songs)", "you (formal, more than one woman)"], "o": ["them (the women)", "them (the songs)", "you (formal, more than one woman)", "us", "her"], "why": "After -m, as becomes nas.", "p": "nas"}];
+var PIN_GRID=[{"m": "grid", "it": "me", "a": ["d0", "i0"], "ex": ["Ele vê-me.", "Ele dá-me o livro."], "p": "me"}, {"m": "grid", "it": "te", "a": ["d1", "i1"], "ex": ["Ele vê-te.", "Ele dá-te o livro."], "p": "te"}, {"m": "grid", "it": "o", "a": ["d2", "d4"], "ex": ["Ele vê-o.", "Vejo-o, senhor."], "p": "o"}, {"m": "grid", "it": "a", "a": ["d3", "d4"], "ex": ["Ele vê-a.", "Vejo-a, senhora."], "p": "a"}, {"m": "grid", "it": "os", "a": ["d7", "d6"], "ex": ["Ele vê-os."], "p": "os"}, {"m": "grid", "it": "as", "a": ["d8", "d6"], "ex": ["Ele vê-as."], "p": "as"}, {"m": "grid", "it": "lhe", "a": ["i2", "i3", "i4"], "ex": ["Ele dá-lhe o livro."], "p": "lhe"}, {"m": "grid", "it": "lhes", "a": ["i6", "i7"], "ex": ["Ele dá-lhes o livro."], "p": "lhes"}, {"m": "grid", "it": "nos", "a": ["d5", "i5"], "ex": ["Ele vê-nos.", "Ele dá-nos o livro."], "p": "nos"}, {"m": "grid", "it": "vos", "a": ["d6", "i6"], "ex": ["Ele vê-vos.", "Ele dá-vos o livro."], "p": "vos"}, {"m": "grid", "it": "mim", "a": ["p0"], "ex": ["Isto é para mim."], "p": "mim"}, {"m": "grid", "it": "ti", "a": ["p1"], "ex": ["Isto é para ti."], "p": "ti"}, {"m": "grid", "it": "si", "a": ["p4"], "ex": ["Isto é para si, senhor."], "p": "si"}, {"m": "grid", "it": "ele", "a": ["p2"], "ex": ["Isto é para ele."], "p": "ele"}, {"m": "grid", "it": "ela", "a": ["p3"], "ex": ["Isto é para ela."], "p": "ela"}, {"m": "grid", "it": "nós", "a": ["p5"], "ex": ["Isto é para nós."], "p": "nós"}, {"m": "grid", "it": "vocês", "a": ["p6"], "ex": ["Isto é para vocês."], "p": "vocês"}, {"m": "grid", "it": "eles", "a": ["p7"], "ex": ["Isto é para eles."], "p": "eles"}, {"m": "grid", "it": "elas", "a": ["p8"], "ex": ["Isto é para elas."], "p": "elas"}, {"m": "grid", "it": "mo", "a": ["i0", "d2"], "ex": ["Ele dá-mo."], "p": "mo"}, {"m": "grid", "it": "ma", "a": ["i0", "d3"], "ex": ["Ele dá-ma."], "p": "ma"}, {"m": "grid", "it": "to", "a": ["i1", "d2"], "ex": ["Ele dá-to."], "p": "to"}, {"m": "grid", "it": "ta", "a": ["i1", "d3"], "ex": ["Ele dá-ta."], "p": "ta"}, {"m": "grid", "it": "lho", "a": ["i2", "i3", "i4", "i6", "i7", "d2"], "ex": ["Ele dá-lho."], "p": "lho"}, {"m": "grid", "it": "lha", "a": ["i2", "i3", "i4", "i6", "i7", "d3"], "ex": ["Ele dá-lha."], "p": "lha"}, {"m": "grid", "it": "lhos", "a": ["i2", "i3", "i4", "i6", "i7", "d7"], "ex": ["Ele dá-lhos."], "p": "lhos"}, {"m": "grid", "it": "lhas", "a": ["i2", "i3", "i4", "i6", "i7", "d8"], "ex": ["Ele dá-lhas."], "p": "lhas"}, {"m": "grid", "it": "no-lo", "a": ["i5", "d2"], "ex": ["Ele dá-no-lo."], "p": "no-lo"}, {"m": "grid", "it": "no-la", "a": ["i5", "d3"], "ex": ["Ele dá-no-la."], "p": "no-la"}];
+var PIN_DECK={build:PIN_BUILD,mean:PIN_MEAN,grid:PIN_GRID},PIN_NAME={build:'Build',mean:'Meaning',grid:'Grid'};
+var PIN_ROWS=['me','you','him / it (m)','her / it (f)','you (formal)','us','you all','them (m)','them (f)'];
+var PIN_CELL={"d": [["me", "Ele vê-me."], ["te", "Ele vê-te."], ["o", "Ele vê-o."], ["a", "Ele vê-a."], ["o", "Vejo-o amanhã, senhor."], ["nos", "Ele vê-nos."], ["vos", "Ele vê-vos."], ["os", "Ele vê-os."], ["as", "Ele vê-as."]], "i": [["me", "Ele dá-me o livro."], ["te", "Ele dá-te o livro."], ["lhe", "Dou-lhe o livro a ele."], ["lhe", "Dou-lhe o livro a ela."], ["lhe", "Dou-lhe o livro, senhora."], ["nos", "Ele dá-nos o livro."], ["vos", "Ele dá-vos o livro."], ["lhes", "Ele dá-lhes o livro."], ["lhes", "Ele dá-lhes o livro."]], "p": [["mim", "Isto é para mim."], ["ti", "Isto é para ti."], ["ele", "Isto é para ele."], ["ela", "Isto é para ela."], ["si", "Isto é para si, senhor."], ["nós", "Isto é para nós."], ["vocês", "Isto é para vocês."], ["eles", "Isto é para eles."], ["elas", "Isto é para elas."]]};
+function pinCellInfo(k){return PIN_CELL[k.charAt(0)][+k.charAt(1)]}
+var pinData,pinScreen='start',pinQ=null,pinSel=[],pinDone=false,pinPool=[],pinUsed=[],pinAsked=0,pinRight=0,pinTotal=0,pinOpts=[],pinSnap=null,pinMsg='';
+function pinLoad(d){pinData=d&&d.stats?d:{round:'build',len:'10',stats:{}}}
+(function(){var d=null;try{d=JSON.parse(localStorage.getItem('por_clitics_state')).pin}catch(e){}pinLoad(d)})();
+function pinEl(id){return document.getElementById(id)}
+function pinSay(t){var u=new SpeechSynthesisUtterance(t);u.lang='pt-PT';u.rate=.85;speakNow(u)}
+function pinJoin(a){return a.join(' ')}
+function pinFill(q,w){var s=q.it.replace('___',function(){return w});return s.replace(/^(¿?)(.)/,function(m,a,c){return a+c.toUpperCase()})}
+function pinHear(){pinSay(pinQ.m==='build'?pinFill(pinQ,pinJoin(pinQ.a)):pinQ.it)}
+function pinShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pinKey(q){return q.m+'|'+q.p}
+function pinWeak(k){var r=pinData.stats[k];return!!r&&r.miss>0&&r.run<5}
+function pinWeakKeys(){return Object.keys(pinData.stats).filter(pinWeak)}
+function pinStart(f){var all=PIN_BUILD.concat(PIN_MEAN,PIN_GRID);
+ pinPool=f===undefined?PIN_DECK[pinData.round]:all.filter(function(q){return f===''?pinWeak(pinKey(q)):pinKey(q)===f});
+ if(!pinPool.length){pinShow('start');return}
+ pinUsed=[];pinAsked=pinRight=pinTotal=0;pinQ=null;pinScreen='drill';pinNext()}
+function pinNext(){var n=+pinData.len;if(n&&pinAsked>=n){pinFinish();return}
+ var pool=pinPool.filter(function(q){return pinUsed.indexOf(q)<0});
+ if(!pool.length){pinUsed=[];pool=pinPool.filter(function(q){return q!==pinQ||pinPool.length<2})}
+ // weak points come up more often; the single after-preposition grid cards less often
+ var w=pool.map(function(q){return(pinWeak(pinKey(q))?3:1)*(q.m==='grid'&&q.a.length===1&&q.a[0][0]==='p'?.3:1)}),r=Math.random()*w.reduce(function(a,b){return a+b},0),i=0;
+ while(i<pool.length-1&&(r-=w[i])>0)i++;
+ pinQ=pool[i];pinUsed.push(pinQ);pinAsked++;pinReset()}
+function pinReset(){pinSel=[];pinDone=false;pinSnap=null;pinOpts=pinQ.o?pinShuffle(pinQ.o):[];pinDraw();pinEl('pin-scroll').scrollTop=0;if(pinQ.m==='mean'&&autoSpeakSetting)pinHear()}
+function pinOk(){return pinQ.m==='build'?pinJoin(pinSel)===pinJoin(pinQ.a):pinSel.length===pinQ.a.length&&pinQ.a.every(function(x){return pinSel.indexOf(x)>-1})}
+function pinCheck(){if(pinDone||!pinSel.length)return;var k=pinKey(pinQ),ok=pinOk(),old=pinData.stats[k];
+ pinSnap={k:k,row:old?{seen:old.seen,miss:old.miss,run:old.run}:null,right:pinRight,total:pinTotal,saved:!playMode};
+ pinDone=true;pinTotal++;if(ok)pinRight++;
+ if(!playMode){var r=old||(pinData.stats[k]={seen:0,miss:0,run:0});r.seen++;if(ok)r.run++;else{r.miss++;r.run=0}saveState()}
+ pinDraw();if(pinQ.m==='grid'){pinEl('pin-scroll').scrollTop=0}if(pinQ.m==='build'&&autoSpeakSetting)pinHear()}
+function pinUndo(){if(!pinDone){pinSel=[];pinDraw();return}
+ if(pinSnap.saved){if(pinSnap.row)pinData.stats[pinSnap.k]=pinSnap.row;else delete pinData.stats[pinSnap.k];saveState()}
+ pinRight=pinSnap.right;pinTotal=pinSnap.total;pinSnap=null;pinDone=false;pinSel=[];pinDraw()}
+function pinTap(n){if(pinDone)return;
+ if(pinQ.m==='build'){pinSel.push(pinOpts[n]);if(pinSel.length<pinQ.a.length)pinDraw();else pinCheck();return}
+ var v=pinQ.m==='grid'?n:pinOpts[n],i=pinSel.indexOf(v);if(i<0)pinSel.push(v);else pinSel.splice(i,1);pinDraw()}
+function pinMark(v){var s=pinSel.indexOf(v)>-1,r=pinQ.a.indexOf(v)>-1;return!pinDone?(s?'on':''):r?(s?'hit':'miss'):s?'bad':''}
+function pinFinish(){pinMsg=pinTotal?'Round over: '+pinRight+' of '+pinTotal+' correct.':'';pinScreen='end';pinDraw();pinEl('pin-scroll').scrollTop=0}
+function pinShow(s){pinScreen=s;pinMsg='';pinDraw();pinEl('pin-scroll').scrollTop=0}
+function pinSet(k,v){pinData[k]=v;saveState();pinDraw()}
+function pinBtn(l,js,c,x){return'<button type="button" class="'+(c||'')+'" onclick="'+js+'"'+(x||'')+'>'+l+'</button>'}
+function pinSeg(k,list){return'<div class="row">'+list.map(function(x){return pinBtn(x[1],"pinSet('"+k+"','"+x[0]+"')",pinData[k]===x[0]?'on':'')}).join('')+'</div>'}
+function pinWeakHtml(){var keys=pinWeakKeys();if(!keys.length)return'<p>No weak spots yet.</p>';
+ return'<h3>Weak spots</h3>'+pinBtn('Drill all my weak spots',"pinStart('')")+keys.map(function(k){var p=k.split('|'),r=pinData.stats[k];return'<div class="row">'+pinBtn(PIN_NAME[p[0]]+': '+(p[0]==='build'?PIN_WHY[p[1]][0]:p[1])+'<br><small>missed '+r.miss+' of '+r.seen+'</small>',"pinStart('"+k+"')")+'</div>'}).join('')}
+function pinRel(k){return pinQ.a.indexOf(k)>-1||pinSel.indexOf(k)>-1}
+function pinTable(){
+ // after checking, keep only the rows that have an answer or a tap in them
+ var merged=pinRel('i7'),show=PIN_ROWS.map(function(r,y){if(!pinDone)return true;if(y===7)return pinRel('d7')||pinRel('p7')||merged;if(y===8)return pinRel('d8')||pinRel('p8');return pinRel('d'+y)||pinRel('i'+y)||pinRel('p'+y)});
+ var span=show[7]&&show[8];
+ var body=PIN_ROWS.map(function(r,y){if(!show[y])return'';if(y===7&&!span&&!pinRel('d7')&&!pinRel('p7'))r='them';
+  return'<tr><th>'+r+'</th>'+['d','i','p'].map(function(x){
+   if(x==='i'&&y===8)return span?'':'<td></td>';
+   var k=x+y,m=pinMark(k),label=(x==='i'&&y===7?'them':PIN_ROWS[y])+', '+{d:'direct',i:'indirect',p:'after preposition'}[x];
+   return'<td'+(x==='i'&&y===7&&span?' rowspan="2"':'')+'>'+pinBtn(m==='bad'?pinCellInfo(k)[0]:'',"pinTap('"+k+"')",m,' aria-label="'+label+'"')+'</td>'}).join('')+'</tr>'}).join('');
+ return'<table><colgroup><col style="width:30%"><col><col><col></colgroup><thead><tr><th></th><th>Direct</th><th>Indirect</th><th>After prep</th></tr></thead><tbody>'+body+'</tbody></table>'}
+function pinFixes(){var wrong=pinSel.filter(function(k){return pinQ.a.indexOf(k)<0});
+ return wrong.map(function(k){var c=pinCellInfo(k),note=(k==='d6'||k==='d7')&&pinQ.it==='nos'?'After a nasal ending, os also becomes nos (põem-nos, “they put them”). The Grid leaves out these changed forms.':'';
+  return'<div class="row">'+pinBtn('<strong>'+c[0]+'</strong>: '+c[1]+' 🔊',"pinSay('"+c[1]+"')")+'</div>'+(note?'<small>'+note+'</small>':'')}).join('')}
+var pinBar='';
+function pinHtml(){
+ if(pinScreen==='start')return'<h3>Round</h3>'+pinSeg('round',[['build','Build'],['mean','Meaning'],['grid','Grid']])+'<h3>Length</h3>'+pinSeg('len',[['10','10'],['20','20'],['0','Endless']])+(playMode?'<p>Play Mode: results are not saved.</p>':'')+'<div class="row">'+pinBtn('Start ▶','pinStart()','main')+'</div>'+pinWeakHtml();
+ if(pinScreen==='end')return'<div class="card"><strong>'+(pinMsg||'Round ended.')+'</strong></div><div class="row">'+pinBtn('Back to start',"pinShow('start')",'main')+'</div>'+pinWeakHtml();
+ var q=pinQ,h='<div style="display:flex;justify-content:space-between"><small>Question '+pinAsked+(+pinData.len?' of '+pinData.len:'')+'</small><small>'+pinRight+' correct</small></div>';
+ if(q.m==='build'){var got=pinJoin(pinSel);
+  h+='<div class="card">'+q.en+'<div class="big">'+(pinDone?pinFill(q,pinJoin(q.a)):pinSel.length?pinFill(q,got+' …'):q.it)+'</div>'+(pinDone?'<small>Your answer: '+got+'</small>':'')+'</div><div class="opts">'+pinOpts.map(function(o,n){return pinBtn(o,'pinTap('+n+')',pinDone?(q.a.indexOf(o)>-1?(pinSel.indexOf(o)>-1?'hit':'miss'):pinSel.indexOf(o)>-1?'bad':''):pinSel.indexOf(o)>-1?'on':'')}).join('')+'</div>'}
+ else if(q.m==='mean')h+='<div class="card"><div class="big">'+q.it+'</div>'+q.en+'<br>'+pinBtn('🔊','pinHear()','',' aria-label="Listen"')+'</div><div class="opts">'+pinOpts.map(function(o,n){return pinBtn(o,'pinTap('+n+')',pinMark(o))}).join('')+'</div>';
+ else h+='<div class="card"><div class="big">'+q.it+'</div>'+(/^(mo|ma|to|ta|lho|lha|lhos|lhas|no-lo|no-la)$/.test(q.it)?'<small>Joined form: tap who receives it, and the thing passed on (not “you (formal)”).</small>':'')+'</div>'+pinTable();
+ if(pinDone){var ok=pinOk(),why=q.m==='build'?PIN_WHY[q.p][1]:q.why||'';
+  h+='<div class="card"><strong style="color:var(--'+(ok?'success':'warning')+')">'+(ok?'Correct!':'Not quite.')+'</strong>'+(why?'<br>'+why:'')+(q.m==='grid'?pinFixes():'')+(q.ex?q.ex.map(function(e,n){return'<div class="row">'+pinBtn(e+' 🔊','pinSay(pinQ.ex['+n+'])')+'</div>'}).join(''):'<br>'+pinBtn('🔊 Listen','pinHear()'))+'</div>';pinBar=pinBtn('← Undo','pinUndo()')+pinBtn(+pinData.len&&pinAsked>=+pinData.len?'Finish':'Next','pinNext()','main')}
+ else if(q.m!=='build')pinBar=pinBtn('Check','pinCheck()','main');
+ else pinBar=pinBtn('← Clear','pinUndo()','',pinSel.length?'':' disabled');
+ return h}
+function pinDraw(){pinBar='';pinEl('pin-body').innerHTML=pinHtml();
+ pinEl('pin-foot').innerHTML=pinBar?'<div class="wrap"><div class="row">'+pinBar+'</div></div>':''}
+function pinOpen(){window.speechSynthesis.cancel();pinEl('user-input').blur();pinEl('pin-screen').style.display='flex';pinShow('start')}
+function pinClose(){if(pinScreen==='drill'){window.speechSynthesis.cancel();pinFinish();return}pinEl('pin-screen').style.display='none';window.speechSynthesis.cancel();pinScreen='start'}
+window.addEventListener('keydown',function(e){if(pinEl('pin-screen').style.display==='flex'){e.stopImmediatePropagation();if(e.key==='Escape')pinClose()}},true);
+var pinX=0,pinY=0;
+pinEl('pin-screen').addEventListener('touchstart',function(e){e.stopPropagation();pinX=e.changedTouches[0].screenX;pinY=e.changedTouches[0].screenY},{passive:true});
+pinEl('pin-screen').addEventListener('touchend',function(e){e.stopPropagation();var dx=e.changedTouches[0].screenX-pinX,dy=e.changedTouches[0].screenY-pinY;
+ if(Math.abs(dx)<=70||Math.abs(dx)<=Math.abs(dy))return;
+ if(dx>0){if(pinScreen==='start')pinStart();else if(pinScreen==='drill'){if(pinDone)pinNext();else if(pinQ.m!=='build')pinCheck()}}
+ else if(pinScreen==='drill')pinUndo()},{passive:true});
 </script>
 <!-- polyglot-copyright -->
 <footer style="text-align:center; margin:1rem auto 0 auto; padding:1rem 20px 0 20px;
