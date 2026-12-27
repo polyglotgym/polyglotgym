@@ -311,7 +311,7 @@
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
     <div class="settings-drawer" id="settings-drawer">
-<button onclick="pinOpen()" style="width:100%;margin-bottom:0.5rem;padding:0.6rem;border-radius:0.5rem;border:1px solid var(--accent);background:none;color:var(--text-main);font-weight:bold;cursor:pointer;">📌 Pin the pronoun</button>
+<button onclick="pinOpen()" style="width:100%;margin-bottom:0.5rem;padding:0.6rem;border-radius:0.5rem;border:1px solid var(--accent);background:none;color:var(--text-main);font-weight:bold;cursor:pointer;">📌 Pronoun Drills</button>
 
         <div class="settings-section-header">Deck Content</div>
 
@@ -558,8 +558,8 @@
                 <p><strong>Space</strong> or <strong>Enter</strong> for move on / correct, <strong>X</strong> (or <strong>1</strong>) for incorrect, <strong>2</strong> for correct (honour mode), <strong>Ctrl+Z</strong> to undo the last answer. Swipes and Ctrl+Z work only on the Drills screen.</p>
                 <p><strong>Swipes.</strong> Swipe right to check your answer, reveal it, or move on to the next card (on the start screen it starts the session). Swipe left to undo the last answer, or to mark a card incorrect in self-assess mode. While the typing box is active, a right swipe does nothing and a left swipe clears the box.</p>
 
-                <div class="guide-subsection">Pin the pronoun</div>
-<p>Open it from Options. <strong>Build</strong>: fill the gap (pairs take two taps). <strong>Meaning</strong>: tap every ending that works, then Check. <strong>Grid</strong>: tap every role the word can have. Green is correct, amber missed, red wrong. Swipe right to check or move on, left to undo. <strong>Weak spots</strong> stay until right five times running. It uses its own cards, whatever is ticked in Options.</p>
+                <div class="guide-subsection">Pronoun Drills</div>
+<p>Open it from Options. <strong>Build</strong>: fill the gap (pairs take two taps). <strong>Meaning</strong>: tap every ending that works, then Check. <strong>Grid</strong>: tap every role the word can have. Green is correct, amber missed, red wrong. Swipe right to check or move on, left to undo. ✕ ends a round and shows your score. <strong>Weak spots</strong> stay until right five times running. It uses its own cards, whatever is ticked in Options.</p>
 <div class="guide-section-header">Completion</div>
                 <p><strong>Complete the deck</strong> — all 180 cards known, nothing pending, nothing pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
                 <div class="guide-subsection">Accents, colour, Undo and backup</div>
@@ -3037,7 +3037,6 @@ if (currentCard.traps.indexOf("modal-placement") !== -1) trapLabels.push("dual-p
 #pin-scroll{flex:1;min-height:0;overflow-y:auto;padding:.6rem}
 #pin-foot{position:relative;border-top:1px solid var(--border);padding:0 .6rem env(safe-area-inset-bottom,0px)}
 #pin-foot:empty{display:none}
-#pin-screen #pin-more{position:absolute;bottom:calc(100% + .4rem);left:50%;transform:translateX(-50%);width:2.4rem;height:2.4rem;padding:0;border-radius:50%;border-color:var(--accent)}
 #pin-screen button:disabled{opacity:.4}
 #pin-screen .wrap{max-width:26rem;margin:0 auto}
 #pin-screen button{font:inherit;color:var(--text-main);background:var(--card-bg);border:2px solid var(--border);border-radius:.6rem;padding:.55rem;cursor:pointer}
@@ -3053,7 +3052,7 @@ if (currentCard.traps.indexOf("modal-placement") !== -1) trapLabels.push("dual-p
 #pin-screen th{font-size:.7rem;font-weight:400}#pin-screen tbody th{text-align:right}
 #pin-screen td button{width:100%;height:2.6rem;padding:0}#pin-screen td[rowspan] button{height:5.45rem}
 </style>
-<div id="pin-screen"><div id="pin-scroll" onscroll="pinArrow()"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><strong>📌 Pin the pronoun</strong><button type="button" onclick="pinClose()" aria-label="Close">✕</button></div><div id="pin-body"></div></div></div><div id="pin-foot"></div></div>
+<div id="pin-screen"><div id="pin-scroll"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><strong>📌 Pronoun Drills</strong><button type="button" onclick="pinClose()" aria-label="Close">✕</button></div><div id="pin-body"></div></div></div><div id="pin-foot"></div></div>
 <script>
 var PIN_WHY={A:['Direct objects','lo, la, li, le go before the verb and match what they replace.'],
 B:['mi, ti, ci, vi','mi, ti, ci, vi go before the verb. Depending on the verb they are direct (me) or indirect (to me).'],
@@ -3203,7 +3202,7 @@ function pinCheck(){if(pinDone||!pinSel.length)return;var k=pinKey(pinQ),ok=pinO
  pinSnap={k:k,row:old?{seen:old.seen,miss:old.miss,run:old.run}:null,right:pinRight,total:pinTotal,saved:!playMode};
  pinDone=true;pinTotal++;if(ok)pinRight++;
  if(!playMode){var r=old||(pinData.stats[k]={seen:0,miss:0,run:0});r.seen++;if(ok)r.run++;else{r.miss++;r.run=0}saveState()}
- pinDraw();if(pinQ.m==='grid'){pinEl('pin-scroll').scrollTop=0;pinArrow()}if(pinQ.m==='build'&&autoSpeakSetting)pinHear()}
+ pinDraw();if(pinQ.m==='grid'){pinEl('pin-scroll').scrollTop=0}if(pinQ.m==='build'&&autoSpeakSetting)pinHear()}
 function pinUndo(){if(!pinDone){pinSel=[];pinDraw();return}
  if(pinSnap.saved){if(pinSnap.row)pinData.stats[pinSnap.k]=pinSnap.row;else delete pinData.stats[pinSnap.k];saveState()}
  pinRight=pinSnap.right;pinTotal=pinSnap.total;pinSnap=null;pinDone=false;pinSel=[];pinDraw()}
@@ -3235,8 +3234,6 @@ function pinFixes(){var wrong=pinSel.filter(function(k){return pinQ.a.indexOf(k)
   if((k==='d6'&&pinQ.it==='le')||(k==='d7'&&pinQ.it==='li'))note='li is masculine or mixed; le is feminine.';
   return'<div class="row">'+pinBtn('<strong>'+c[0]+'</strong>: '+c[1]+' 🔊',"pinSay('"+c[1]+"')")+'</div>'+(note?'<small>'+note+'</small>':'')}).join('')}
 var pinBar='';
-function pinArrow(){var e=pinEl('pin-scroll'),m=pinEl('pin-more');if(m)m.style.display=e.scrollHeight-e.scrollTop-e.clientHeight>8?'block':'none'}
-window.addEventListener('resize',pinArrow);
 function pinHtml(){
  if(pinScreen==='start')return'<h3>Round</h3>'+pinSeg('round',[['build','Build'],['mean','Meaning'],['grid','Grid']])+'<h3>Length</h3>'+pinSeg('len',[['10','10'],['20','20'],['0','Endless']])+(playMode?'<p>Play Mode: results are not saved.</p>':'')+'<div class="row">'+pinBtn('Start ▶','pinStart()','main')+'</div>'+pinWeakHtml();
  if(pinScreen==='end')return'<div class="card"><strong>'+(pinMsg||'Round ended.')+'</strong></div><div class="row">'+pinBtn('Back to start',"pinShow('start')",'main')+'</div>'+pinWeakHtml();
@@ -3249,11 +3246,11 @@ function pinHtml(){
   h+='<div class="card"><strong style="color:var(--'+(ok?'success':'warning')+')">'+(ok?'Correct!':'Not quite.')+'</strong>'+(why?'<br>'+why:'')+(q.m==='grid'?pinFixes():'')+(q.ex?q.ex.map(function(e,n){return'<div class="row">'+pinBtn(e+(e==='Ho parlato loro.'?' <small>(formal)</small>':'')+' 🔊','pinSay(pinQ.ex['+n+'])')+'</div>'}).join(''):'<br>'+pinBtn('🔊 Listen','pinHear()'))+'</div>';pinBar=pinBtn('← Undo','pinUndo()')+pinBtn(+pinData.len&&pinAsked>=+pinData.len?'Finish':'Next','pinNext()','main')}
  else if(q.m!=='build')pinBar=pinBtn('Check','pinCheck()','main');
  else pinBar=pinBtn('← Clear','pinUndo()','',pinSel.length?'':' disabled');
- return h+'<div class="row">'+pinBtn('End round','pinFinish()')+'</div>'}
+ return h}
 function pinDraw(){pinBar='';pinEl('pin-body').innerHTML=pinHtml();
- pinEl('pin-foot').innerHTML=pinBar?'<button type="button" id="pin-more" aria-label="Scroll down" onclick="pinEl(\'pin-scroll\').scrollBy({top:200,behavior:\'smooth\'})">▼</button><div class="wrap"><div class="row">'+pinBar+'</div></div>':'';pinArrow()}
+ pinEl('pin-foot').innerHTML=pinBar?'<div class="wrap"><div class="row">'+pinBar+'</div></div>':''}
 function pinOpen(){window.speechSynthesis.cancel();pinEl('user-input').blur();pinEl('pin-screen').style.display='flex';pinShow('start')}
-function pinClose(){pinEl('pin-screen').style.display='none';window.speechSynthesis.cancel();pinScreen='start'}
+function pinClose(){if(pinScreen==='drill'){window.speechSynthesis.cancel();pinFinish();return}pinEl('pin-screen').style.display='none';window.speechSynthesis.cancel();pinScreen='start'}
 window.addEventListener('keydown',function(e){if(pinEl('pin-screen').style.display==='flex'){e.stopImmediatePropagation();if(e.key==='Escape')pinClose()}},true);
 var pinX=0,pinY=0;
 pinEl('pin-screen').addEventListener('touchstart',function(e){e.stopPropagation();pinX=e.changedTouches[0].screenX;pinY=e.changedTouches[0].screenY},{passive:true});
