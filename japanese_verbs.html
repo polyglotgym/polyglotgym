@@ -178,6 +178,7 @@ body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radi
     body:has(#shutter-header-area.collapsed) #start-btn-container,
     body:has(#shutter-header-area.collapsed) #feedback-container { margin-top: auto; }
 }
+#verb-class-badge { display: none !important; }
 </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
@@ -262,6 +263,7 @@ body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radi
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
     <div class="settings-drawer" id="settings-drawer">
+<button type="button" onclick="fdOpen()" style="width:100%;margin-bottom:0.5rem;padding:0.6rem;border-radius:0.5rem;border:1px solid var(--accent);background:none;color:var(--text-main);font-weight:bold;cursor:pointer;">📌 Form Drills</button>
 
         <div class="settings-section-header">Deck Content</div>
 
@@ -410,10 +412,11 @@ body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radi
         <div class="guide-scroll">
             <div id="guide-user-content" class="guide-body">
                 <h3 style="color: var(--accent); margin: 0 0 1rem 0; text-align: center; font-size: 1.15rem;">How to Use This App</h3>
+                <p><strong>Form Drills.</strong> Open it from Options. <strong>Switch</strong>: change one verb form into another. <strong>Meaning</strong>: Japanese to English, English to Japanese, or mixed. <strong>Grid</strong>: tap every label that fits the form, then Check (or swipe right). <em>No add-on</em> means the plain verb, adjusted only by Polite, Negative and Past. Tap an answer: green is correct, amber is the answer you missed, red is wrong. Swipe right to start or move on, swipe left to undo. <strong>Weak spots</strong> lists the forms you have missed, until you get each right five times running; drill one or all of them. All verbs and forms are included, and results do not affect your main deck.</p>
 
                 <div class="guide-subsection" style="margin-top: 0;">What this is</div>
                 <p>A <strong>high-intensity drill tool</strong> for one thing: Japanese verb conjugation. Not vocabulary, not kanji readings, not politeness strategies — just form production.</p>
-                <p>Verb conjugation is the central mechanical problem in Japanese. The tense system is simple (non-past / past), but the sound changes — te-form, ta-form, the godan/ichidan split, stem shifts — trip up every learner at some point. This app gives you 20 verbs × 17 forms = 340 cards to drill until it's automatic.</p>
+                <p>Verb conjugation is the central mechanical problem in Japanese. The tense system is simple (non-past / past), but the sound changes — te-form, ta-form, the godan/ichidan split, stem shifts — trip up every learner at some point. This app gives you 25 verbs × 17 forms = 425 cards to drill until it's automatic.</p>
                 <p class="guide-tagline">Think of this app as like a metronome for verb conjugation.</p>
 
                 <div class="guide-subsection">How this differs from the other suite apps</div>
@@ -511,8 +514,8 @@ body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radi
                 <p><strong>When tired.</strong> Turn on 🎮 Play Mode — nothing gets recorded.</p>
 
                 <div class="guide-section-header">Final Note</div>
-                <p>This app covers 20 verbs across 17 forms. Not covered: ら抜き (colloquial potential, e.g. 食べれる), せよ (literary imperative of する), or the subjunctive-equivalent conditionals (たら, なら). Each is a natural follow-up once the core set is automatic.</p>
-                <p><strong>Complete the deck</strong> — all 340 cards known, nothing pending, nothing pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
+                <p>This app covers 25 verbs across 17 forms. Not covered: ら抜き (colloquial potential, e.g. 食べれる), せよ (literary imperative of する), or the subjunctive-equivalent conditionals (たら, なら). Each is a natural follow-up once the core set is automatic.</p>
+                <p><strong>Complete the deck</strong> — all 425 cards known, nothing pending, nothing pinned — and the app shows a special mastery screen, with a suggestion to reset or try another trainer in the series.</p>
             </div>
 
             <div id="guide-conj-content" style="display: none;">
@@ -585,7 +588,7 @@ body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radi
                     <tr><th>Overlap</th><th>Form(s)</th></tr>
                     <tr><td>Ichidan passive = potential</td><td>食べられる is both "is eaten" and "can eat" — same form, distinct concept.</td></tr>
                     <tr><td>Non-past covers present + future</td><td>書く = "writes" or "will write" depending on context.</td></tr>
-                    <tr><td>Godan -る vs ichidan</td><td>Both end in る in the dictionary form, but conjugate differently (取る → 取らない vs 食べる → 食べない). Memory aid: if the -eru/-iru sound is more common among ichidan, but exceptions abound (帰る, 切る are godan despite -iru).</td></tr>
+                    <tr><td>Godan -る vs ichidan</td><td>Both end in る in the dictionary form, but conjugate differently (取る → 取らない vs 食べる → 食べない). Verbs ending in -iru or -eru are <em>usually</em> ichidan, but not always: 帰る (kaeru), 走る (hashiru), 切る (kiru), 入る (hairu) and 知る (shiru) are all godan. Note 切る (to cut, godan → 切らない) against 着る (to wear, ichidan → 着ない).</td></tr>
                 </table>
 
                 <h3 style="color: var(--accent); margin-top: 1.5rem; text-align: center;">Notes</h3>
@@ -637,6 +640,7 @@ var productionMethod = "type";
 var guideTab = "user";
 var knownMode = "adaptive";
 var playMode = false;
+var formStats = {};
 var pinnedInRotation = true;
 var autoPinThreshold = 3;
 var currentClockObj = null;
@@ -913,6 +917,11 @@ var VERBS = [
     { kanjiStem:"買", kanaStem:"か", romajiStem:"ka", ending:"う", class:"godan", godanEnding:"u", tags:["godan-u"], meaning:"to buy", english:{ base:"buy", past:"bought", ing:"buying" } },
     { kanjiStem:"取", kanaStem:"と", romajiStem:"to", ending:"る", class:"godan", godanEnding:"ru", tags:["godan-ru"], meaning:"to take", english:{ base:"take", past:"took", ing:"taking" } },
     { kanjiStem:"作", kanaStem:"つく", romajiStem:"tsuku", ending:"る", class:"godan", godanEnding:"ru", tags:["godan-ru"], meaning:"to make", english:{ base:"make", past:"made", ing:"making" } },
+    { kanjiStem:"帰", kanaStem:"かえ", romajiStem:"kae", ending:"る", class:"godan", godanEnding:"ru", tags:["godan-ru"], meaning:"to go home / return", english:{ base:"go home", past:"went home", ing:"going home" } },
+    { kanjiStem:"走", kanaStem:"はし", romajiStem:"hashi", ending:"る", class:"godan", godanEnding:"ru", tags:["godan-ru"], meaning:"to run", english:{ base:"run", past:"ran", ing:"running" } },
+    { kanjiStem:"切", kanaStem:"き", romajiStem:"ki", ending:"る", class:"godan", godanEnding:"ru", tags:["godan-ru"], meaning:"to cut", english:{ base:"cut", past:"cut", ing:"cutting" } },
+    { kanjiStem:"入", kanaStem:"はい", romajiStem:"hai", ending:"る", class:"godan", godanEnding:"ru", tags:["godan-ru"], meaning:"to enter / go in", english:{ base:"enter", past:"entered", ing:"entering" } },
+    { kanjiStem:"知", kanaStem:"し", romajiStem:"shi", ending:"る", class:"godan", godanEnding:"ru", tags:["godan-ru"], meaning:"to know / find out", english:{ base:"know", past:"knew", ing:"knowing" } },
     { kanjiStem:"食べ", kanaStem:"たべ", romajiStem:"tabe", ending:"る", class:"ichidan", tags:["ichidan"], meaning:"to eat", english:{ base:"eat", past:"ate", ing:"eating" } },
     { kanjiStem:"見", kanaStem:"み", romajiStem:"mi", ending:"る", class:"ichidan", tags:["ichidan"], meaning:"to see / look at / watch", english:{ base:"see", past:"saw", ing:"seeing" } },
     { kanjiStem:"起き", kanaStem:"おき", romajiStem:"oki", ending:"る", class:"ichidan", tags:["ichidan"], meaning:"to wake up / get up", english:{ base:"wake up", past:"woke up", ing:"waking up" } },
@@ -1524,6 +1533,7 @@ function saveState() {
             deckSize: sizeSel ? sizeSel.value : "15",
             showDictForm: showDictForm,
             showKanjiInPrompt: showKanjiInPrompt,
+            formStats: formStats,
             showRomajiInPrompt: showRomajiInPrompt,
             autoSpeakAnswer: autoSpeakAnswer,
             hintLevel: hintLevel,
@@ -1639,6 +1649,7 @@ function loadState() {
             if (lblShow) lblShow.classList.toggle('selected', showDictForm);
         }
 
+        formStats = state.formStats || {};
         if (typeof state.showKanjiInPrompt !== 'undefined') {
             showKanjiInPrompt = state.showKanjiInPrompt;
         }
@@ -1868,6 +1879,7 @@ function resetAllProgress() {
     mistakeLog = [];
     knownCards = {};
     cardHistory = {};
+    formStats = {};
     reviewTab = "pending";
     knownMode = "adaptive";
     playMode = false;
@@ -3261,6 +3273,353 @@ window.onload = function() {
     updatePlayModePill();
     updateAutoPinHint();
 };
+</script>
+<style>
+#fd-screen{display:none;flex-direction:column;position:fixed;inset:0;z-index:1000;background:var(--bg-color);color:var(--text-main);text-align:left}
+#fd-scroll{flex:1;min-height:0;overflow-y:auto;padding:.6rem}
+#fd-foot{border-top:1px solid var(--border);padding:0 .6rem env(safe-area-inset-bottom,0px)}
+#fd-foot:empty{display:none}
+#fd-screen .wrap{max-width:26rem;margin:0 auto}
+#fd-screen button{font:inherit;color:var(--text-main);background:var(--card-bg);border:2px solid var(--border);border-radius:.6rem;padding:.55rem;cursor:pointer;overflow-wrap:anywhere}
+#fd-screen .row,#fd-screen .opts{display:grid;gap:.4rem;margin:.5rem 0;grid-auto-flow:column;grid-auto-columns:1fr}
+#fd-screen .opts{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+#fd-screen .tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.5rem 0 1rem}
+#fd-screen .tags button{min-height:2.9rem;padding:.35rem;font-size:.85rem}
+#fd-screen .on,#fd-screen .main{background:var(--accent);border-color:var(--accent);color:#0a1018;font-weight:700}
+#fd-screen .card{background:var(--card-bg);border-radius:.9rem;padding:.7rem;text-align:center;margin:.5rem 0}
+#fd-screen .big{font-size:1.6rem;font-weight:700}
+#fd-screen .ask{color:var(--accent);font-weight:700;margin-top:.4rem}
+#fd-screen .hit{background:var(--success);border-color:var(--success);color:#0a1018}
+#fd-screen .miss{background:var(--warning);border-color:var(--warning);color:#0a1018}
+#fd-screen .bad{background:var(--error);border-color:var(--error);color:#fff}
+#fd-screen .pill{display:inline-block;padding:.15rem .7rem;margin:0 .15rem .3rem;border-radius:1rem;font-weight:800;letter-spacing:1px}
+#fd-screen .pill.polite{background:#7c3aed;color:#fff}
+#fd-screen .pill.plain{background:#fff;color:#111}
+#fd-screen small{display:block;font-size:.75rem;opacity:.75}
+</style>
+<div id="fd-screen"><div id="fd-scroll"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center"><strong>📌 Form Drills</strong><button type="button" onclick="fdClose()" aria-label="Close">✕</button></div><div id="fd-body"></div></div></div><div id="fd-foot"></div></div>
+<script>
+(function () {
+    var EN = {"書く": ["(someone) writes / will write", "(someone) doesn’t write / won’t write", "(someone) wrote", "(someone) didn’t write", "(someone) writes and …", "(someone) can write", "let’s write / (I’ll) write", "if (someone) writes", "(I) want to write", "(something) is written", "(someone) makes / lets (someone) write", "Write!"], "歩く": ["(someone) walks / will walk", "(someone) doesn’t walk / won’t walk", "(someone) walked", "(someone) didn’t walk", "(someone) walks and …", "(someone) can walk", "let’s walk / (I’ll) walk", "if (someone) walks", "(I) want to walk", "(someone) is affected by (someone) walking", "(someone) makes / lets (someone) walk", "Walk!"], "行く": ["(someone) goes / will go", "(someone) doesn’t go / won’t go", "(someone) went", "(someone) didn’t go", "(someone) goes and …", "(someone) can go", "let’s go / (I’ll) go", "if (someone) goes", "(I) want to go", "(someone) is affected by (someone) going", "(someone) makes / lets (someone) go", "Go!"], "話す": ["(someone) speaks / will speak", "(someone) doesn’t speak / won’t speak", "(someone) spoke", "(someone) didn’t speak", "(someone) speaks and …", "(someone) can speak", "let’s speak / (I’ll) speak", "if (someone) speaks", "(I) want to speak", "(something) is spoken / talked about", "(someone) makes / lets (someone) speak", "Speak!"], "待つ": ["(someone) waits / will wait", "(someone) doesn’t wait / won’t wait", "(someone) waited", "(someone) didn’t wait", "(someone) waits and …", "(someone) can wait", "let’s wait / (I’ll) wait", "if (someone) waits", "(I) want to wait", "(someone/something) is waited for / awaited", "(someone) makes / lets (someone) wait", "Wait!"], "死ぬ": ["(someone) dies / will die", "(someone) doesn’t die / won’t die", "(someone) died", "(someone) didn’t die", "(someone) dies and …", "(someone) can die", "(I’ll) die / let’s die", "if (someone) dies", "(I) want to die", "(someone) is affected by (someone) dying", "(someone) lets / makes (someone) die", "Die! / Drop dead!"], "遊ぶ": ["(someone) plays / will play", "(someone) doesn’t play / won’t play", "(someone) played", "(someone) didn’t play", "(someone) plays and …", "(someone) can play", "let’s play / (I’ll) play", "if (someone) plays", "(I) want to play", "(someone) is played with / toyed with", "(someone) lets / makes (someone) play", "Play!"], "読む": ["(someone) reads / will read", "(someone) doesn’t read / won’t read", "(someone) read", "(someone) didn’t read", "(someone) reads and …", "(someone) can read", "let’s read / (I’ll) read", "if (someone) reads", "(I) want to read", "(something) is read", "(someone) makes / lets (someone) read", "Read!"], "泳ぐ": ["(someone) swims / will swim", "(someone) doesn’t swim / won’t swim", "(someone) swam", "(someone) didn’t swim", "(someone) swims and …", "(someone) can swim", "let’s swim / (I’ll) swim", "if (someone) swims", "(I) want to swim", "(someone) is affected by (someone) swimming", "(someone) makes / lets (someone) swim", "Swim!"], "買う": ["(someone) buys / will buy", "(someone) doesn’t buy / won’t buy", "(someone) bought", "(someone) didn’t buy", "(someone) buys and …", "(someone) can buy", "let’s buy / (I’ll) buy", "if (someone) buys", "(I) want to buy", "(something) is bought", "(someone) makes / lets (someone) buy", "Buy!"], "取る": ["(someone) takes / will take", "(someone) doesn’t take / won’t take", "(someone) took", "(someone) didn’t take", "(someone) takes and …", "(someone) can take", "let’s take / (I’ll) take", "if (someone) takes", "(I) want to take", "(something) is taken", "(someone) makes / lets (someone) take", "Take!"], "作る": ["(someone) makes / will make", "(someone) doesn’t make / won’t make", "(someone) made", "(someone) didn’t make", "(someone) makes and …", "(someone) can make", "let’s make / (I’ll) make", "if (someone) makes", "(I) want to make", "(something) is made", "(someone) makes / lets (someone) make", "Make!"], "食べる": ["(someone) eats / will eat", "(someone) doesn’t eat / won’t eat", "(someone) ate", "(someone) didn’t eat", "(someone) eats and …", "(someone) can eat", "let’s eat / (I’ll) eat", "if (someone) eats", "(I) want to eat", "(something) is eaten", "(someone) makes / lets (someone) eat", "Eat!"], "見る": ["(someone) sees / watches / will see", "(someone) doesn’t see / won’t see", "(someone) saw / watched", "(someone) didn’t see / watch", "(someone) sees and …", "(someone) can see / watch", "let’s see / watch / (I’ll) watch", "if (someone) sees / watches", "(I) want to see / watch", "(something/someone) is seen / watched", "(someone) makes / lets (someone) see / watch", "Look! / Watch!"], "起きる": ["(someone) wakes up / gets up", "(someone) doesn’t wake up / get up", "(someone) woke up / got up", "(someone) didn’t wake up / get up", "(someone) wakes up and …", "(someone) can wake up / get up", "let’s get up / (I’ll) get up", "if (someone) wakes up / gets up", "(I) want to wake up / get up", "(someone) is affected by (someone) waking up", "(someone) wakes (someone) up / lets (someone) get up", "Wake up! / Get up!"], "着る": ["(someone) puts on / wears", "(someone) doesn’t wear / won’t put on", "(someone) put on / wore", "(someone) didn’t wear / put on", "(someone) puts on and …", "(someone) can wear / put on", "let’s wear / (I’ll) put on", "if (someone) wears / puts on", "(I) want to wear / put on", "(something) is worn", "(someone) makes / lets (someone) wear", "Put (it) on! / Wear (it)!"], "寝る": ["(someone) sleeps / goes to bed", "(someone) doesn’t sleep / won’t go to bed", "(someone) slept / went to bed", "(someone) didn’t sleep / go to bed", "(someone) sleeps and …", "(someone) can sleep", "let’s go to bed / sleep", "if (someone) sleeps / goes to bed", "(I) want to sleep / go to bed", "(someone) is affected by (someone) sleeping", "(someone) puts (someone) to bed / lets (someone) sleep", "Go to sleep! / Go to bed!"], "教える": ["(someone) teaches / tells", "(someone) doesn’t teach / tell", "(someone) taught / told", "(someone) didn’t teach / tell", "(someone) teaches and …", "(someone) can teach / tell", "let’s teach / (I’ll) teach", "if (someone) teaches / tells", "(I) want to teach / tell", "(something/someone) is taught", "(someone) makes / lets (someone) teach", "Teach! / Tell (me)!"], "する": ["(someone) does / will do", "(someone) doesn’t do / won’t do", "(someone) did", "(someone) didn’t do", "(someone) does and …", "(someone) can do", "let’s do / (I’ll) do", "if (someone) does", "(I) want to do", "(something) is done", "(someone) makes / lets (someone) do", "Do (it)!"], "来る": ["(someone) comes / will come", "(someone) doesn’t come / won’t come", "(someone) came", "(someone) didn’t come", "(someone) comes and …", "(someone) can come", "let’s come / (I’ll) come", "if (someone) comes", "(I) want to come", "(someone) is affected by (someone) coming", "(someone) makes / lets (someone) come", "Come! / Come here!"], "帰る": ["(someone) goes home / returns", "(someone) doesn’t go home / return", "(someone) went home / returned", "(someone) didn’t go home / return", "(someone) goes home and …", "(someone) can go home / return", "let’s go home / (I’ll) go home", "if (someone) goes home / returns", "(I) want to go home / return", "(someone) is affected by (someone) going home", "(someone) makes / lets (someone) go home", "Go home!"], "走る": ["(someone) runs / will run", "(someone) doesn’t run / won’t run", "(someone) ran", "(someone) didn’t run", "(someone) runs and …", "(someone) can run", "let’s run / (I’ll) run", "if (someone) runs", "(I) want to run", "(someone) is affected by (someone) running", "(someone) makes / lets (someone) run", "Run!"], "切る": ["(someone) cuts / will cut", "(someone) doesn’t cut / won’t cut", "(someone) cut", "(someone) didn’t cut", "(someone) cuts and …", "(someone) can cut", "let’s cut / (I’ll) cut", "if (someone) cuts", "(I) want to cut", "(something) is cut", "(someone) makes / lets (someone) cut", "Cut!"], "入る": ["(someone) enters / goes in", "(someone) doesn’t enter / go in", "(someone) entered / went in", "(someone) didn’t enter / go in", "(someone) enters and …", "(someone) can enter / get in", "let’s go in / (I’ll) go in", "if (someone) enters / goes in", "(I) want to enter / go in", "(someone) is affected by (someone) entering / (a place) is entered", "(someone) lets / makes (someone) enter", "Come in! / Go in!"], "知る": ["(someone) finds out / comes to know / will know", "(someone) doesn’t know", "(someone) found out / came to know", "(someone) didn’t know", "(someone) finds out and …", "(someone) can find out / (something) becomes known", "let’s find out / (I’ll) find out", "if (someone) finds out / knows", "(I) want to know / find out", "(something) is known / becomes known", "(someone) lets (someone) know / informs (someone)", "Know! / Find out!"]};
+var BASIC = ['dict','neg','past','past_neg','masu','masen','mashita','masen_deshita'];
+    var SWAPS = {
+        polite: ['Make it polite', 'Make it plain', [['dict','masu'],['neg','masen'],['past','mashita'],['past_neg','masen_deshita'],['volitional','mashou']]],
+        neg:    ['Make it negative', 'Make it positive', [['dict','neg'],['past','past_neg'],['masu','masen'],['mashita','masen_deshita']]],
+        past:   ['Make it past', 'Make it non-past', [['dict','past'],['neg','past_neg'],['masu','mashita'],['masen','masen_deshita']]]
+    };
+    var DERIVE = { te:'te-form', ba:'“if” (ba) form', tai:'“want to” form', potential:'potential (“can”)', passive:'passive', causative:'causative', volitional:'plain volitional (“let’s”)', imperative:'imperative (command)' };
+    function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+    function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+    function makeTask() {
+        var r = Math.random();
+        if (r < 0.15) return { from: pick(FORMS.filter(function (f) { return f.id !== 'dict'; })).id, to: 'dict', ask: 'Back to dictionary form' };
+        if (r < 0.50) { var id = pick(Object.keys(DERIVE)); return { from: 'dict', to: id, ask: 'Give the ' + DERIVE[id] }; }
+        var s = SWAPS[pick(['polite','neg','past'])], p = pick(s[2]), flip = Math.random() < 0.5;
+        return { from: p[flip ? 1 : 0], to: p[flip ? 0 : 1], ask: s[flip ? 1 : 0] };
+    }
+
+    /* Realistic mistakes: wrong verb type, wrong sound change, wrong stem */
+    function mistakes(v, from, to) {
+        var out = [];
+        function add(k, a) { if (k && a) out.push({ kanji: k, kana: a }); }
+        if (v.class === 'irregular') {
+            var bad = v.irregularId === 'suru'
+                ? { te:['すて','すって'], past:['すた','すった'], neg:['すらない','すない'], potential:['すれる','しられる'], masu:['すます','すります'], imperative:['すれ','しれ'], dict:['しる','すう'], volitional:['すよう','しろう'], ba:['しれば','すば'] }
+                : { te:['くて','くって'], past:['くた','くった'], neg:['くない','くらない'], potential:['くれる','きれる'], masu:['くます','くります'], imperative:['くれ','きろ'], dict:['きる','こる'], volitional:['くよう','きよう'], ba:['こればいい','これば'] };
+            (bad[to] || []).forEach(function (s) { add(v.irregularId === 'kuru' ? '来' + s.slice(1) : s, s); });
+            return out;
+        }
+        var other = v.class === 'ichidan'
+            ? { class:'godan', godanEnding:'ru', kanjiStem:v.kanjiStem, kanaStem:v.kanaStem, romajiStem:'' }
+            : { class:'ichidan', kanjiStem:v.kanjiStem, kanaStem:v.kanaStem, romajiStem:'' };
+        if (to === 'dict') {
+            ['る','う','つ','む','ぶ','ぬ','く','ぐ','す'].forEach(function (e) { add(v.kanjiStem + e, v.kanaStem + e); });
+            return shuffle(out);
+        }
+        var w = conjugate(other, to); add(w.kanji, w.kana);
+        if (v.class === 'godan' && (to === 'te' || to === 'past')) {
+            ['ru','ku','mu','su'].forEach(function (e) {
+                var x = conjugate({ class:'godan', godanEnding:e, kanjiStem:v.kanjiStem, kanaStem:v.kanaStem, romajiStem:'' }, to); add(x.kanji, x.kana);
+            });
+        }
+        var m = conjugate(v, 'masu'), mk = m.kanji.slice(0, -2), ma = m.kana.slice(0, -2), d = conjugate(v, 'dict');
+        var tail = { past:'た', te:'て', neg:'ない', past_neg:'なかった', potential:'られる', passive:'れる', causative:'せる', ba:'ば' }[to];
+        if (tail) add(mk + tail, ma + tail);
+        if (to === 'neg' || to === 'past_neg') add(d.kanji + tail, d.kana + tail);
+        if (to === 'masu' || to === 'masen' || to === 'mashita' || to === 'masen_deshita') {
+            var end = { masu:'ます', masen:'ません', mashita:'ました', masen_deshita:'ませんでした' }[to];
+            add(d.kanji + end, d.kana + end);
+        }
+        return shuffle(out);
+    }
+
+    function options(v, task) {
+        var ans = conjugate(v, task.to), shown = conjugate(v, task.from);
+        var seenK = {}, seenA = {}, wrong = [];
+        [ans, shown].forEach(function (x) { seenK[x.kanji] = seenA[x.kana] = true; });
+        function take(x, max) {
+            if (wrong.length >= max || seenK[x.kanji] || seenA[x.kana]) return;
+            /* never offer the casual "ra-less" potential (食べれる) as a wrong answer */
+            if (task.to === 'potential' && v.class !== 'godan' && /れる$/.test(x.kana) && !/られる$/.test(x.kana)) return;
+            seenK[x.kanji] = seenA[x.kana] = true; wrong.push(x);
+        }
+        mistakes(v, task.from, task.to).forEach(function (x) { take(x, 2); });
+        var near = task.to === 'dict' ? [] : (BASIC.indexOf(task.to) > -1 ? BASIC : Object.keys(DERIVE));
+        shuffle(near.slice()).forEach(function (id) { take(conjugate(v, id), 3); });
+        mistakes(v, task.from, task.to).forEach(function (x) { take(x, 3); });
+        shuffle(FORMS.slice()).forEach(function (f) { take(conjugate(v, f.id), 3); });
+        return { answer: ans, list: shuffle([ans].concat(wrong)) };
+    }
+
+
+    Object.keys(EN).forEach(function (k) {
+        var verb = EN[k][8].replace('(I) want to ', '');
+        EN[k][4] += ' / please ' + verb + ' (casual)';
+    });
+    /* drop "(someone)" where it is the one doing the action */
+    Object.keys(EN).forEach(function (k) {
+        EN[k] = EN[k].map(function (t) {
+            return t.replace(/\((something\/someone|someone\/something|something|a place)\) /g, '')
+                .replace(/^\(someone\) /, '').replace(/^if \(someone\) /, 'if … ').replace(/\(someone\)/g, 'someone');
+        });
+    });
+    var EN_IDS = ['dict','neg','past','past_neg','te','potential','volitional','ba','tai','passive','causative','imperative'];
+    var PLAIN = { masu:'dict', masen:'neg', mashita:'past', masen_deshita:'past_neg', mashou:'volitional' };
+    var opt = { round:'switch', len:'10', dir:'je' };
+    try { var saved = JSON.parse(localStorage.getItem('jp_verbs_formdrills')); if (saved) for (var key in opt) if (saved[key]) opt[key] = saved[key]; } catch (e) {}
+    var only = null, snap = null;
+    function weak(k) { var r = formStats[k]; return !!r && r.miss > 0 && r.run < 5; }
+    function weakKeys() { return Object.keys(formStats).filter(weak); }
+    function spotName(k) {
+        var v = k.slice(2);
+        return k.charAt(0) === 's' ? 'Switch: ' + v : (k.charAt(0) === 'g' ? 'Grid: ' : 'Meaning: ') + FORMS.filter(function (f) { return f.id === v; })[0].label;
+    }
+    function weakHtml() {
+        var keys = weakKeys();
+        if (!keys.length) return '<p style="text-align:center">No weak spots yet.</p>';
+        return '<h3>Weak spots</h3><div class="row">' + btn('Drill all my weak spots', "fdStart('')") + '</div>'
+            + keys.map(function (k) { var r = formStats[k]; return '<div class="row">' + btn(spotName(k) + '<small>missed ' + r.miss + ' of ' + r.seen + '</small>', "fdStart('" + k + "')") + '</div>'; }).join('');
+    }
+    var SWITCHES = [['polite','Polite'],['negative','Negative'],['pastt','Past']];
+    var KINDS = [['none','No add-on'],['te','Te-form'],['ba','If (ba)'],['volitional','Volitional'],['tai','Want to'],['imperative','Imperative'],['potential','Potential'],['passive','Passive'],['causative','Causative']];
+    var TAGS = { dict:['none'], neg:['none','negative'], past:['none','pastt'], past_neg:['none','negative','pastt'],
+        masu:['none','polite'], masen:['none','polite','negative'], mashita:['none','polite','pastt'], masen_deshita:['none','polite','negative','pastt'],
+        mashou:['volitional','polite'] };
+    var screen = 'start', q = null, asked = 0, right = 0, total = 0, lastVerb = null;
+    var $ = function (id) { return document.getElementById(id); };
+
+    function english(v, id) { return EN[conjugate(v, 'dict').kanji][EN_IDS.indexOf(PLAIN[id] || id)]; }
+    function isPolite(id) { return !!PLAIN[id]; }
+    function hasTwin(id) { var p = PLAIN[id] || id; return Object.keys(PLAIN).some(function (k) { return PLAIN[k] === p; }); }
+
+    /* forms whose English could fairly answer the same question are never offered against each other */
+    function clash(v, a, b) {
+        var x = PLAIN[a] || a, y = PLAIN[b] || b;
+        function pair(m, n) { return (x === m && y === n) || (x === n && y === m); }
+        if (pair('dict','volitional')) return true;
+        if (pair('potential','passive') && (v.class !== 'godan' || conjugate(v,'dict').kanji === '知る')) return true;
+        return false;
+    }
+
+    function meaningQuestion(v, dir, form) {
+        var id = form || pick(FORMS).id, shown = conjugate(v, id), ans, wrong = [], seen = {};
+        var same = function (f) { var c = conjugate(v, f); return c.kana === shown.kana; };
+        if (dir === 'je') {
+            ans = { en: english(v, id) }; seen[ans.en] = true;
+            var banned = FORMS.filter(function (f) { return same(f.id); }).map(function (f) { return f.id; });
+            shuffle(FORMS.slice()).forEach(function (f) {
+                var t = english(v, f.id);
+                if (wrong.length >= 3 || seen[t] || banned.some(function (b) { return b === f.id || clash(v, b, f.id) || english(v, b) === t; })) return;
+                seen[t] = true; wrong.push({ en: t });
+            });
+        } else {
+            ans = { jp: shown }; seen[shown.kana] = true;
+            var take = function (f) {
+                var c = conjugate(v, f);
+                var equal = english(v, f) === english(v, id) && isPolite(f) === isPolite(id);
+                if (wrong.length >= 3 || seen[c.kana] || equal || clash(v, id, f)) return;
+                seen[c.kana] = true; wrong.push({ jp: c });
+            };
+            /* the plain/polite twin first, so the label matters */
+            FORMS.forEach(function (f) { if (f.id !== id && (PLAIN[f.id] || f.id) === (PLAIN[id] || id)) take(f.id); });
+            var near = BASIC.indexOf(id) > -1 ? BASIC : Object.keys(DERIVE);
+            shuffle(near.slice()).forEach(take);
+            shuffle(FORMS.slice()).forEach(function (f) { take(f.id); });
+        }
+        return { v: v, dir: dir, id: id, from: shown, answer: ans, list: shuffle([ans].concat(wrong)) };
+    }
+
+    /* one written form can have two labels (食べられる = potential and passive), so collect every match */
+    function gridQuestion(v, form) {
+        var id = form || pick(FORMS).id, shown = conjugate(v, id), tags = [];
+        FORMS.forEach(function (f) {
+            if (conjugate(v, f.id).kana !== shown.kana) return;
+            (TAGS[f.id] || [f.id]).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); });
+        });
+        return { v: v, grid: true, id: id, from: shown, tags: tags, sel: [] };
+    }
+
+    function newQuestion() {
+        var v; do { v = pick(VERBS); } while (v === lastVerb);
+        lastVerb = v;
+        /* a chosen weak spot, or now and then (1 in 4) one from this round type */
+        var spot = null;
+        if (only) spot = pick(only);
+        else {
+            var mine = weakKeys().filter(function (k) { return k.charAt(0) === opt.round.charAt(0); });
+            if (mine.length && Math.random() < 0.25) spot = pick(mine);
+        }
+        var round = spot ? { s: 'switch', m: 'meaning', g: 'grid' }[spot.charAt(0)] : opt.round;
+        if (round === 'grid') return gridQuestion(v, spot && spot.slice(2));
+        if (round === 'meaning') return meaningQuestion(v, opt.dir === 'mix' ? pick(['je','ej']) : opt.dir, spot && spot.slice(2));
+        var task = makeTask();
+        if (spot) while (task.ask !== spot.slice(2)) task = makeTask();
+        var o = options(v, task);
+        return { v: v, task: task, from: conjugate(v, task.from), answer: { jp: o.answer }, list: o.list.map(function (x) { return x === o.answer ? null : { jp: x }; }) };
+    }
+
+    function word(x) {
+        if (!showKanjiInPrompt) return x.kana;
+        return x.kanji + (x.kanji === x.kana ? '' : '<small>' + x.kana + '</small>');
+    }
+    function say() {
+        if (!window.speechSynthesis || !q) return;
+        var u = new SpeechSynthesisUtterance((q.answer.jp && q.dir !== 'je' ? q.answer.jp : q.from).kana);
+        u.lang = 'ja-JP'; u.rate = 0.9; speakNow(u);
+    }
+    function hush() { if (window.speechSynthesis) window.speechSynthesis.cancel(); }
+    function btn(label, js, cls, extra) { return '<button type="button" class="' + (cls || '') + '" onclick="' + js + '"' + (extra || '') + '>' + label + '</button>'; }
+    function seg(key, list) { return '<div class="row">' + list.map(function (x) { return btn(x[1], "fdSet('" + key + "','" + x[0] + "')", opt[key] === x[0] ? 'on' : ''); }).join('') + '</div>'; }
+
+    function pill(w) { return '<span class="pill ' + w + '">' + w.toUpperCase() + '</span>'; }
+
+    function draw() {
+        var h = '', bar = '';
+        if (screen === 'start') {
+            h = '<h3>Round</h3>' + seg('round', [['switch','Switch'],['meaning','Meaning'],['grid','Grid']])
+              + (opt.round === 'meaning' ? '<h3>Direction</h3>' + seg('dir', [['je','J→E'],['ej','E→J'],['mix','Mixed']]) : '')
+              + '<h3>Length</h3>' + seg('len', [['10','10'],['20','20'],['0','Endless']])
+              + '<h3>Script</h3><div class="row">' + btn('Kanji', 'fdKanji(true)', showKanjiInPrompt ? 'on' : '') + btn('Kana only', 'fdKanji(false)', showKanjiInPrompt ? '' : 'on') + '</div>'
+              + (playMode ? '<p style="text-align:center">Play Mode: results are not saved.</p>' : '')
+              + '<div class="row">' + btn('Start ▶', 'fdStart()', 'main') + '</div>' + weakHtml();
+        } else if (screen === 'end') {
+            h = '<div class="card"><strong>' + (total ? 'Round over: ' + right + ' of ' + total + ' correct.' : 'Round ended.') + '</strong></div><div class="row">' + btn('Back to start', 'fdBack()', 'main') + '</div>' + weakHtml();
+        } else {
+            var done = q.picked !== undefined, ok = q.grid ? done && q.picked : q.picked === q.answerIndex;
+            h = '<div style="display:flex;justify-content:space-between"><small>Question ' + asked + (+opt.len ? ' of ' + opt.len : '') + '</small><small>' + right + ' correct</small></div>';
+            if (q.grid) h += '<div class="card"><div class="big">' + word(q.from) + '</div>' + q.v.meaning + '<div class="ask">Tap every label that fits</div></div>';
+            else if (q.task) h += '<div class="card"><div class="big">' + word(q.from) + '</div>' + q.v.meaning + '<div class="ask">' + q.task.ask.replace(/polite|plain(?! volitional)/, function (w) { return pill(w); }) + '</div></div>';
+            else if (q.dir === 'je') h += '<div class="card"><div class="big">' + word(q.from) + '</div>' + btn('🔊', 'fdSay()', '', ' aria-label="Listen"') + '</div>';
+            else h += '<div class="card">' + (hasTwin(q.id) ? pill(isPolite(q.id) ? 'polite' : 'plain') : '') + '<div class="big">' + english(q.v, q.id) + '</div>' + '</div>';
+            if (q.grid) {
+                var cell = function (x) {
+                    var on = q.sel.indexOf(x[0]) > -1, yes = q.tags.indexOf(x[0]) > -1;
+                    var cls = !done ? (on ? 'on' : '') : yes ? (on ? 'hit' : 'miss') : on ? 'bad' : '';
+                    return btn(x[1], "fdTag('" + x[0] + "')", cls, ' aria-pressed="' + on + '"');
+                };
+                h += '<div class="tags">' + SWITCHES.map(cell).join('') + '</div><div class="tags">' + KINDS.map(cell).join('') + '</div>';
+            } else {
+            h += '<div class="opts">' + q.list.map(function (x, i) {
+                var cls = !done ? '' : i === q.answerIndex ? (ok ? 'hit' : 'miss') : i === q.picked ? 'bad' : '';
+                return btn(x.en !== undefined ? x.en : word(x.jp), 'fdTap(' + i + ')', cls);
+            }).join('') + '</div>';
+            }
+            if (done) {
+                h += '<div class="card"><strong style="color:var(--' + (ok ? 'success' : 'warning') + ')">' + (ok ? 'Correct!' : 'Not quite.') + '</strong><br><small>Verb type: ' + classLabel(q.v) + '</small><br>' + btn('🔊 Listen', 'fdSay()') + '</div>';
+                bar = btn('← Undo', 'fdUndo()') + btn(+opt.len && asked >= +opt.len ? 'Finish' : 'Next', 'fdNext()', 'main');
+            } else if (q.grid) {
+                var none = q.sel.length ? '' : ' disabled';
+                bar = btn('← Clear', 'fdUndo()', '', none) + btn('Check', 'fdCheck()', 'main', none);
+            }
+        }
+        $('fd-body').innerHTML = h;
+        $('fd-foot').innerHTML = bar ? '<div class="wrap"><div class="row">' + bar + '</div></div>' : '';
+    }
+    function top() { $('fd-scroll').scrollTop = 0; }
+
+    window.fdSet = function (k, v) { opt[k] = v; try { localStorage.setItem('jp_verbs_formdrills', JSON.stringify(opt)); } catch (e) {} draw(); };
+    window.fdKanji = function (on) {
+        showKanjiInPrompt = on;
+        $('chk-opt-kanji').checked = on; $('lbl-opt-kanji').classList.toggle('selected', on);
+        saveState(); draw();
+    };
+    window.fdStart = function (k) { only = k === undefined ? null : k === '' ? weakKeys() : [k]; if (only && !only.length) return; asked = right = total = 0; screen = 'play'; next(); };
+    function finish() { hush(); screen = 'end'; draw(); top(); }
+    function next() {
+        hush();
+        if (+opt.len && asked >= +opt.len) return finish();
+        q = newQuestion();
+        if (q.task) {
+            var at = q.list.indexOf(null); q.list[at] = q.answer;
+        }
+        if (!q.grid) q.answerIndex = q.list.indexOf(q.answer);
+        asked++; draw(); top();
+        if (q.dir === 'je' && autoSpeakAnswer) say();
+    }
+    window.fdNext = next;
+    window.fdSay = say;
+    function score(ok) {
+        total++; if (ok) right++;
+        snap = null;
+        if (!playMode) {
+            var k = q.task ? 's|' + q.task.ask : (q.grid ? 'g|' : 'm|') + q.id, old = formStats[k];
+            snap = { k: k, row: old ? { seen: old.seen, miss: old.miss, run: old.run } : null };
+            var r = old || (formStats[k] = { seen: 0, miss: 0, run: 0 });
+            r.seen++; if (ok) r.run++; else { r.miss++; r.run = 0; }
+            saveState();
+        }
+        draw();
+    }
+    window.fdTap = function (i) {
+        if (q.picked !== undefined) return;
+        q.picked = i; score(i === q.answerIndex);
+        if (q.dir !== 'je' && autoSpeakAnswer) say();
+    };
+    window.fdTag = function (t) {
+        if (q.picked !== undefined) return;
+        var at = q.sel.indexOf(t); if (at < 0) q.sel.push(t); else q.sel.splice(at, 1);
+        draw();
+    };
+    window.fdCheck = function () {
+        if (screen !== 'play' || !q.grid || q.picked !== undefined || !q.sel.length) return;
+        q.picked = q.sel.length === q.tags.length && q.tags.every(function (t) { return q.sel.indexOf(t) > -1; });
+        score(q.picked);
+        if (autoSpeakAnswer) say();
+    };
+    window.fdUndo = function () {
+        if (screen !== 'play') return;
+        if (q.picked === undefined) { if (q.grid) { q.sel = []; draw(); } return; }
+        hush(); if (q.grid ? q.picked : q.picked === q.answerIndex) right--; total--; delete q.picked;
+        if (q.grid) q.sel = [];
+        if (snap) { if (snap.row) formStats[snap.k] = snap.row; else delete formStats[snap.k]; snap = null; saveState(); }
+        draw();
+    };
+    window.fdBack = function () { screen = 'start'; draw(); top(); };
+    window.fdOpen = function () {
+        cancelPendingSpeak(); hush(); $('user-input').blur();
+        screen = 'start'; $('fd-screen').style.display = 'flex'; draw(); top();
+    };
+    window.fdClose = function () {
+        if (screen === 'play') return finish();
+        hush(); $('fd-screen').style.display = 'none'; screen = 'start';
+    };
+
+    window.addEventListener('keydown', function (e) {
+        if ($('fd-screen').style.display !== 'flex') return;
+        e.stopImmediatePropagation();
+        if (e.key === 'Escape') window.fdClose();
+    }, true);
+    var x0 = 0, y0 = 0;
+    $('fd-screen').addEventListener('touchstart', function (e) { e.stopPropagation(); x0 = e.changedTouches[0].screenX; y0 = e.changedTouches[0].screenY; }, { passive: true });
+    $('fd-screen').addEventListener('touchend', function (e) {
+        e.stopPropagation();
+        var dx = e.changedTouches[0].screenX - x0, dy = e.changedTouches[0].screenY - y0;
+        if (Math.abs(dx) <= 70 || Math.abs(dx) <= Math.abs(dy)) return;
+        if (dx > 0) { if (screen === 'start') window.fdStart(); else if (screen === 'play') { if (q.picked !== undefined) next(); else window.fdCheck(); } }
+        else window.fdUndo();
+    }, { passive: true });
+})();
 </script>
 <!-- polyglot-copyright -->
 <footer style="text-align:center; margin:1rem auto 0 auto; padding:1rem 20px 0 20px;
