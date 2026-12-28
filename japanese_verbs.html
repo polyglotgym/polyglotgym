@@ -412,7 +412,7 @@ body:has(#shutter-header-area.collapsed) .score-board-progress-row { border-radi
         <div class="guide-scroll">
             <div id="guide-user-content" class="guide-body">
                 <h3 style="color: var(--accent); margin: 0 0 1rem 0; text-align: center; font-size: 1.15rem;">How to Use This App</h3>
-                <p><strong>Form Drills.</strong> Open it from Options. <strong>Switch</strong>: change one verb form into another. <strong>Meaning</strong>: Japanese to English, English to Japanese, or mixed. <strong>Grid</strong>: tap every label that fits the form, then Check (or swipe right). <em>No add-on</em> means the plain verb, adjusted only by Polite, Negative and Past. Tap an answer: green is correct, amber is the answer you missed, red is wrong. Swipe right to start or move on, swipe left to undo. <strong>Weak spots</strong> lists the forms you have missed, until you get each right five times running; drill one or all of them. All verbs and forms are included, and results do not affect your main deck.</p>
+                <p><strong>Form Drills.</strong> Open it from Options. <strong>Switch</strong>: change one verb form into another. <strong>Meaning</strong>: Japanese to English, English to Japanese, or mixed. <strong>Grid</strong>: tap every label that fits the form, then Check (or swipe right). <em>Dictionary</em> is only for the dictionary form; a form that is just polite, negative or past needs only those labels. <em>And / please</em> is the て-form. Tap an answer: green is correct, amber is the answer you missed, red is wrong. Swipe right to start or move on, swipe left to undo. <strong>Weak spots</strong> lists the forms you have missed, until you get each right five times running; drill one or all of them. All verbs and forms are included, and results do not affect your main deck.</p>
 
                 <div class="guide-subsection" style="margin-top: 0;">What this is</div>
                 <p>A <strong>high-intensity drill tool</strong> for one thing: Japanese verb conjugation. Not vocabulary, not kanji readings, not politeness strategies — just form production.</p>
@@ -3307,7 +3307,7 @@ var BASIC = ['dict','neg','past','past_neg','masu','masen','mashita','masen_desh
         neg:    ['Make it negative', 'Make it positive', [['dict','neg'],['past','past_neg'],['masu','masen'],['mashita','masen_deshita']]],
         past:   ['Make it past', 'Make it non-past', [['dict','past'],['neg','past_neg'],['masu','mashita'],['masen','masen_deshita']]]
     };
-    var DERIVE = { te:'te-form', ba:'“if” (ba) form', tai:'“want to” form', potential:'potential (“can”)', passive:'passive', causative:'causative', volitional:'plain volitional (“let’s”)', imperative:'imperative (command)' };
+    var DERIVE = { te:'te-form', ba:'“if” form', tai:'“want to” form', potential:'potential (“can”)', passive:'passive', causative:'causative', volitional:'plain volitional (“let’s”)', imperative:'imperative (command)' };
     function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
     function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
@@ -3402,9 +3402,9 @@ var BASIC = ['dict','neg','past','past_neg','masu','masen','mashita','masen_desh
             + keys.map(function (k) { var r = formStats[k]; return '<div class="row">' + btn(spotName(k) + '<small>missed ' + r.miss + ' of ' + r.seen + '</small>', "fdStart('" + k + "')") + '</div>'; }).join('');
     }
     var SWITCHES = [['polite','Polite'],['negative','Negative'],['pastt','Past']];
-    var KINDS = [['none','No add-on'],['te','Te-form'],['ba','If (ba)'],['volitional','Volitional'],['tai','Want to'],['imperative','Imperative'],['potential','Potential'],['passive','Passive'],['causative','Causative']];
-    var TAGS = { dict:['none'], neg:['none','negative'], past:['none','pastt'], past_neg:['none','negative','pastt'],
-        masu:['none','polite'], masen:['none','polite','negative'], mashita:['none','polite','pastt'], masen_deshita:['none','polite','negative','pastt'],
+    var KINDS = [['none','Dictionary'],['te','And / please'],['ba','If'],['volitional','Volitional'],['tai','Want to'],['imperative','Imperative'],['potential','Potential'],['passive','Passive'],['causative','Causative']];
+    var TAGS = { dict:['none'], neg:['negative'], past:['pastt'], past_neg:['negative','pastt'],
+        masu:['polite'], masen:['polite','negative'], mashita:['polite','pastt'], masen_deshita:['polite','negative','pastt'],
         mashou:['volitional','polite'] };
     var screen = 'start', q = null, asked = 0, right = 0, total = 0, lastVerb = null;
     var $ = function (id) { return document.getElementById(id); };
@@ -3485,8 +3485,13 @@ var BASIC = ['dict','neg','past','past_neg','masu','masen','mashita','masen_desh
     }
     function say() {
         if (!window.speechSynthesis || !q) return;
-        var u = new SpeechSynthesisUtterance((q.answer.jp && q.dir !== 'je' ? q.answer.jp : q.from).kana);
-        u.lang = 'ja-JP'; u.rate = 0.9; speakNow(u);
+        var u = new SpeechSynthesisUtterance((q.answer && q.answer.jp && q.dir !== 'je' ? q.answer.jp : q.from).kana);
+        u.lang = 'ja-JP'; u.rate = 0.85;
+        /* same voice choice as the main screen, falling back to any Japanese voice */
+        var ja = window.speechSynthesis.getVoices().filter(function (v) { return v.lang.toLowerCase().indexOf('ja') === 0; });
+        var google = ja.filter(function (v) { return v.name.toLowerCase().indexOf('google') > -1; });
+        if (ja.length) u.voice = google[0] || ja[0];
+        speakNow(u);
     }
     function hush() { if (window.speechSynthesis) window.speechSynthesis.cancel(); }
     function btn(label, js, cls, extra) { return '<button type="button" class="' + (cls || '') + '" onclick="' + js + '"' + (extra || '') + '>' + label + '</button>'; }
