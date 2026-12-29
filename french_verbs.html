@@ -1886,7 +1886,7 @@ function avNext(){
     if((n&&avAsked>=n)||(avWeakOnly&&!weak.length)){ avFinish(); return; }
     var want=weak.length&&(avWeakOnly||Math.random()<0.3);
     for(i=0;i<3000;i++){
-        if(i===1500) avSeen={};
+        if(i===1500&&!q) avSeen={};
         var c=avMake(); if(!c) break;
         if((avQ&&c.full===avQ.full)||avSeen[c.full]) continue;
         if(!want||weak.indexOf(c.key)>-1){ q=c; break; }
@@ -1969,7 +1969,7 @@ function qfNext(){
     if((n&&qfAsked>=n)||(qfWeakOnly&&!weak.length)){ qfFinish(); return; }
     var want=weak.length&&(qfWeakOnly||Math.random()<0.3);
     for(i=0;i<1500;i++){
-        if(i===800) qfSeen={};
+        if(i===800&&!q) qfSeen={};
         var c=qfMake(qfWeakOnly||kind==='mixed'?swAny(['part','stem']):kind); if(!c) break;
         if((qfQ&&c.key===qfQ.key)||qfSeen[c.key]) continue;
         if(!want||weak.indexOf(c.key)>-1){ q=c; break; }
@@ -2042,7 +2042,7 @@ function mnNext(){
     if((n&&mnAsked>=n)||(mnWeakOnly&&!weak.length)){ mnFinish(); return; }
     var want=weak.length&&(mnWeakOnly||Math.random()<0.3);
     for(i=0;i<3000;i++){
-        if(i===1500) mnSeen={};
+        if(i===1500&&!q) mnSeen={};
         var c=mnMake(dir==='mixed'?swAny(['f2e','e2f']):dir); if(!c) break;
         if((mnQ&&c.fr===mnQ.fr)||mnSeen[c.fr]) continue;
         if(!want||weak.indexOf(c.key)>-1){ q=c; break; }
