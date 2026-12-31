@@ -3425,7 +3425,8 @@ function pinExtras(body) {
         var back = body.querySelector('button'), row = document.createElement('div');
         row.style.cssText = 'display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px';
         back.parentNode.insertBefore(row, back);
-        back.style.cssText = 'width:auto;justify-self:start';
+        back.textContent = '←'; back.setAttribute('aria-label', 'All drills');
+        back.style.cssText = 'width:auto;justify-self:start;font-size:1.7rem;line-height:1;padding:4px 16px';
         row.appendChild(back);
         row.insertAdjacentHTML('beforeend', '<strong style="text-align:center;font-size:1.15rem">' + PIN_TITLES[pinScreen.slice(0, -6)] + '</strong>');
     }
@@ -3444,6 +3445,29 @@ window.addEventListener('keydown', function(e) { if (pinEl('pin-screen').style.d
     if (n === 'touchstart') { pinX = t.screenX; pinY = t.screenY; }
     if (n === 'touchend') pinSwipe(t.screenX - pinX, t.screenY - pinY);
 }, { passive: true }); });
+
+    
+/* ===== Finish early ===== */
+(function(){
+  var row=document.querySelector('.score-board-progress-row'), b=document.createElement('button');
+  b.type='button'; b.className='score-board-gear-btn'; b.textContent='🏳️'; b.title='Finish early'; b.setAttribute('aria-label','Finish early');
+  b.style.cssText='left:0.75rem;right:auto;visibility:hidden'; row.appendChild(b);
+  function show(){ b.style.visibility = sessionStarted && !sessionComplete && sessionTotal>0 ? 'visible' : 'hidden'; }
+  ['updateScoreboard','generateQuestion','triggerCompletionState','initSessionDeck'].forEach(function(n){ var f=window[n]; window[n]=function(){ var r=f.apply(this,arguments); show(); return r; }; });
+  b.onclick=function(){
+    var done=activeCardIndex, all=currentSessionDeck.length;
+    triggerCompletionState();
+    document.getElementById('feedback-message').insertAdjacentHTML('beforeend','<div style="text-align:center;font-size:0.85rem">Finished early: '+done+' of '+all+' cards.</div>');
+    var k=document.createElement('button'); k.className='completion-btn'; k.textContent='▶ Keep going';
+    k.onclick=function(){
+      sessionComplete=false; sessionStarted=true;
+      document.querySelector('#feedback-container .completion-actions').remove();
+      var nx=document.getElementById('next-btn'); if(nx) nx.style.display='';
+      generateQuestion();
+    };
+    document.querySelector('#feedback-container .completion-actions').prepend(k);
+  };
+})();
 
     window.onload = function() {
         populateVerbSelector(); loadState(); initSessionDeck();
