@@ -180,9 +180,13 @@
         #pin-screen .pin-row{display:flex;gap:0.4rem;margin:0.4rem 0}#pin-screen .pin-row>*{flex:1}
         #pin-screen button.on{border-color:var(--accent)}
         #pin-screen button.pin-main{background:var(--accent);border-color:var(--accent);color:#0d0c10;font-weight:700}
-        #pin-screen button.pin-main .acc{color:inherit}
+        #pin-screen button.pin-main .acc,#pin-screen .gr-grid button.sel .acc{color:inherit}
+        #pin-screen .pin-say{display:flex;justify-content:center;gap:0.4rem;margin-top:0.4rem}
+        #pin-screen .gr-grid small.hl{color:#0d0c10;background:var(--accent);border-radius:0.3rem;font-weight:700}
+        #pin-screen .gr-grid small.hl .acc{color:inherit}
         #pin-screen button.pin-main,#pin-screen button.pin-wide{width:100%;margin-top:0.4rem}
         #pin-screen .pin-card{background:var(--card-bg);border:1px solid var(--border);border-radius:0.9rem;padding:0.75rem;margin:0.6rem 0;text-align:center}
+        #pin-screen .pin-sent{font-size:1.35rem;font-weight:700;line-height:1.5;margin-bottom:0.4rem}
         #pin-screen .pin-big{font-size:2.1rem;font-weight:700}
         #pin-screen button.sw-ok{border-color:#22c55e;background:rgba(34,197,94,.22)}
         #pin-screen button.sw-no{border-color:#ef4444;background:rgba(239,68,68,.22)}
@@ -515,11 +519,17 @@
 <div class="guide-subsection">Drills: Switch</div>
                 <p>Open it from the Drills button in Options. Change it asks for another person or tense; Answer it asks you to reply to a question. Tap one of the four answers. It uses the verbs, tenses and pronouns ticked in Options. A weak spot clears after 5 right in a row. With Swipe for answers on, say your answer first, then swipe right to see the choices. After answering, swipe right for the next question, left to undo.</p>
 <div class="guide-subsection">Drills: Grid</div>
-                <p>Also under Drills. Tap every box the form fits, then Check. A dashed green box is one you missed. Fill the grid ends when every box has been answered correctly: Standard keeps one verb and lights your boxes, Challenge changes verb and keeps them blank. Swipe right to check or move on, left to clear.</p>
+                <p>Also under Drills. Tap every box the form fits, then Check. Use everything ignores what is ticked in Options. A dashed green box is one you missed. Fill the grid ends when every box has been answered correctly: Standard keeps one verb and lights your boxes, Challenge changes verb and keeps them blank. Swipe right to check or move on, left to clear.</p>
 <div class="guide-subsection">Drills: Meaning</div>
                 <p>Also under Drills. Match a Spanish form with its English, in either direction. The English is a guide, as the tenses overlap. <em>Hablé</em> is shown as "I spoke" and <em>hablaba</em> as "I was speaking / used to speak", but real English often says "I spoke" for either. <em>He hablado</em> is shown as "I have spoken", though in Spain it is also used for things done today, where English may say "I spoke". Verbs that describe a state, such as <em>tener</em> and <em>saber</em>, show "used to" only.</p>
 <div class="guide-subsection">Drills: Quick forms</div>
                 <p>Also under Drills. Pick the past participle, future stem or preterite stem of a verb. Regular and irregular verbs are mixed. The participle round also includes <em>ver, abrir, volver, romper</em> and <em>morir</em>, when irregular verbs are ticked and no single verb is selected.</p>
+<div class="guide-subsection">Drills: Does it change?</div>
+                <p>Also under Drills. Pick the right spelling for a person in the present or preterite. About half the questions have a change (<em>pienso</em>, <em>durmió</em>, <em>busqué</em>) and half do not. <em>Buscar, tocar, llegar, pagar, empezar, jugar, pedir</em> and <em>sentir</em> are added when stem-change verbs are ticked and no single verb is selected.</p>
+<div class="guide-subsection">Drills: Stress ear</div>
+                <p>Also under Drills. Listen, then pick <em>hablo</em> (yo, present) or <em>habló</em> (él, preterite). It uses regular -ar verbs, plus a few extra everyday ones when no single verb is selected. Slow plays it again more slowly.</p>
+<div class="guide-subsection">Drills: Which past? and Ser or estar?</div>
+                <p>Also under Drills. Pick the form that fills the gap. You then see the English and the reason, and can play the whole sentence. Which past? follows Spain usage, where <em>hoy</em> and <em>esta semana</em> usually take the perfect, and uses the verbs ticked in Options. In real speech the choice between preterite and imperfect can depend on what the speaker means.</p>
 <div class="guide-subsection">Unpinning inline</div>
                 <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo puts the card back exactly as it was before you answered it, which includes re-pinning it.</p>
 
@@ -1444,9 +1454,9 @@
         if (l) l.classList.toggle('selected', purpleAccents);
     }
     function updatePurple() { purpleAccents = document.getElementById('chk-opt-purple').checked; applyPurple(); saveState(); }
-    function colourAccents(root) {
+    function colourAccents(root, buttonsToo) {
         var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
-        while ((n = w.nextNode())) if (/[áéíóúÁÉÍÓÚ]/.test(n.nodeValue) && !n.parentNode.closest('.acc, button, select')) list.push(n);
+        while ((n = w.nextNode())) if (/[áéíóúÁÉÍÓÚ]/.test(n.nodeValue) && !n.parentNode.closest(buttonsToo ? '.acc, select' : '.acc, button, select')) list.push(n);
         list.forEach(function(t) {
             var box = document.createElement('span');
             box.innerHTML = escapeHtml(t.nodeValue).replace(/[áéíóúÁÉÍÓÚ]/g, '<span class="acc">$&</span>');
@@ -2775,7 +2785,7 @@
 var swKind = 'sw';
 var MN_ING = { Hablar: 'speaking', Cantar: 'singing', Trabajar: 'working', Estudiar: 'studying', Comer: 'eating', Beber: 'drinking', Aprender: 'learning', Vivir: 'living', Escribir: 'writing', Recibir: 'receiving', Pensar: 'thinking', Dormir: 'sleeping', Hacer: 'doing', Decir: 'saying', Venir: 'coming', Poner: 'putting', Salir: 'leaving', Dar: 'giving', Ir: 'going' };
 var MN_WHO = { yo: 'I', tu: 'you (friend)', el: 'he', nosotros: 'we', vosotros: 'you all', ellos: 'they' };
-function swStore() { return swKind === 'qf' ? swData.quick || (swData.quick = {}) : swKind === 'mn' ? swData.mean || (swData.mean = {}) : swData.weak; }
+function swStore() { return swKind === 'wp' ? swData.past || (swData.past = {}) : swKind === 'se' ? swData.serestar || (swData.serestar = {}) : swKind === 'ea' ? swData.ear || (swData.ear = {}) : swKind === 'ch' ? swData.change || (swData.change = {}) : swKind === 'qf' ? swData.quick || (swData.quick = {}) : swKind === 'mn' ? swData.mean || (swData.mean = {}) : swData.weak; }
 function swHideKey() { return swKind + 'Hide'; }
 function mnEnglish(v, t, p) {
     // verbs that are states have no "was ...ing" here, so they show "used to" only
@@ -2787,15 +2797,15 @@ function mnMake(dir) {
     if (!verbs.length || !ts.length || !ps.length) return null;
     var v = swAny(verbs), t = swAny(ts), p = swAny(ps), toEn = dir === 'es';
     var es = swShow(v, t, p), en = mnEnglish(v, t, p);
-    var usedEs = [es], usedEn = [en], opts = [toEn ? en : es], near = [], rest = [];
+    var side = toEn ? swShow : swForm, usedEs = [side(v, t, p)], usedEn = [en], opts = [toEn ? en : swForm(v, t, p)], near = [], rest = [];
     ['pres', 'pret', 'impf', 'pp', 'fut', 'cond'].forEach(function(x) { if (x !== t) (/pret|impf|pp/.test(x) && /pret|impf|pp/.test(t) ? near : rest).push([x, p]); });
     subjectPronounsArray.forEach(function(x) { if (x !== p) rest.push([t, x]); });
     swShuffle(near).concat(swShuffle(rest)).forEach(function(c) {
-        var a = swShow(v, c[0], c[1]), b = mnEnglish(v, c[0], c[1]);
+        var a = side(v, c[0], c[1]), b = mnEnglish(v, c[0], c[1]);
         // never offer a choice that could also be right
         if (opts.length < 4 && usedEs.indexOf(a) < 0 && usedEn.indexOf(b) < 0) { usedEs.push(a); usedEn.push(b); opts.push(toEn ? b : a); }
     });
-    return { v: v, prompt: toEn ? es : en, answer: toEn ? en : es, spoken: es, toEn: toEn, note: '', options: swShuffle(opts),
+    return { v: v, prompt: toEn ? es : en, answer: opts[0] === undefined ? '' : (toEn ? en : swForm(v, t, p)), spoken: es, toEn: toEn, note: '', options: swShuffle(opts),
         ask: toEn ? 'Tap the English' : 'Tap the Spanish', key: tenseNamesFullMap[t] + ', ' + swName(p) };
 }
 function mnStartHtml() {
@@ -2811,12 +2821,13 @@ function mnStartHtml() {
 
 /* ===== Quick forms (plays on the Switch screens) ===== */
 // each entry: right answer first, then three believable wrong ones
-var QF_PART = { Escribir: 'escrito escribido escribito escrieto', Hacer: 'hecho hacido hacho hizo', Decir: 'dicho decido decho dijo', Poner: 'puesto ponido pusto posto',
-    Ver: 'visto veído viesto vido', Abrir: 'abierto abrido abrito abiesto', Volver: 'vuelto volvido volto vuelvo', Romper: 'roto rompido rompto ruto', Morir: 'muerto morido morto muero' };
-var QF_FUT = { Tener: 'tendr tener tenr tiendr', Hacer: 'har hacer hacr hazr', Saber: 'sabr saber sabdr sepr', Decir: 'dir decir dicir decr', Venir: 'vendr venir venr viendr',
-    Poner: 'pondr poner ponr pongr', Salir: 'saldr salir salr salgr', Poder: 'podr poder puedr poddr', Querer: 'querr querer quer quierr' };
-var QF_PRET = { Tener: 'tuv ten tien teng', Hacer: 'hic hac hag hec', Saber: 'sup sab sep sub', Decir: 'dij dec dic dig', Venir: 'vin ven vien veng', Poner: 'pus pon pong pos',
-    Poder: 'pud pod pued pus', Querer: 'quis quer quier quir', Estar: 'estuv est estab estiv', Ser: 'fu se er so', Ir: 'fu i va vay' };
+// each entry: the right answer, then wrong ones, several borrowed from Italian, Portuguese and French
+var QF_PART = { Escribir: 'escrito escribido escritto escrit escrivido', Hacer: 'hecho hacido feito fatto fait', Decir: 'dicho decido detto dit dito', Poner: 'puesto ponido posto ponuto posé',
+    Ver: 'visto veído veduto vu vido', Abrir: 'abierto abrido aperto aberto ouvert', Volver: 'vuelto volvido volto voltado volvuto', Romper: 'roto rompido rotto rompu rompto', Morir: 'muerto morido morto mort moruto' };
+var QF_FUT = { Tener: 'tendr tener terr tiendr', Hacer: 'har hacer far fer', Saber: 'sabr saber sapr saur', Decir: 'dir decir dicer decr', Venir: 'vendr venir verr viendr',
+    Poner: 'pondr poner porr ponr', Salir: 'saldr salir sortir saur', Poder: 'podr poder potr pourr', Querer: 'querr querer vorr quier' };
+var QF_PRET = { Tener: 'tuv tiv ten teni', Hacer: 'hic fiz fec hac', Saber: 'sup sab sepp soub', Decir: 'dij diss dix dec', Venir: 'vin vim venn ven', Poner: 'pus pos pon pun',
+    Poder: 'pud pot pod pued', Querer: 'quis voll quer quier', Estar: 'estuv estiv stett est', Ser: 'fu fo se er', Ir: 'fu fo va and' };
 var QF_EXTRA = [['Ver', 'to see'], ['Abrir', 'to open'], ['Volver', 'to return'], ['Romper', 'to break'], ['Morir', 'to die']];
 var QF_LABEL = { part: 'past participle', fut: 'future stem', pret: 'preterite stem' };
 function qfList(kind) {
@@ -2828,15 +2839,16 @@ function qfList(kind) {
 }
 function qfChoices(v, kind) {
     var table = kind === 'part' ? QF_PART : kind === 'fut' ? QF_FUT : QF_PRET;
-    if (table[v.verb]) return { irregular: true, list: table[v.verb].split(' ') };
+    if (table[v.verb]) { var w = table[v.verb].split(' '); return { irregular: true, list: [w[0]].concat(swShuffle(w.slice(1)).slice(0, 3)) }; }
     var inf = v.verb.toLowerCase(), root = inf.slice(0, -2), type = inf.slice(-2), st = v.stressedStem, c;
     // very short verbs need hand-picked choices
     var short = { part: { Ir: 'ido yendo ito iado', Ser: 'sido serido seído suesto', Dar: 'dado dido dato diesto' }, fut: { Ir: 'ir ire i vay', Ser: 'ser se sir sear', Dar: 'dar da der dir' } };
     if (short[kind] && short[kind][v.verb]) return { irregular: false, list: short[kind][v.verb].split(' ') };
-    if (kind === 'part') c = type === 'ar' ? [root + 'ado', root + 'ido', st ? st + 'ado' : root + 'ato', root + 'ito', root + 'ato'] : [root + 'ido', root + 'ado', st ? st + 'ido' : root + 'ito', root + 'ierto', root + 'ito'];
+    if (kind === 'part') c = type === 'ar' ? [root + 'ado', root + 'ido', st ? st + 'ado' : root + 'ato', root + 'ito', root + 'ato'] : [root + 'ido', root + 'ado', st ? st + 'ido' : root + 'ito', root + 'ierto', root + 'ito', root + 'uto'];
     else if (kind === 'fut') c = [inf, root + (type === 'er' ? 'ir' : 'er'), st ? st + type : root + (type === 'ar' ? 'ir' : 'ar'), root, root + 'ar'];
     else c = [root, inf, st || root + 'uv', root + type.charAt(0), root + 'uv'];
-    return { irregular: false, list: c.filter(function(x, i) { return c.indexOf(x) === i; }).slice(0, 4) };
+    c = c.filter(function(x, i) { return c.indexOf(x) === i; });
+    return { irregular: false, list: [c[0]].concat(swShuffle(c.slice(1)).slice(0, 3)) };
 }
 function qfMake(setting) {
     var kind = setting === 'mixed' ? swAny(['part', 'fut', 'pret']) : setting;
@@ -2849,7 +2861,7 @@ function qfMake(setting) {
     var right = pick.c.list[0];
     var reveal = kind === 'part' ? 'he ' + right : kind === 'fut' ? 'yo ' + right + 'é' :
         'yo ' + swForm(v, 'pret', 'yo') + (v.verb === 'Hacer' ? ', but él hizo' : '');
-    return { v: v, prompt: v.verb, answer: answer, spoken: reveal.split(',')[0], reveal: reveal, note: '', options: swShuffle(opts),
+    return { v: v, colour: { part: '#60a5fa', fut: '#f472b6', pret: '#2dd4bf' }[kind], prompt: v.verb, answer: answer, spoken: reveal.split(',')[0], reveal: reveal, note: '', options: swShuffle(opts),
         ask: 'Tap the ' + QF_LABEL[kind] + (kind === 'pret' ? ' (yo)' : ''), key: v.verb + ': ' + QF_LABEL[kind] };
 }
 function qfStartHtml() {
@@ -2859,6 +2871,260 @@ function qfStartHtml() {
         swPill('qfHide', 'Swipe for answers') +
         '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
         '<p><small>Uses the verbs ticked in Options. Regular and irregular verbs are mixed.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+        (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + weak.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+
+/* ===== Does it change? (plays on the Switch screens) ===== */
+// s: present stem when stressed; t: preterite stem for él and ellos; y: preterite stem for yo
+var CH_STEMS = { Pensar: { s: 'piens' }, Entender: { s: 'entiend' }, Poder: { s: 'pued' }, Querer: { s: 'quier' }, Dormir: { s: 'duerm', t: 'durm' } };
+var CH_EXTRA = [['Buscar', 'to look for', { y: 'busqu' }], ['Tocar', 'to touch / play', { y: 'toqu' }], ['Llegar', 'to arrive', { y: 'llegu' }], ['Pagar', 'to pay', { y: 'pagu' }],
+    ['Empezar', 'to begin', { s: 'empiez', y: 'empec' }], ['Jugar', 'to play', { s: 'jueg', y: 'jugu' }], ['Pedir', 'to ask for', { s: 'pid', t: 'pid' }], ['Sentir', 'to feel', { s: 'sient', t: 'sint' }]];
+var CH_END = { pres: { ar: 'o as a amos áis an', er: 'o es e emos éis en', ir: 'o es e imos ís en' }, pret: { ar: 'é aste ó amos asteis aron', er: 'í iste ió imos isteis ieron', ir: 'í iste ió imos isteis ieron' } };
+function chList() {
+    // irregular verbs belong to the other drills; regular ones are the "no change" questions
+    var list = swVerbs().filter(function(v) { return CH_STEMS[v.verb] || v.types.every(function(x) { return x === 'ar' || x === 'er' || x === 'ir'; }); })
+        .map(function(v) { return { verb: v.verb, meaning: v.meaning, c: CH_STEMS[v.verb] || {} }; });
+    if (!regularOnly && selectedIntervals.stemchange && pinEl('verb-isolate-selector').value === 'all')
+        list = list.concat(CH_EXTRA.map(function(x) { return { verb: x[0], meaning: x[1], c: x[2] }; }));
+    return list;
+}
+function chStem(v, t, i) {
+    var root = v.verb.toLowerCase().slice(0, -2), c = v.c;
+    if (t === 'pres') return c.s && (i < 3 || i === 5) ? c.s : root;
+    return (i === 0 && c.y) || ((i === 2 || i === 5) && c.t) || root;
+}
+function chMake() {
+    var list = chList(), ts = swTenses().filter(function(t) { return t === 'pres' || (t === 'pret'); }), ps = swPersons();
+    if (!list.length || !ts.length || !ps.length) return null;
+    var all = [];
+    list.forEach(function(v) {
+        var root = v.verb.toLowerCase().slice(0, -2);
+        ts.forEach(function(t) {
+            if (t === 'pret' && (v.verb === 'Poder' || v.verb === 'Querer')) return;   // pude, quise: irregular
+            ps.forEach(function(p) { var i = subjectPronounsArray.indexOf(p); all.push({ v: v, t: t, p: p, i: i, changed: chStem(v, t, i) !== root }); });
+        });
+    });
+    var yes = all.filter(function(x) { return x.changed; }), no = all.filter(function(x) { return !x.changed; });
+    if (!all.length) return null;
+    var q = swAny(!yes.length ? no : !no.length ? yes : Math.random() < 0.5 ? yes : no);
+    var v = q.v, t = q.t, i = q.i, inf = v.verb.toLowerCase(), root = inf.slice(0, -2), type = inf.slice(-2), c = v.c;
+    var end = CH_END[t][type].split(' ')[i], stem = chStem(v, t, i), answer = stem + end;
+    var fake = function(a, b) { return root.replace(new RegExp(a + '(?=[^aeiou]*$)'), b); };
+    var stems = [root, c.s, c.t, c.y, fake('e', 'ie'), fake('o', 'ue'), fake('u', 'ue'), fake('e', 'i'), fake('o', 'u')];
+    var opts = [answer], add = function(o) { if (opts.length < 4 && opts.indexOf(o) < 0) opts.push(o); };
+    swShuffle(stems.filter(function(x) { return x && x !== stem; })).slice(0, 3).forEach(function(x) { add(x + end); });
+    // short of choices: borrow the ending from the other tense or a neighbouring verb type
+    add(stem + CH_END[t === 'pres' ? 'pret' : 'pres'][type].split(' ')[i]);
+    add(stem + CH_END[t][type === 'er' ? 'ir' : 'er'].split(' ')[i]);
+    add(stem + CH_END[t][type === 'ar' ? 'er' : 'ar'].split(' ')[i]);
+    // still short (e.g. comemos): use the same verb with another person's ending
+    swShuffle(CH_END[t][type].split(' ')).forEach(function(e) { add(stem + e); });
+    var why = !q.changed ? 'No change here.' : (t === 'pret' && i === 0 && c.y) ? 'The spelling changes before é, to keep the same sound.' : 'The stem changes: ' + root + '- becomes ' + stem + '-.';
+    return { v: v, prompt: v.verb, answer: answer, spoken: answer, reveal: answer + '<br><small>' + why + '</small>', note: '', options: swShuffle(opts),
+        ask: swName(q.p) + ', ' + tenseNamesFullMap[t].toLowerCase(), key: v.verb + ': ' + swName(q.p) + ', ' + tenseNamesFullMap[t] };
+}
+function chStartHtml() {
+    var weak = swWeakKeys();
+    return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        swPill('chHide', 'Swipe for answers') +
+        '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+        '<p><small>Present and preterite only, using the verbs, tenses and pronouns ticked in Options. Irregular verbs are left out.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+        (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + weak.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+
+/* ===== Stress ear (plays on the Switch screens) ===== */
+// everyday -ar verbs used only here, as the app's own list has few stress pairs
+var EA_EXTRA = [['Mirar', 'to look'], ['Tomar', 'to take'], ['Llevar', 'to carry'], ['Comprar', 'to buy'], ['Pasar', 'to pass'], ['Llamar', 'to call'], ['Buscar', 'to look for'], ['Tocar', 'to touch / play']];
+function eaList() {
+    // only regular -ar verbs differ by stress alone: hablo / habló
+    var list = swVerbs().filter(function(v) { return v.types.join() === 'ar'; });
+    if (pinEl('verb-isolate-selector').value === 'all' && !regularOnly) list = list.concat(EA_EXTRA.map(function(x) { return { verb: x[0], meaning: x[1] }; }));
+    return list;
+}
+function eaMake() {
+    var list = eaList();
+    if (!list.length) return null;
+    var v = swAny(list), root = v.verb.toLowerCase().slice(0, -2), past = Math.random() < 0.5;
+    var opts = [root + 'o · yo, present', root + 'ó · él/ella, preterite'], form = root + (past ? 'ó' : 'o');
+    return { v: v, prompt: '🔊 Listen', say: form, spoken: form, answer: opts[past ? 1 : 0], options: opts, note: '', ask: 'Which did you hear?', key: form };
+}
+function eaStartHtml() {
+    var weak = swWeakKeys();
+    return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+        '<p><small>Regular -ar verbs only, yo present against él preterite.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+        (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + weak.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+
+/* ===== Which past? and Ser or estar? (play on the Switch screens) ===== */
+// Which past: sentence, verb, answer (0 perfect, 1 preterite, 2 imperfect), the three forms, English, reason
+var WP_ROWS = [
+    ["Hoy yo ya ___ con mi madre por teléfono.", "hablar", 0, "he hablado", "hablé", "hablaba", "Today I have already spoken to my mother on the phone.", "\"Hoy\" and \"ya\" trigger the perfect in Spain."],
+    ["¿Anoche tú ___ con el jefe antes de salir?", "hablar", 1, "has hablado", "hablaste", "hablabas", "Last night did you speak with the boss before leaving?", "\"Anoche\" marks a completed past timeframe."],
+    ["De pequeña, Elena ___ francés con su abuela todos los días.", "hablar", 2, "ha hablado", "habló", "hablaba", "As a child, Elena spoke French with her grandmother every day.", "\"De pequeña\" and \"todos los días\" show a past habit."],
+    ["Este verano nosotros ___ en tres festivales diferentes.", "cantar", 0, "hemos cantado", "cantamos", "cantábamos", "This summer we have sung at three different festivals.", "\"Este verano\" is an unfinished timeframe (Spain usage)."],
+    ["Vosotros ___ tres canciones en la boda del sábado pasado.", "cantar", 1, "habéis cantado", "cantasteis", "cantabais", "You all sang three songs at last Saturday’s wedding.", "Three songs on a finished occasion: a completed event."],
+    ["Mientras los niños ___, sus padres sacaban fotos.", "cantar", 2, "han cantado", "cantaron", "cantaban", "While the children were singing, their parents were taking photos.", "\"Mientras\" sets two simultaneous background actions."],
+    ["Esta semana yo ___ doce horas extra en la oficina.", "trabajar", 0, "he trabajado", "trabajé", "trabajaba", "This week I have worked twelve extra hours at the office.", "\"Esta semana\" is an ongoing time period."],
+    ["Mi padre ___ en esa fábrica desde 1995 hasta 2010.", "trabajar", 1, "ha trabajado", "trabajó", "trabajaba", "My father worked in that factory from 1995 to 2010.", "Closed start and end dates force the preterite."],
+    ["Antes tú siempre ___ desde casa los viernes por la tarde.", "trabajar", 2, "has trabajado", "trabajaste", "trabajabas", "Previously you always worked from home on Friday afternoons.", "\"Antes\" + \"siempre\" + recurring day forces habitual imperfect."],
+    ["¿Vosotros todavía no ___ para el examen de mañana?", "estudiar", 0, "habéis estudiado", "estudiasteis", "estudiabais", "Have you all still not studied for tomorrow's exam?", "\"Todavía no\" requires the perfect in Spain."],
+    ["Ayer por la tarde nosotros ___ en la biblioteca hasta las ocho.", "estudiar", 1, "hemos estudiado", "estudiamos", "estudiábamos", "Yesterday afternoon we studied in the library until eight.", "\"Ayer por la tarde\" is a finished time period."],
+    ["Yo ___ en mi cuarto cuando de repente se fue la luz.", "estudiar", 2, "he estudiado", "estudié", "estudiaba", "I was studying in my room when the power suddenly went out.", "Ongoing background action interrupted by a sudden event."],
+    ["¿Tú ___ alguna vez pulpo a la gallega en España?", "comer", 0, "has comido", "comiste", "comías", "Have you ever eaten Galician-style octopus in Spain?", "\"Alguna vez\" asks about life experience up to now."],
+    ["El domingo pasado ellos ___ paella en un chiringuito.", "comer", 1, "han comido", "comieron", "comían", "Last Sunday they ate paella at a beach bar.", "\"El domingo pasado\" denotes a completed past day."],
+    ["Antes nosotros siempre ___ juntos los domingos en casa de la abuela.", "comer", 2, "hemos comido", "comimos", "comíamos", "Previously we always ate together on Sundays at grandma's house.", "\"Antes\" and \"siempre\" signal a repeated past routine."],
+    ["Hoy Carlos ya ___ cuatro cafés y sigue con sueño.", "beber", 0, "ha bebido", "bebió", "bebía", "Today Carlos has already drunk four coffees and is still sleepy.", "\"Hoy\" and \"ya\" indicate an action within today."],
+    ["Anoche yo ___ tres vasos de agua y me fui a casa.", "beber", 1, "he bebido", "bebí", "bebía", "Last night I drank three glasses of water and went home.", "A counted, finished action, followed by the next one."],
+    ["Antes vosotros siempre ___ leche caliente antes de acostaros.", "beber", 2, "habéis bebido", "bebisteis", "bebíais", "Previously you all always drank warm milk before going to bed.", "\"Antes\" + \"siempre\" + recurring routine forces habitual imperfect."],
+    ["Este año nosotros ___ mucho vocabulario nuevo en clase.", "aprender", 0, "hemos aprendido", "aprendimos", "aprendíamos", "This year we have learned a lot of new vocabulary in class.", "\"Este año\" is an unfinished time expression."],
+    ["Tú ___ a conducir en verano de 2021, ¿verdad?", "aprender", 1, "has aprendido", "aprendiste", "aprendías", "You learned to drive in the summer of 2021, right?", "\"En verano de 2021\" marks a specific completed past time."],
+    ["En aquella época, los niños ___ las tablas de multiplicar cantando.", "aprender", 2, "han aprendido", "aprendieron", "aprendían", "In that era, children learned multiplication tables by singing.", "\"En aquella época\" sets a habitual past scene."],
+    ["Yo nunca ___ fuera de España, pero me gustaría probar.", "vivir", 0, "he vivido", "viví", "vivía", "I have never lived outside of Spain, but I would like to try.", "\"Nunca\" referring to life up to the present takes the perfect."],
+    ["Mis abuelos ___ en Sevilla durante cuarenta años antes de mudarse.", "vivir", 1, "han vivido", "vivieron", "vivían", "My grandparents lived in Seville for forty years before moving.", "\"Durante cuarenta años\" gives a closed, finished duration."],
+    ["Cuando yo conocí a Laura, ella ___ en un piso compartido.", "vivir", 2, "ha vivido", "vivió", "vivía", "When I met Laura, she was living in a shared flat.", "Ongoing background state when another event happened."],
+    ["¿Tú ya ___ el correo electrónico para cancelar la reserva?", "escribir", 0, "has escrito", "escribiste", "escribías", "Have you already written the email to cancel the reservation?", "\"Ya\" triggers the perfect tense in Spain."],
+    ["Ayer yo le ___ una carta muy larga a mi primo.", "escribir", 1, "he escrito", "escribí", "escribía", "Yesterday I wrote a very long letter to my cousin.", "\"Ayer\" forces the preterite."],
+    ["Antiguamente vosotros ___ postales cada vez que ibais de viaje.", "escribir", 2, "habéis escrito", "escribisteis", "escribíais", "In the old days you all wrote postcards every time you went on a trip.", "\"Antiguamente\" and \"cada vez que\" show a past habit."],
+    ["Hoy yo ya ___ tres llamadas de números desconocidos.", "recibir", 0, "he recibido", "recibí", "recibía", "Today I have already received three calls from unknown numbers.", "\"Hoy\" and \"ya\" trigger the perfect in Spain."],
+    ["¿A qué hora ___ tú ayer el paquete?", "recibir", 1, "has recibido", "recibiste", "recibías", "What time did you receive the parcel yesterday?", "“Ayer” is a finished time."],
+    ["Antes nosotros siempre ___ muchas postales por Navidad.", "recibir", 2, "hemos recibido", "recibimos", "recibíamos", "Previously we always received many postcards at Christmas.", "\"Antes\" and \"siempre\" show a repeated past habit."],
+    ["¿Vosotros ya ___ qué vais a regalarle a Marta?", "pensar", 0, "habéis pensado", "pensasteis", "pensabais", "Have you all already thought about what you are going to get Marta?", "\"Ya\" triggers the perfect in Spain."],
+    ["Al ver la nota, Javier ___ que era un error.", "pensar", 1, "ha pensado", "pensó", "pensaba", "Upon seeing the grade, Javier thought it was a mistake.", "Specific mental reaction at a completed moment."],
+    ["No te oí porque en ese momento yo ___ en otra cosa.", "pensar", 2, "he pensado", "pensé", "pensaba", "I didn’t hear you because at that moment I was thinking about something else.", "Something already going on at that moment."],
+    ["¿Tú ___ todo lo que ha explicado el profesor hoy?", "entender", 0, "has entendido", "entendiste", "entendías", "Have you understood everything the teacher has explained today?", "\"Hoy\" keeps the action in the current timeframe."],
+    ["Ayer nosotros por fin ___ cómo funciona esta máquina.", "entender", 1, "hemos entendido", "entendimos", "entendíamos", "Yesterday we finally understood how this machine works.", "\"Ayer\" and \"por fin\" mark a completed realization."],
+    ["Siempre que hablaban muy rápido, ellos no ___ nada de la película.", "entender", 2, "han entendido", "entendieron", "entendían", "Whenever they spoke very fast, they didn't understand anything in the movie.", "\"Siempre que\" + imperfect establishes a recurring past situation."],
+    ["Hoy Laura todavía no ___ venir porque tiene médico.", "poder", 0, "ha podido", "pudo", "podía", "Today Laura still hasn't been able to come because she has a doctor's appointment.", "\"Hoy\" and \"todavía no\" require the perfect in Spain."],
+    ["Ayer yo ___ terminar todo el informe antes de cenar.", "poder", 1, "he podido", "pude", "podía", "Yesterday I managed to finish the whole report before dinner.", "Preterite \"poder\" shows succeeding at a specific action."],
+    ["En aquella época vosotros ___ entrar gratis al museo los domingos.", "poder", 2, "habéis podido", "pudisteis", "podíais", "In that era you all were able to enter the museum free on Sundays.", "Imperfect \"poder\" shows ongoing past ability/permission."],
+    ["Nosotros siempre ___ conocer Japón y todavía es nuestro sueño.", "querer", 0, "hemos querido", "quisimos", "queríamos", "We have always wanted to see Japan and it is still our dream.", "“Siempre” up to now, as it is still true."],
+    ["En cuanto vieron la serpiente, ellos ___ salir corriendo.", "querer", 1, "han querido", "quisieron", "querían", "As soon as they saw the snake, they tried to run away.", "A sudden reaction at one finished moment."],
+    ["De joven, cada vez que había un estreno, Sofía ___ ir al teatro.", "querer", 2, "ha querido", "quiso", "quería", "When she was young, every time there was a premiere, Sofía wanted to go to the theatre.", "“Cada vez que” shows a repeated habit."],
+    ["¿Tú ___ bien esta noche o te ha despertado el ruido?", "dormir", 0, "has dormido", "dormiste", "dormías", "Have you slept well tonight or did the noise wake you up?", "\"Esta noche\" (referring to last night/today) takes perfect in Spain."],
+    ["El domingo pasado vosotros ___ hasta las doce del mediodía.", "dormir", 1, "habéis dormido", "dormisteis", "dormíais", "Last Sunday you all slept until twelve noon.", "\"El domingo pasado\" marks a completed past day."],
+    ["Yo ___ profundamente cuando sonó la alarma de incendios.", "dormir", 2, "he dormido", "dormí", "dormía", "I was sleeping soundly when the fire alarm went off.", "Ongoing background action interrupted by a sudden event."],
+    ["Hoy Carlos ya ___ tres reuniones importantes con clientes.", "tener", 0, "ha tenido", "tuvo", "tenía", "Today Carlos has already had three important meetings with clients.", "\"Hoy\" + \"ya\" + countable events forces the perfect in Spain."],
+    ["Anoche yo ___ una pesadilla horrible y me desperté gritando.", "tener", 1, "he tenido", "tuve", "tenía", "Last night I had a horrible nightmare and woke up screaming.", "A single finished event."],
+    ["Cuando nos conociste, nosotros todavía no ___ teléfono móvil.", "tener", 2, "hemos tenido", "tuvimos", "teníamos", "When you met us, we didn’t have a mobile phone yet.", "The state of things when something else happened."],
+    ["¿Qué ___ vosotros hoy antes de venir a clase?", "hacer", 0, "habéis hecho", "hicisteis", "hacíais", "What have you all done today before coming to class?", "\"Hoy\" forces the perfect tense in Spain."],
+    ["El año pasado ellos ___ un viaje increíble por Japón.", "hacer", 1, "han hecho", "hicieron", "hacían", "Last year they took an incredible trip around Japan.", "\"El año pasado\" forces the preterite."],
+    ["Cuando tú vivías en el pueblo, ¿qué ___ los sábados?", "hacer", 2, "has hecho", "hiciste", "hacías", "When you lived in the village, what did you do on Saturdays?", "Habitual past action within a background context."],
+    ["En toda mi vida nunca ___ cocinar, y sigo sin aprender.", "saber", 0, "he sabido", "supe", "sabía", "I have never in my life known how to cook, and I still haven’t learnt.", "“En toda mi vida” reaches up to now."],
+    ["Nosotros ___ la verdad ayer cuando leímos el periódico.", "saber", 1, "hemos sabido", "supimos", "sabíamos", "We found out the truth yesterday when we read the newspaper.", "Preterite \"saber\" means \"found out\" at a specific time."],
+    ["En aquella época, ellos ya ___ hablar tres idiomas perfectamente.", "saber", 2, "han sabido", "supieron", "sabían", "In that era, they already knew how to speak three languages perfectly.", "\"En aquella época\" + skill (\"saber hablar\") forces ongoing knowledge."],
+    ["Hoy yo ya le ___ a Juan que no voy.", "decir", 0, "he dicho", "dije", "decía", "Today I have already told Juan that I am not going.", "\"Hoy\" and \"ya\" trigger the perfect in Spain."],
+    ["¿Qué le ___ tú a tu jefe en la reunión de ayer?", "decir", 1, "has dicho", "dijiste", "decías", "What did you say to your boss in yesterday's meeting?", "\"De ayer\" marks a completed past timeframe."],
+    ["Mi abuelo ___ que madrugar es bueno cada vez que nos veía.", "decir", 2, "ha dicho", "dijo", "decía", "My grandfather said that waking up early is good every time he saw us.", "\"Cada vez que nos veía\" forces a repeated habitual past action."],
+    ["Este mes nosotros ___ a la oficina todos los días.", "venir", 0, "hemos venido", "vinimos", "veníamos", "This month we have come to the office every day.", "\"Este mes\" is an unfinished timeframe (Spain usage)."],
+    ["¿Por qué no ___ vosotros a mi fiesta el sábado pasado?", "venir", 1, "habéis venido", "vinisteis", "veníais", "Why didn't you all come to my party last Saturday?", "\"El sábado pasado\" pinpoints a finished past event."],
+    ["Cuando yo vivía aquí, mis primos ___ a verme cada verano.", "venir", 2, "han venido", "vinieron", "venían", "When I lived here, my cousins came to see me every summer.", "\"Cada verano\" shows a habitual past action."],
+    ["¿Tú ya ___ la mesa para la cena de esta noche?", "poner", 0, "has puesto", "pusiste", "ponías", "Have you already set the table for tonight's dinner?", "\"Ya\" requires the perfect tense in Spain."],
+    ["Ayer ellos ___ un anuncio en el periódico y vendieron el coche.", "poner", 1, "han puesto", "pusieron", "ponían", "Yesterday they placed an ad in the newspaper and sold the car.", "Completed sequential action (\"ayer\" + \"y vendieron\") forces preterite."],
+    ["De pequeño, yo siempre ___ mis zapatos debajo de la cama.", "poner", 2, "he puesto", "puse", "ponía", "As a child, I always put my shoes under the bed.", "\"De pequeño\" and \"siempre\" describe a past routine."],
+    ["Carlos todavía no ___ de casa porque está buscando las llaves.", "salir", 0, "ha salido", "salió", "salía", "Carlos still hasn't left the house because he is looking for the keys.", "\"Todavía no\" triggers the perfect in Spain."],
+    ["El viernes pasado nosotros ___ de casa a las ocho en punto.", "salir", 1, "hemos salido", "salimos", "salíamos", "Last Friday we left the house at eight o'clock sharp.", "Exact timestamp (\"a las ocho en punto\") forces a completed punctual event."],
+    ["Mientras vosotros ___ del cine, empezó a llover muy fuerte.", "salir", 2, "habéis salido", "salisteis", "salíais", "While you all were leaving the cinema, it started to rain very hard.", "\"Mientras\" forces an ongoing background action."],
+    ["¿Vosotros ya le ___ las gracias a Marta por el regalo?", "dar", 0, "habéis dado", "disteis", "dabais", "Have you all already thanked Marta for the gift?", "\"Ya\" indicates a completed action relevant to the present."],
+    ["Ayer yo le ___ mi número de teléfono al nuevo vecino.", "dar", 1, "he dado", "di", "daba", "Yesterday I gave my phone number to the new neighbor.", "\"Ayer\" marks a finished past day."],
+    ["Antes nosotros ___ un paseo por el parque todos los días.", "dar", 2, "hemos dado", "dimos", "dábamos", "Previously we used to take a walk in the park every day.", "\"Antes\" + \"todos los días\" forces a habitual past routine."],
+    ["¿Tú ___ alguna vez presidente de tu comunidad de vecinos?", "ser", 0, "has sido", "fuiste", "eras", "Have you ever been president of your neighborhood association?", "\"Alguna vez\" asks about life experience up to now."],
+    ["El concierto de anoche ___ un éxito total en toda la ciudad.", "ser", 1, "ha sido", "fue", "era", "Last night's concert was a total success across the whole city.", "\"De anoche\" evaluates a finished past event."],
+    ["En aquella época, ellos ___ muy pobres y no tenían coche.", "ser", 2, "han sido", "fueron", "eran", "In that era, they were very poor and didn't have a car.", "Ongoing descriptive background state paired with imperfect \"tenían\"."],
+    ["Hoy nosotros ya ___ en tres tiendas buscando ese libro.", "estar", 0, "hemos estado", "estuvimos", "estábamos", "Today we have already been to three shops looking for that book.", "\"Hoy\" + \"ya\" + countable visits forces the perfect in Spain."],
+    ["En 2019 ellos ___ de vacaciones en Grecia durante dos semanas.", "estar", 1, "han estado", "estuvieron", "estaban", "In 2019 they were on vacation in Greece for two weeks.", "\"En 2019\" and a closed duration require the preterite."],
+    ["Yo todavía ___ en la ducha cuando sonó el timbre de la puerta.", "estar", 2, "he estado", "estuve", "estaba", "I was still in the shower when the doorbell rang.", "\"Todavía\" + ongoing state interrupted by a sudden sound forces imperfect."],
+    ["Hoy Laura ___ al supermercado dos veces porque se ha olvidado de la leche.", "ir", 0, "ha ido", "fue", "iba", "Today Laura has gone to the supermarket twice because she forgot the milk.", "\"Hoy\" + consistent Spain perfect (\"se ha olvidado\") forces perfect."],
+    ["El año pasado vosotros ___ a esquiar a los Pirineos en enero.", "ir", 1, "habéis ido", "fuisteis", "ibais", "Last year you all went skiing in the Pyrenees in January.", "\"El año pasado\" marks a completed past period."],
+    ["De pequeño, ¿tú ___ al colegio en autobús todos los días?", "ir", 2, "has ido", "fuiste", "ibas", "As a child, did you go to school by bus every day?", "\"De pequeño\" + \"todos los días\" forces a habitual past routine."]
+];
+// Ser or estar: sentence, ser form, estar form, answer (0 ser, 1 estar), English, reason
+var SE_ROWS = [
+    ["El pasaporte de mi padre ___ dentro del cajón azul.", "es", "está", 1, "My father's passport is inside the blue drawer.", "Physical location of an object (estar)."],
+    ["Yo ___ totalmente de acuerdo con tu propuesta para el proyecto.", "soy", "estoy", 1, "I completely agree with your proposal for the project.", "Set phrase (estar de acuerdo)."],
+    ["Tú ___ arquitecto en un estudio muy conocido de Madrid.", "eres", "estás", 0, "You are an architect at a well-known studio in Madrid.", "Profession / job (ser)."],
+    ["Mis llaves ___ encima de la mesa de la cocina.", "son", "están", 1, "My keys are on top of the kitchen table.", "Physical location of objects (estar)."],
+    ["De pequeños, nosotros ___ vecinos en el mismo edificio.", "éramos", "estábamos", 0, "When we were little, we were neighbours in the same building.", "Identity / relationship (ser)."],
+    ["Vosotros ___ viendo una película en el salón ahora mismo.", "sois", "estáis", 1, "You all are watching a film in the living room right now.", "Ongoing action (estar + gerund)."],
+    ["Esta mesa tan pesada ___ de madera de roble maciza.", "es", "está", 0, "This heavy table is made of solid oak wood.", "Material something is made of (ser)."],
+    ["Perdona, hoy no puedo salir porque ___ muy resfriado.", "soy", "estoy", 1, "Sorry, I can't go out today because I have a bad cold.", "Temporary health state (estar)."],
+    ["Mi primo todavía no puede conducir el camión porque ___ muy verde.", "es", "está", 1, "My cousin can’t drive the lorry yet because he is still very inexperienced.", "Estar verde = inexperienced, not ready."],
+    ["La fecha de nuestro aniversario de boda ___ el catorce de octubre.", "es", "está", 0, "Our wedding anniversary date is the fourteenth of October.", "Date identification with explicit singular subject (ser)."],
+    ["Mis padres ___ de vacaciones en la costa toda esta semana.", "son", "están", 1, "My parents are on holiday on the coast all this week.", "Set phrase (estar de vacaciones)."],
+    ["Oye, ¿tú ___ listo ya para salir hacia el aeropuerto?", "eres", "estás", 1, "Hey, are you ready yet to leave for the airport?", "Adjective shift: estar listo = ready."],
+    ["Yo ___ de Valencia, aunque vivo en Barcelona desde hace años.", "soy", "estoy", 0, "I am from Valencia, although I've lived in Barcelona for years.", "Origin (ser + de)."],
+    ["Cuando entramos al salón, el cristal de la ventana ___ roto en mil pedazos.", "era", "estaba", 1, "When we entered the living room, the window pane was broken into a thousand pieces.", "Resulting state without passive agent (estar)."],
+    ["Esos abrigos negros del armario ___ de mi hermano mayor.", "son", "están", 0, "Those black coats in the wardrobe belong to my older brother.", "Possession (ser + de)."],
+    ["Nosotros ___ aburridos porque se ha ido la luz en casa.", "somos", "estamos", 1, "We are bored because the power has gone out at home.", "Adjective shift: estar aburrido = bored."],
+    ["Vosotros ___ los capitanes del equipo de baloncesto del instituto.", "erais", "estabais", 0, "You all were the captains of the high school basketball team.", "Role / identity (ser)."],
+    ["Prueba esta sopa ahora que ___ recién hecha y muy rica.", "es", "está", 1, "Try this soup now that it's freshly made and tastes really delicious.", "Adjective shift: estar rico = tastes good right now."],
+    ["Las horas más baratas de la luz ___ las tres y las cuatro.", "son", "están", 0, "The cheapest electricity hours are three o'clock and four o'clock.", "Time expression with explicit plural subject (ser)."],
+    ["Ayer por la tarde tú ___ estudiando en la biblioteca municipal.", "eras", "estabas", 1, "Yesterday afternoon you were studying in the municipal library.", "Ongoing past action (estar + gerund)."],
+    ["Mis primos y yo ___ muy altos, medimos más de un metro noventa.", "somos", "estamos", 0, "My cousins and I are very tall; we are over 1.90m.", "Lasting physical description (ser)."],
+    ["El Museo del Prado ___ en el centro de Madrid.", "es", "está", 1, "The Prado Museum is in the centre of Madrid.", "Physical location of a building (estar)."],
+    ["Tú ___ muy listo y siempre sacas las mejores notas en matemáticas.", "eres", "estás", 0, "You are very clever and always get the best marks in maths.", "Adjective shift: ser listo = clever."],
+    ["De niño, yo ___ una persona muy tímida por naturaleza.", "era", "estaba", 0, "As a child, I was a very shy person by nature.", "Inherent personality trait (ser)."],
+    ["Todos los pasajeros ___ de pie porque no quedan asientos libres.", "son", "están", 1, "All the passengers are standing because there are no free seats left.", "Bodily posture / temporary state (estar)."],
+    ["Vosotros ___ los nuevos compañeros del departamento de ventas, ¿verdad?", "sois", "estáis", 0, "You all are the new colleagues in the sales department, right?", "Identity (ser)."],
+    ["Mi abuelo ___ malo hoy y prefiere quedarse descansando en la cama.", "es", "está", 1, "My grandfather is unwell today and prefers to stay resting in bed.", "Adjective shift: estar malo = ill."],
+    ["El lugar donde se celebra la feria este año ___ el recinto ferial.", "es", "está", 0, "The place where the fair is held this year is the exhibition centre.", "Where an event takes place (ser, equative lock)."],
+    ["Yo ___ preparando la cena mientras tú pones la mesa.", "soy", "estoy", 1, "I am preparing dinner while you set the table.", "Ongoing action (estar + gerund)."],
+    ["El coche nuevo de mi tía ___ azul marino.", "es", "está", 0, "My aunt's new car is navy blue.", "Inherent characteristic / colour without 'de color' (ser)."],
+    ["Nosotros ___ en Sevilla cuando nos llamaste por teléfono ayer.", "éramos", "estábamos", 1, "We were in Seville when you phoned us yesterday.", "Physical location (estar)."],
+    ["Ese libro de historia ___ tan aburrido que me quedo dormido.", "es", "está", 0, "That history book is so boring that I fall asleep.", "Adjective shift: ser aburrido = boring."],
+    ["¿De qué parte de Andalucía ___ tú exactamente?", "eres", "estás", 0, "Which part of Andalusia are you from exactly?", "Origin (ser + de)."],
+    ["Vosotros ___ muy cansados después de correr la maratón de hoy.", "sois", "estáis", 1, "You all are very tired after running today's marathon.", "Temporary physical state (estar)."],
+    ["Aquellos anillos antiguos ___ de plata pura y pesaban mucho.", "eran", "estaban", 0, "Those antique rings were made of pure silver and weighed a lot.", "Material (ser + de)."],
+    ["Las entradas para el concierto ___ a la venta desde esta mañana.", "son", "están", 1, "The tickets for the concert are on sale since this morning.", "Set phrase / temporary availability state (estar a la venta)."],
+    ["Mi hermana y yo ___ médicas en el hospital universitario.", "somos", "estamos", 0, "My sister and I are doctors at the university hospital.", "Profession / job (ser)."],
+    ["La familia de mi novio ___ muy rica y tiene varias empresas.", "es", "está", 0, "My boyfriend's family is very wealthy and owns several companies.", "Adjective shift: ser rico = wealthy."],
+    ["Durante aquellos cinco minutos antes de salir al escenario, yo ___ muy nervioso.", "era", "estaba", 1, "During those five minutes before going on stage, I was very nervous.", "Momentary emotional state bounded in time (estar)."],
+    ["Ese paraguas rojo que hay en la entrada ___ tuyo, ¿no?", "es", "está", 0, "That red umbrella in the hallway is yours, isn't it?", "Possession (ser)."],
+    ["Mis compañeros de piso ___ jugando a las cartas en la terraza.", "son", "están", 1, "My flatmates are playing cards on the terrace.", "Ongoing action (estar + gerund)."],
+    ["En aquella época, los veranos ___ la mejor parte del año.", "eran", "estaban", 0, "In those days, summers were the best part of the year.", "Saying what something was (ser)."],
+    ["Chicos, ¿vosotros ___ de acuerdo con cambiar la fecha del viaje?", "sois", "estáis", 1, "Guys, do you agree with changing the date of the trip?", "Set phrase (estar de acuerdo)."],
+    ["Por definición, una esmeralda pura ___ una piedra preciosa verde.", "es", "está", 0, "By definition, a pure emerald is a green gemstone.", "Defining trait / inherent colour (ser)."],
+    ["Nosotros hoy ___ a veinticinco de diciembre, día de Navidad.", "somos", "estamos", 1, "Today for us it is the twenty-fifth of December, Christmas Day.", "Date construction with a (estar a)."],
+    ["Con una salud de hierro pero sin piedad, ese dictador ___ muy malo.", "es", "está", 0, "With iron health yet no mercy, that dictator is very evil.", "Adjective shift: ser malo = evil (illness ruled out)."],
+    ["Yo ___ la responsable de organizar las entregas en esta oficina.", "soy", "estoy", 0, "I am the person responsible for organising deliveries in this office.", "Role / identity (ser)."],
+    ["Tú ___ de vacaciones en Galicia cuando empezó la tormenta.", "eras", "estabas", 1, "You were on holiday in Galicia when the storm started.", "Set phrase (estar de vacaciones)."],
+    ["Los ojos de mi sobrina pequeña ___ castaños y muy expresivos.", "son", "están", 0, "My little niece's eyes are brown and very expressive.", "Lasting physical description (ser)."],
+    ["Cuando llegué a cenar, la sopa ya ___ completamente fría.", "era", "estaba", 1, "When I arrived for dinner, the soup was already completely cold.", "Resulting temperature state (estar)."],
+    ["Vosotros ___ estudiantes de derecho en la Universidad de Salamanca.", "erais", "estabais", 0, "You all were law students at the University of Salamanca.", "Occupation / status (ser)."],
+    ["Nosotros ___ buscando un piso más luminoso por este barrio.", "somos", "estamos", 1, "We are looking for a brighter flat in this neighbourhood.", "Ongoing action (estar + gerund)."],
+    ["El día de Reyes en España ___ el seis de enero.", "es", "está", 0, "Three Kings' Day in Spain is the sixth of January.", "Identifying a fixed calendar date (ser)."],
+    ["A medianoche, todos los niños de la casa ___ profundamente dormidos.", "eran", "estaban", 1, "At midnight, all the children in the house were fast asleep.", "Temporary state, non-passive adjective (estar)."],
+    ["Tú ___ una persona muy generosa que siempre ayuda a los demás.", "eres", "estás", 0, "You are a very generous person who always helps others.", "Lasting character trait (ser)."],
+    ["Perdona el desorden, es que yo ___ pintando las paredes del pasillo.", "soy", "estoy", 1, "Excuse the mess, it's just that I am painting the hallway walls.", "Ongoing action (estar + gerund)."],
+    ["Esta camiseta tan suave ___ de algodón cien por cien orgánico.", "es", "está", 0, "This soft T-shirt is made of one hundred percent organic cotton.", "Material (ser + de)."],
+    ["Mi marido y yo ___ muy contentos con la reforma del baño.", "somos", "estamos", 1, "My husband and I are very pleased with the bathroom renovation.", "Temporary emotional state (estar)."],
+    ["Esos cuadros tan valiosos ___ de mi abuela antes de que ella falleciera.", "eran", "estaban", 0, "Those valuable paintings belonged to my grandmother before she passed away.", "Possession (ser + de)."],
+    ["Vosotros ___ demasiado lejos del escenario y no veíais nada.", "erais", "estabais", 1, "You all were too far from the stage and couldn't see anything.", "Physical location (estar)."]
+];
+function sentPool() {
+    if (swKind === 'se') return SE_ROWS;
+    var names = swVerbs().map(function(v) { return v.verb.toLowerCase(); });
+    return WP_ROWS.filter(function(r) { return names.indexOf(r[1]) > -1; });
+}
+function sentMake() {
+    var pool = sentPool();
+    if (!pool.length) return null;
+    var r = swAny(pool), se = swKind === 'se', forms = se ? [r[1], r[2]] : [r[3], r[4], r[5]], answer = forms[se ? r[3] : r[2]];
+    var v = se ? null : masterVerbDictionary.filter(function(x) { return x.verb.toLowerCase() === r[1]; })[0];
+    var full = r[0].replace('___', answer);
+    return { v: v || { verb: '', meaning: '' }, long: true, prompt: r[0], full: full, spoken: full, toEn: false, note: '', options: forms, answer: answer,
+        ask: se ? 'Ser or estar?' : 'Which past?', key: r[0],
+        reveal: (se ? r[4] : r[6]) + '<br><small>' + (se ? r[5] : r[7]) + '</small>' + pinSayRow('swQ.spoken') };
+}
+function sentStartHtml() {
+    var weak = swWeakKeys(), se = swKind === 'se';
+    return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        swPill(swKind + 'Hide', 'Swipe for answers') +
+        '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+        '<p><small>' + (se ? '60 sentences. The ticks in Options do not apply here.' : 'Uses the verbs ticked in Options. All three past tenses are always offered, with Spain usage.') + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
         pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
         (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + weak.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
 }
@@ -2874,7 +3140,7 @@ function grFill() { return swOpt('grLen', '10') === 'fill'; }
 function grStart(weak) {
     var verbs = swVerbs();
     if (!verbs.length || !grBoxes().length) { pinMsg = 'Nothing to drill. Tick more verbs, tenses or pronouns in Options.'; pinDraw(); return; }
-    grWeakOnly = weak; grDone = {}; grAsked = 0; grRight = 0; grQ = null; grListOpen = false;
+    grSeen = {}; grWeakOnly = weak; grDone = {}; grAsked = 0; grRight = 0; grQ = null; grListOpen = false;
     var name = swOpt('grVerb', 'any');
     grFixed = grFill() && !weak && !swOpt('grHard', false) ? verbs.filter(function(v) { return v.verb === name; })[0] || swAny(verbs) : null;
     grNext();
@@ -2886,7 +3152,8 @@ function grNext() {
     var pool = fill ? left : grWeakOnly ? weak : (weak.length && Math.random() < 0.3 ? weak : all);
     var mode = swOpt('grMode', 'read'); if (mode === 'mixed') mode = swAny(['read', 'listen']);
     var v, f, i;
-    for (i = 0; i < 10; i++) { v = grFixed || swAny(swVerbs()); f = grForm(v, swAny(pool)); if (!grQ || f !== grQ.form) break; }
+    for (i = 0; i < 300; i++) { v = grFixed || swAny(swVerbs()); f = grForm(v, swAny(pool)); if (i === 299) grSeen = {}; if (fill ? !grQ || f !== grQ.form : !grSeen[v.verb + f]) break; }
+    grSeen[v.verb + f] = true;
     grQ = { v: v, form: f, mode: mode, need: all.filter(function(k) { return grForm(v, k) === f; }) };
     grSel = {}; grMarked = false; grAsked++; pinScreen = 'gr'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
     if (mode === 'listen' || autoSpeakInfinitiveSetting) pinSay(f);
@@ -2923,9 +3190,12 @@ function grPicker() {
 }
 function grTable(cell) {
     var ts = swTenses();
+    // light the titles of the boxes picked (and, once checked, of the right ones)
+    var lit = Object.keys(grSel).filter(function(k) { return grSel[k]; }).concat(pinScreen === 'gr' && grMarked ? grQ.need : []);
+    var head = function(i, val, label) { var on = pinScreen === 'gr' && lit.some(function(k) { return k.split('|')[i] === val; }); return '<small class="' + (on ? 'hl' : '') + '">' + label + '</small>'; };
     return '<div class="gr-grid" style="grid-template-columns:4.9rem repeat(' + ts.length + ',minmax(0,1fr))"><span></span>' +
-        ts.map(function(t) { return '<small>' + GR_NAMES[t] + '</small>'; }).join('') +
-        swPersons().map(function(p) { return '<small>' + (p === 'ellos' ? 'ellos/as' : swName(p)) + '</small>' + ts.map(function(t) { return cell(t + '|' + p); }).join(''); }).join('') + '</div>';
+        ts.map(function(t) { return head(0, t, GR_NAMES[t]); }).join('') +
+        swPersons().map(function(p) { return head(1, p, p === 'ellos' ? 'ellos/as' : swName(p)) + ts.map(function(t) { return cell(t + '|' + p); }).join(''); }).join('') + '</div>';
 }
 function grHtml() {
     var back = pinBtn('← All drills', "pinShow('menu')");
@@ -2940,7 +3210,8 @@ function grHtml() {
             '<h3>Length</h3>' + swSeg('grLen', [['10', '10'], ['20', '20'], ['endless', 'Endless'], ['fill', 'Fill the grid']], '10') +
             (fill ? '<div class="pin-row">' + pinBtn('Standard', "pinSet('grHard',false)", hard ? '' : 'on') + pinBtn('Challenge', "pinSet('grHard',true)", hard ? 'on' : '') + '</div><p><small>' +
                 (hard ? 'The verb changes and boxes go blank again.' : 'One verb, and your boxes stay lit.') + '</small></p>' + (hard ? '' : grPicker()) : '') +
-            '<p><small>Uses the verbs, tenses and pronouns ticked in Options.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+            swPill('grAll', 'Use everything') +
+            '<p><small>' + (swData.opts.grAll ? 'All verbs, tenses and pronouns, whatever is ticked in Options.' : 'Uses the verbs, tenses and pronouns ticked in Options.') + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
             pinBtn('Start ▶', 'grStart(false)', 'pin-main') +
             (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'grStart(true)', 'pin-wide') + '<p><small>' +
                 weak.map(function(k) { var a = k.split('|'); return swName(a[1]) + ', ' + tenseNamesFullMap[a[0]] + ' (' + grData()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
@@ -2948,7 +3219,7 @@ function grHtml() {
     var fillRun = grFill() && !grWeakOnly, lit = fillRun && grFixed, n = grFill() ? 0 : Number(swData.opts.grLen), boxes = grBoxes();
     var got = boxes.filter(function(k) { return grDone[k]; }).length, listening = grQ.mode === 'listen' && !grMarked;
     return '<div class="pin-row"><small>Question ' + grAsked + (n ? ' of ' + n : '') + (fillRun ? ', ' + got + ' of ' + boxes.length + ' filled' : '') + '</small><small style="text-align:right">' + grRight + ' correct</small></div>' +
-        '<div class="pin-card"><div class="pin-big">' + (listening ? '🔊 Listen' : grQ.form) + '</div><div style="color:var(--accent)">' + grQ.v.verb + (grMarked ? '' : ', tap every box that fits') + '</div>' + pinBtn('Play again 🔊', 'pinSay(grQ.form)') + '</div>' +
+        '<div class="pin-card"><div class="pin-big">' + (listening ? '🔊 Listen' : grQ.form) + '</div><div style="color:var(--accent)">' + grQ.v.verb + (grMarked ? '' : ', tap every box that fits') + '</div>' + pinSayRow('grQ.form') + '</div>' +
         grTable(function(k) {
             var need = grQ.need.indexOf(k) > -1, sel = grSel[k], c = '', text = '';
             if (!grMarked) c = sel ? 'sel' : lit && grDone[k] ? 'gr-lit' : '';
@@ -2967,9 +3238,10 @@ function swOpt(k, def) { if (swData.opts[k] === undefined) swData.opts[k] = def;
 function pinEl(id) { return document.getElementById(id); }
 function swAny(a) { return a[Math.floor(Math.random() * a.length)]; }
 function swShuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
-function swTenses() { return ['pres', 'pret', 'impf', 'pp', 'fut', 'cond'].filter(function(t) { return selectedIntervals[t]; }); }
-function swPersons() { return subjectPronounsArray.filter(function(p) { return selectedIntervals[p]; }); }
-function swVerbs() { var s = pinEl('verb-isolate-selector').value; return masterVerbDictionary.filter(function(v) { return (s === 'all' || s === v.verb) && verbMatchesFilter(v); }); }
+function swTenses() { return ['pres', 'pret', 'impf', 'pp', 'fut', 'cond'].filter(function(t) { return gridAll() || selectedIntervals[t]; }); }
+function gridAll() { return /^gr/.test(pinScreen) && !!swData.opts.grAll; }
+function swPersons() { return subjectPronounsArray.filter(function(p) { return gridAll() || selectedIntervals[p]; }); }
+function swVerbs() { var s = pinEl('verb-isolate-selector').value; return masterVerbDictionary.filter(function(v) { return gridAll() || ((s === 'all' || s === v.verb) && verbMatchesFilter(v)); }); }
 function swForm(v, t, p) {
     return computeFullWord({ verb: v.verb, stem: v.stem, stressedStem: v.stressedStem, irregularTenses: v.irregularTenses, participle: v.participle, tense: t }, v.paradigms[t][p]);
 }
@@ -2983,7 +3255,7 @@ function swMake(style) {
     var verbs = swVerbs(), ts = swTenses(), ps = swPersons();
     if (!verbs.length || !ts.length || !ps.length) return null;
     var v = swAny(verbs), t = swAny(ts), q = { v: v, note: '' }, from, p, to = t, first = [], rest = [];
-    var lead = style === 'answer' ? 'Sí, ' : '', say = function(x, y) { return lead + (lead ? swShow(v, x, y) : swShow(v, x, y)); };
+    var lead = style === 'answer' ? 'Sí, ' : '', say = function(x, y) { return lead + swForm(v, x, y); };
     if (style === 'answer') {
         var pairs = [['tu', 'yo', 'to one person'], ['vosotros', 'nosotros', 'to a group']].filter(function(a) { return ps.indexOf(a[0]) > -1; });
         if (!pairs.length) return null;
@@ -3018,31 +3290,37 @@ function swMake(style) {
     q.options = swShuffle(opts);
     return q;
 }
-function pinSay(text) { var u = new SpeechSynthesisUtterance(text.replace(/[()]/g, '')); u.lang = 'es-ES'; u.rate = 0.8; speakNow(u); }
+function pinSay(text, slow) { var u = new SpeechSynthesisUtterance(text.replace(/[()]/g, '')); u.lang = 'es-ES'; u.rate = slow ? 0.45 : 0.8; speakNow(u); }
+function pinSayRow(what) { return '<div class="pin-say">' + pinBtn('Play again 🔊', 'pinSay(' + what + ')') + pinBtn('Slow 🐢', 'pinSay(' + what + ',true)') + '</div>'; }
 function swLength() { var n = swOpt('len', '10'); return n === 'endless' ? 0 : Number(n); }
 function swWeakKeys() { return Object.keys(swStore()).filter(function(k) { var r = swStore()[k]; return r.miss > 0 && r.run < 5; }); }
-function swStart(weak) { swWeakOnly = weak; swAsked = 0; swRight = 0; swQ = null; swNext(); }
+var swSeen = {}, grSeen = {};
+function swStart(weak) { swSeen = {}; swWeakOnly = weak; swAsked = 0; swRight = 0; swQ = null; swNext(); }
 function swNext() {
     var n = swLength(), weak = swWeakKeys(), style = swOpt('swStyle', 'change'), q = null, i;
     if ((n && swAsked >= n) || (swWeakOnly && !weak.length)) { swFinish(); return; }
     var want = weak.length && (swWeakOnly || Math.random() < 0.3);
-    for (i = 0; i < (want ? 800 : 60); i++) {
+    // a second pass starts afresh once every possible question has been used
+    for (var pass = 0; pass < 2 && !q; pass++) {
+    if (pass) swSeen = {};
+    for (i = 0; i < 800; i++) {
         var dir = swOpt('mnDir', 'es');
-        var c = swKind === 'qf' ? qfMake(swOpt('qfKind', 'part')) : swKind === 'mn' ? mnMake(dir === 'mixed' ? swAny(['es', 'en']) : dir) : swMake(swWeakOnly || style === 'mixed' ? swAny(['change', 'answer']) : style);
-        if (!c || (swQ && c.prompt === swQ.prompt && c.ask === swQ.ask)) continue;
+        var c = swKind === 'wp' || swKind === 'se' ? sentMake() : swKind === 'ea' ? eaMake() : swKind === 'ch' ? chMake() : swKind === 'qf' ? qfMake(swOpt('qfKind', 'part')) : swKind === 'mn' ? mnMake(dir === 'mixed' ? swAny(['es', 'en']) : dir) : swMake(swWeakOnly || style === 'mixed' ? swAny(['change', 'answer']) : style);
+        if (!c || swSeen[c.prompt + c.ask + (c.say || '')] || (swQ && c.prompt === swQ.prompt && c.ask === swQ.ask && c.say === swQ.say)) continue;
         if (!want || weak.indexOf(c.key) > -1) { q = c; break; }
         if (!swWeakOnly) q = c;
+    }
     }
     if (!q) {
         pinMsg = swWeakOnly ? 'Those weak spots can’t be drilled with what is ticked in Options.' : swKind === 'sw' && style === 'answer' ? 'Answer it needs Tú or Vosotros ticked in Options.' : 'Nothing to drill. Tick more verbs, tenses or pronouns in Options.';
         pinScreen = swKind + '-start'; pinDraw(); return;
     }
-    swQ = q; swPick = null; swShown = false; swBlanked = false; swAsked++; pinScreen = 'sw'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
-    if (autoSpeakInfinitiveSetting && q.toEn !== false) pinSay(q.prompt);
+    swSeen[q.prompt + q.ask + (q.say || '')] = true; swQ = q; swPick = null; swShown = false; swBlanked = false; swAsked++; pinScreen = 'sw'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
+    if (q.say) pinSay(q.say); else if (autoSpeakInfinitiveSetting && q.toEn !== false) pinSay(q.prompt);
 }
 function swReveal() { swShown = true; pinDraw(); }
 function swTap(i) {
-    if (swPick !== null) { if (swKind === 'qf') pinSay(swQ.spoken); else if (!swQ.toEn) pinSay(swQ.options[i]); return; }
+    if (swPick !== null) { if (swKind === 'ea') pinSay(swQ.options[i].split(' ')[0]); else if (swQ.long) pinSay(swQ.prompt.replace('___', swQ.options[i])); else if (swKind === 'qf' || swKind === 'ch') pinSay(swQ.spoken); else if (!swQ.toEn) pinSay(swQ.options[i]); return; }
     swPick = i; swBlanked = false;
     var ok = swQ.options[i] === swQ.answer, r = swStore()[swQ.key];
     swSnap = { row: r ? { miss: r.miss, run: r.run } : null, ok: ok };
@@ -3065,14 +3343,21 @@ function pinBtn(label, js, cls) { return '<button type="button" class="' + (cls 
 function pinSet(k, val) { swData.opts[k] = val; pinMsg = ''; saveState(); pinDraw(); }
 function swSeg(k, list, def) { var cur = swOpt(k, def); return '<div class="pin-row">' + list.map(function(o) { return pinBtn(o[1], "pinSet('" + k + "','" + o[0] + "')", cur === o[0] ? 'on' : ''); }).join('') + '</div>'; }
 function swPill(k, label) { var on = swOpt(k, false); return '<div class="pin-row">' + pinBtn((on ? '✓ ' : '') + label, "pinSet('" + k + "'," + !on + ')', on ? 'on' : '') + '</div>'; }
-function pinShow(s) { if (s === 'sw-start') swKind = 'sw'; if (s === 'mn-start') swKind = 'mn'; if (s === 'qf-start') swKind = 'qf'; pinScreen = s; pinMsg = ''; grListOpen = false; pinDraw(); pinEl('pin-screen').scrollTop = 0; }
+function pinShow(s) { if (s === 'sw-start') swKind = 'sw'; if (s === 'mn-start') swKind = 'mn'; if (s === 'qf-start') swKind = 'qf'; if (s === 'ch-start') swKind = 'ch'; if (s === 'ea-start') swKind = 'ea'; if (s === 'wp-start') swKind = 'wp'; if (s === 'se-start') swKind = 'se'; pinScreen = s; pinMsg = ''; grListOpen = false; pinDraw(); pinEl('pin-screen').scrollTop = 0; }
 function swHtml() {
     if (pinScreen === 'menu') return pinBtn('🔁 Switch<br><small>Change a form, or answer a question</small>', "pinShow('sw-start')", 'pin-wide') +
         pinBtn('🔲 Grid<br><small>Which boxes does this form fit?</small>', "pinShow('gr-start')", 'pin-wide') +
         pinBtn('💬 Meaning<br><small>Match Spanish and English</small>', "pinShow('mn-start')", 'pin-wide') +
-        pinBtn('⚡ Quick forms<br><small>Participles, future and preterite stems</small>', "pinShow('qf-start')", 'pin-wide');
+        pinBtn('⚡ Quick forms<br><small>Participles, future and preterite stems</small>', "pinShow('qf-start')", 'pin-wide') +
+        pinBtn('🥾 Does it change?<br><small>Stem and spelling changes</small>', "pinShow('ch-start')", 'pin-wide') +
+        pinBtn('👂 Stress ear<br><small>Hear hablo or habló</small>', "pinShow('ea-start')", 'pin-wide') +
+        pinBtn('🕰️ Which past?<br><small>Perfect, preterite or imperfect</small>', "pinShow('wp-start')", 'pin-wide') +
+        pinBtn('⚖️ Ser or estar?<br><small>Pick the right “to be”</small>', "pinShow('se-start')", 'pin-wide');
     if (pinScreen === 'mn-start') return mnStartHtml();
     if (pinScreen === 'qf-start') return qfStartHtml();
+    if (pinScreen === 'ch-start') return chStartHtml();
+    if (pinScreen === 'ea-start') return eaStartHtml();
+    if (pinScreen === 'wp-start' || pinScreen === 'se-start') return sentStartHtml();
     if (pinScreen === 'sw-start') {
         var style = swOpt('swStyle', 'change'), weak = swWeakKeys();
         return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
@@ -3085,19 +3370,19 @@ function swHtml() {
     }
     var len = swLength(), done = swPick !== null, hidden = swOpt(swHideKey(), false) && !swShown, right = done && swQ.options[swPick] === swQ.answer;
     return '<div class="pin-row"><small>Question ' + swAsked + (len ? ' of ' + len : '') + '</small><small style="text-align:right">' + swRight + ' correct</small></div>' +
-        '<div class="pin-card"><div class="pin-big">' + swQ.prompt + '</div>' + (swQ.note ? '<small>' + swQ.note + '</small>' : '') +
-        '<div style="color:var(--accent)">' + swQ.ask + '</div><small>' + (swKind === 'qf' ? swQ.v.meaning : swQ.v.verb + ': ' + swQ.v.meaning) + '</small><br>' + (swQ.toEn === false ? '' : pinBtn('Play again 🔊', 'pinSay(swQ.prompt)')) + '</div>' +
+        '<div class="pin-card"><div class="' + (swQ.long ? 'pin-sent' : 'pin-big') + '">' + (done && swQ.say ? swQ.say : done && swQ.full ? swQ.full : swQ.prompt) + '</div>' + (swQ.note ? '<small>' + swQ.note + '</small>' : '') +
+        '<div style="font-weight:700;color:' + (swQ.colour || 'var(--accent)') + '">' + swQ.ask + '</div><small>' + (swKind === 'qf' || swKind === 'ch' ? swQ.v.meaning : swQ.v.verb ? swQ.v.verb + ': ' + swQ.v.meaning : '') + '</small><br>' + (swQ.toEn === false ? '' : pinSayRow(swQ.say ? 'swQ.say' : 'swQ.prompt')) + '</div>' +
         (hidden ? pinBtn('Show answers (or swipe right)', 'swReveal()', 'pin-main') : swQ.options.map(function(o, i) {
             var mark = !done ? '' : o === swQ.answer ? '✓ ' : i === swPick ? '✖ ' : '';
             return pinBtn(mark + o, 'swTap(' + i + ')', 'pin-wide' + (!done ? '' : o === swQ.answer ? ' sw-ok' : i === swPick ? ' sw-no' : ''));
         }).join('')) +
         (done && swQ.reveal ? '<div class="pin-card">' + swQ.reveal + '</div>' : '') +
-        (done ? '<p><small>' + (right ? 'Correct.' : 'Not quite: the ✓ answer is the right one.') + (swQ.toEn ? '' : swKind === 'qf' ? ' Tap any choice to hear the example.' : ' Tap any answer to hear it.') + '</small></p>' +
+        (done ? '<p><small>' + (right ? 'Correct.' : 'Not quite: the ✓ answer is the right one.') + (swQ.toEn ? '' : swQ.long ? ' Tap any choice to hear it in the sentence.' : swKind === 'qf' || swKind === 'ch' ? ' Tap any choice to hear the answer.' : ' Tap any answer to hear it.') + '</small></p>' +
             (swOpt(swHideKey(), false) && right ? (swBlanked ? '<p><small>Added to weak spots.</small></p>' : pinBtn('I blanked: add to weak spots', 'swBlank()', 'pin-wide')) : '') +
             '<div class="pin-row">' + pinBtn('← Undo', 'swUndo()') + pinBtn(len && swAsked >= len ? 'Finish' : 'Next', 'swNext()', 'on') + '</div>' : '') +
         pinBtn('End round', 'swFinish()', 'pin-wide');
 }
-function pinDraw() { var b = pinEl('pin-body'); b.innerHTML = /^gr/.test(pinScreen) ? grHtml() : swHtml(); var c = b.querySelector('.pin-card'); if (c) colourAccents(c); }
+function pinDraw() { var b = pinEl('pin-body'); b.innerHTML = /^gr/.test(pinScreen) ? grHtml() : swHtml(); if (pinScreen === 'sw' || /^gr/.test(pinScreen)) colourAccents(b, true); }
 function pinOpen() { if (!(history.state && history.state.drill)) history.pushState({ drill: 1 }, ''); pinEl('user-input').blur(); pinEl('pin-screen').style.display = 'block'; pinShow('menu'); }
 function pinClose(fromBack) { pinEl('pin-screen').style.display = 'none'; if (window.speechSynthesis) window.speechSynthesis.cancel(); if (fromBack !== true && history.state && history.state.drill) history.back(); }
 window.addEventListener('popstate', function() { if (pinEl('pin-screen').style.display === 'block') pinClose(true); });

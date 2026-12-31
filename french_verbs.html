@@ -195,7 +195,11 @@
 #pin-screen button.pin-main,#pin-screen button.pin-wide{width:100%;margin-top:0.4rem}
 #pin-screen button.pin-pain{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;margin-bottom:0.4rem;border-left:5px solid var(--warning)}
 #pin-screen .pin-bar{height:0.4rem;background:var(--border);border-radius:1rem;overflow:hidden}#pin-screen .pin-bar i{display:block;height:100%;background:var(--accent)}
-</style>
+
+        #pin-screen .pin-say{display:flex;justify-content:center;gap:0.4rem;margin-top:0.4rem}
+        #pin-screen .gr-grid small.hl{color:#0d0c10;background:var(--accent);border-radius:0.3rem;font-weight:700}
+        #pin-screen .gr-grid small.hl .acc,#pin-screen button.pin-main .acc,#pin-screen button.sel .acc{color:inherit}
+    </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
 <body>
@@ -1045,9 +1049,9 @@
     function updatePurple() { purpleAccents = document.getElementById('chk-opt-purple').checked; applyPurple(); saveState(); }
 
     var FRENCH_ACCENT_RE = /[àâäçéèêëîïôöùûüÿœæÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒÆ]/g;
-    function colourAccents(root) {
+    function colourAccents(root, buttonsToo) {
         var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
-        while ((n = w.nextNode())) if (FRENCH_ACCENT_RE.test(n.nodeValue) && !n.parentNode.closest('.acc, button, select')) list.push(n);
+        while ((n = w.nextNode())) if (FRENCH_ACCENT_RE.test(n.nodeValue) && !n.parentNode.closest(buttonsToo ? '.acc, select' : '.acc, button, select')) list.push(n);
         FRENCH_ACCENT_RE.lastIndex = 0;
         list.forEach(function(t) {
             var box = document.createElement('span');
@@ -1547,8 +1551,9 @@ function pinNext() {
     pinDraw(); pinEl('pin-screen').scrollTop = 0;
     if (q.mode === 'listen') setTimeout(pinSpeak, 200);
 }
-function pinSay(text) { var u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = 0.8; speakNow(u); }
-function pinSpeak() { if (pinQ) pinSay(pinQ.form); }
+function pinSay(text, slow) { var u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = slow ? 0.45 : 0.8; speakNow(u); }
+function pinSayRow(what) { return '<div class="pin-say">' + pinBtn('Play again 🔊', 'pinSay(' + what + ')') + pinBtn('Slow 🐢', 'pinSay(' + what + ',true)') + '</div>'; }
+function pinSpeak(slow) { if (pinQ) pinSay(pinQ.form, slow); }
 // the form a pronoun takes on the answer page: the matching one, else the asked tense
 function pinFormFor(p) {
     var spelt = Object.keys(pinQ.spell).filter(function(f) { return pinQ.spell[f].indexOf(p) !== -1; })[0];
@@ -1677,7 +1682,7 @@ function pinDrillHtml() {
         (n ? '<div class="pin-bar"><i style="width:' + (100 * pinAsked / n) + '%"></i></div>' : '') +
         '<div class="pin-card"><div class="pin-big">' + (listening ? '🔊 Listen' : pinAcc(pinDone ? Object.keys(pinQ.spell).join(' / ') : pinQ.form)) + '</div>' +
         '<div style="color:var(--accent)">' + pinAcc(pinQ.item.verb) + (pinDone ? '' : ' · tap every pronoun that fits') + '</div>' +
-        (pinQ.mode === 'listen' ? pinBtn('Play again 🔊', 'pinSpeak()') : '') + (pinDone ? pinMeanings() : '') + '</div>' +
+        (pinQ.mode === 'listen' ? '<div class="pin-say">' + pinBtn('Play again 🔊', 'pinSpeak()') + pinBtn('Slow 🐢', 'pinSpeak(true)') + '</div>' : '') + (pinDone ? pinMeanings() : '') + '</div>' +
         (pinDone ? '<div style="text-align:center">' + pinResult + '<br><small>Tap any pronoun to hear it with its verb form.</small></div>' : '') +
         '<div class="pin-grid">' + PIN_P.map(function(p) {
             var c = pinSel[p] ? 'sel' : '';
@@ -1821,12 +1826,19 @@ function grTap(k){
 function grCheck(){
     if(grMarked){ grNext(); return; }
     var d=grData(), ok=true;
+    // with Strict é / è off, either of two near-identical sounds is accepted when listening
+    var loose=!pinData.opts.strict&&grQ.extra.length>0, picked=Object.keys(grSel).filter(function(k){return grSel[k];});
+    var has=function(list){ return list.every(function(k){return grSel[k];}); };
+    var allowed=loose?grQ.need.concat(grQ.extra):grQ.need;
+    var good=picked.every(function(k){return allowed.indexOf(k)>-1;})&&(has(grQ.need)||(loose&&has(grQ.extra)));
+    grQ.loose=loose;
     grQ.need.forEach(function(k){
         var r=d[k];
         if(grSel[k]){ grDone[k]=true; if(r&&!playMode) r.run++; }
-        else { ok=false; delete grDone[k]; if(!playMode){ r=r||(d[k]={miss:0,run:0}); r.miss++; r.run=0; } }
+        else if(!good){ ok=false; delete grDone[k]; if(!playMode){ r=r||(d[k]={miss:0,run:0}); r.miss++; r.run=0; } }
     });
-    Object.keys(grSel).forEach(function(k){ if(grSel[k]&&grQ.need.indexOf(k)<0&&grQ.extra.indexOf(k)<0){ ok=false; delete grDone[k]; } });
+    picked.forEach(function(k){ if(allowed.indexOf(k)<0){ ok=false; delete grDone[k]; } });
+    if(!good) ok=false;
     if(ok) grRight++;
     grMarked=true; if(!playMode) saveState(); pinDraw();
 }
@@ -1837,8 +1849,11 @@ function grFinish(full){
 }
 function grTable(cell){
     var ts=swTenses();
-    return '<div class="gr-grid" style="grid-template-columns:4.6rem repeat('+ts.length+',1fr)"><span></span>'+ts.map(function(t){return '<small>'+GR_SHORT[t]+'</small>';}).join('')+
-        GR_ROWS.map(function(r){ return '<small>'+r[1]+'</small>'+ts.map(function(t){ return cell(t+'|'+r[0]); }).join(''); }).join('')+'</div>';
+    // light the titles of the boxes picked (and, once checked, of the right ones)
+    var lit=Object.keys(grSel).filter(function(k){return grSel[k];}).concat(pinScreen==='gr'&&grMarked?grQ.need:[]);
+    var head=function(i,val,label){ var on=pinScreen==='gr'&&lit.some(function(k){return k.split('|')[i]===val;}); return '<small class="'+(on?'hl':'')+'">'+label+'</small>'; };
+    return '<div class="gr-grid" style="grid-template-columns:4.6rem repeat('+ts.length+',1fr)"><span></span>'+ts.map(function(t){return head(0,t,GR_SHORT[t]);}).join('')+
+        GR_ROWS.map(function(r){ return head(1,r[0],r[1])+ts.map(function(t){ return cell(t+'|'+r[0]); }).join(''); }).join('')+'</div>';
 }
 function grHtml(){
     var back=pinBtn('← All drills',"pinShow('menu')");
@@ -1849,6 +1864,7 @@ function grHtml(){
         var fill=grFill(), hard=swOpt('grHard',false), name=swOpt('grVerb','any'), weak=grWeakKeys();
         swOpt('grMode','read');
         return back+(pinMsg?'<div class="pin-card"><strong>'+pinMsg+'</strong></div>':'')+'<h3>Round</h3>'+pinSeg('grMode',[['read','Reading'],['listen','Listening'],['mixed','Mixed']])+
+            (swOpt('grMode','read')==='read'?'':'<div class="pin-row">'+pinPill('strict','Strict é / è')+'</div>')+
             '<h3>Length</h3>'+pinSeg('grLen',[['10','10'],['20','20'],['endless','Endless'],['fill','Fill the grid']])+
             (fill?'<div class="pin-row">'+pinBtn('Standard',"pinSet('grHard',false)",hard?'pin-pill':'pin-pill on')+pinBtn('Challenge',"pinSet('grHard',true)",hard?'pin-pill on':'pin-pill')+'</div><p><small>'+
                 (hard?'The verb changes and boxes go blank again.':'One verb, and your boxes stay lit.')+'</small></p>'+
@@ -1859,14 +1875,15 @@ function grHtml(){
     var fillRun=grFill()&&!grWeakOnly, lit=fillRun&&grFixed, n=grFill()?0:Number(pinData.opts.grLen), total=grBoxes().length;
     var got=grBoxes().filter(function(k){return grDone[k];}).length, listening=grQ.mode==='listen'&&!grMarked;
     return '<div class="pin-row"><small>Question '+grAsked+(n?' of '+n:'')+(fillRun?', '+got+' of '+total+' filled':'')+'</small><small style="text-align:right">'+grRight+' correct</small></div>'+
-        '<div class="pin-card"><div class="pin-big">'+(listening?'🔊 Listen':pinAcc(grQ.form))+'</div><div style="color:var(--accent)">'+pinAcc(grQ.v.verb)+(grMarked?'':', tap every box that fits')+'</div>'+pinBtn('Play again 🔊','pinSay(grQ.form)')+'</div>'+
+        '<div class="pin-card"><div class="pin-big">'+(listening?'🔊 Listen':pinAcc(grQ.form))+'</div><div style="color:var(--accent)">'+pinAcc(grQ.v.verb)+(grMarked?'':', tap every box that fits')+'</div>'+pinSayRow('grQ.form')+'</div>'+
         grTable(function(k){
             var need=grQ.need.indexOf(k)>-1, sel=grSel[k], c='', text='';
             if(!grMarked) c=sel?'sel':lit&&grDone[k]?'gr-lit':'';
-            else { c=need?(sel?'sw-ok':'gr-miss'):sel&&grQ.extra.indexOf(k)<0?'sw-no':lit&&grDone[k]?'gr-lit':''; if(need||sel) text=pinAcc(grForm(grQ.v,k)); }
+            else { c=need?(sel?'sw-ok':'gr-miss'):sel?(grQ.loose&&grQ.extra.indexOf(k)>-1?'sw-ok':'sw-no'):lit&&grDone[k]?'gr-lit':''; if(need||sel) text=pinAcc(grForm(grQ.v,k)); }
             if(!text&&lit&&grDone[k]) text='✓';
             return '<button type="button" class="'+c+'" onclick="grTap(\''+k+'\')">'+text+'</button>';
         })+
+        (grMarked&&grQ.loose?'<p><small>Some forms here sound almost the same (é / è), so either sound is accepted.</small></p>':'')+
         pinBtn(grMarked?'Next':'Check','grCheck()','pin-main')+pinBtn('End round','grFinish(false)','pin-wide');
 }
 function swBlank(){
@@ -1891,11 +1908,11 @@ function avMake(){
     var aux=swAny(['avoir','être']), pool=verbs.filter(function(v){return v.auxiliary===aux;});
     var v=swAny(pool.length?pool:verbs), t=swAny(ts), w=swAny(AV_WHO), p=w[0], x=t==='pc'?'pres':'impf';
     var key=p==='elle'?'il':p==='elles'?'ils':p;
-    var helpers=['avoir','être'].map(function(n){ return {aux:n, text:bareForm(avDict(n).forms[x][key])}; });
+    var helpers=[]; ['pres','impf'].forEach(function(y){ ['avoir','être'].forEach(function(n){ helpers.push({id:n+'|'+y, text:bareForm(avDict(n).forms[y][key])}); }); });
     var part=v.participle, base=part==='dû'?'du':part, g=v.auxiliary==='être'?w[1]:'';
     var right=!g?part:(g==='s'&&/[sx]$/.test(part))?part:base+g;
-    var helper=helpers.filter(function(h){return h.aux===v.auxiliary;})[0].text;
-    return {v:v,t:t,p:p,note:w[2]||'',helpers:helpers,endings:avEndings(part),right:right,
+    var ans=v.auxiliary+'|'+x, helper=helpers.filter(function(h){return h.id===ans;})[0].text;
+    return {v:v,t:t,p:p,ans:ans,note:w[2]||'',helpers:helpers,endings:avEndings(part),right:right,
         full:withPronoun(p,helper+' '+right), key:v.verb+', '+p+(w[2]?' ('+w[2]+')':'')};
 }
 function avStart(weak){ avSeen={}; avWeakOnly=weak; avAsked=0; avRight=0; avQ=null; avNext(); }
@@ -1917,7 +1934,7 @@ function avPickAux(a){ if(avAux===null){ avAux=a; pinDraw(); } }
 function avPickEnd(i){
     if(avEndPick!==null){ pinSay(avQ.full); return; }
     avEndPick=i;
-    var ok=avAux===avQ.v.auxiliary&&avQ.endings[i]===avQ.right, d=avData(), r=d[avQ.key];
+    var ok=avAux===avQ.ans&&avQ.endings[i]===avQ.right, d=avData(), r=d[avQ.key];
     avSnap={row:r?{miss:r.miss,run:r.run}:null, ok:ok};
     if(ok) avRight++;
     if(!playMode&&(r||!ok)){ r=r||(d[avQ.key]={miss:0,run:0}); if(ok) r.run++; else { r.miss++; r.run=0; } saveState(); }
@@ -1943,9 +1960,9 @@ function avHtml(){
     var mark=function(isRight,picked){ return isRight?' sw-ok':picked?' sw-no':''; };
     return '<div class="pin-row"><small>Question '+avAsked+(n?' of '+n:'')+'</small><small style="text-align:right">'+avRight+' correct</small></div>'+
         '<div class="pin-card"><div class="pin-big">'+(done?pinAcc(avQ.full):avQ.p+' ___ ___')+'</div><div style="color:var(--accent)">'+pinAcc(avQ.v.verb)+', '+tenseNamesFullMap[avQ.t].toLowerCase()+'</div>'+(avQ.note?'<small>'+avQ.note+'</small>':'')+'</div>'+
-        (swOpt('avHide',false)&&!avShown?showBtn('avHide'):'<h3>1. Helper</h3><div class="pin-row">'+avQ.helpers.map(function(h){ return pinBtn(pinAcc(h.text),"avPickAux('"+h.aux+"')",'pin-wide'+(avAux===null?'':mark(h.aux===avQ.v.auxiliary,h.aux===avAux))); }).join('')+'</div>'+
+        (swOpt('avHide',false)&&!avShown?showBtn('avHide'):'<h3>1. Helper</h3>'+[0,2].map(function(from){ return '<div class="pin-row">'+avQ.helpers.slice(from,from+2).map(function(h){ return pinBtn(pinAcc(h.text),"avPickAux('"+h.id+"')",'pin-wide'+(avAux===null?'':mark(h.id===avQ.ans,h.id===avAux))); }).join('')+'</div>'; }).join('')+
         (avAux===null?'':'<h3>2. Participle</h3>'+avQ.endings.map(function(e,i){ return pinBtn(pinAcc(e),'avPickEnd('+i+')','pin-wide'+(done?mark(e===avQ.right,i===avEndPick):'')); }).join('')))+
-        (done?blankHtml('avHide',true,avAux===avQ.v.auxiliary&&avQ.endings[avEndPick]===avQ.right,avBlanked)+'<div class="pin-row">'+pinBtn('← Undo','avUndo()')+pinBtn(n&&avAsked>=n?'Finish':'Next','avNext()','pin-main')+'</div>':'')+
+        (done?blankHtml('avHide',true,avAux===avQ.ans&&avQ.endings[avEndPick]===avQ.right,avBlanked)+'<div class="pin-row">'+pinBtn('← Undo','avUndo()')+pinBtn(n&&avAsked>=n?'Finish':'Next','avNext()','pin-main')+'</div>':'')+
         pinBtn('End round','avFinish()','pin-wide');
 }
 function grToggleList(){ grListOpen=!grListOpen; pinDraw(); }
@@ -1966,6 +1983,15 @@ function qfIrregular(v,kind){
     if(kind==='stem') return qfStem(v)!==inf.replace(/e$/,'');
     return v.participle!==(/er$/.test(inf)?inf.slice(0,-2)+'é':/oir$/.test(inf)?'':/ir$/.test(inf)?inf.slice(0,-1):inf.slice(0,-2)+'u');
 }
+// per verb: Spanish, Italian and Portuguese look-alikes, then French-style slips
+var QF_STEM={ 'Être':['sar ess','êtr estr'], 'Avoir':['avr habr haver','avoir'], 'Aller':['andr','aller all'], 'Faire':['far har','fair'], 'Pouvoir':['potr podr poder','pouvr'],
+    'Vouloir':['vorr querr','voulr vouloir'], 'Devoir':['dovr deber dever','devoir'], 'Savoir':['sapr sabr saber','savoir'], 'Venir':['verr vendr','venir'], 'Tenir':['terr tendr','tenir'],
+    'Voir':['vedr ver','voir'], 'Recevoir':['ricever receber','recevoir'] };
+var QF_PARTS={ 'Être':['stato sido estado','êtu'], 'Avoir':['avuto habido','avé ayé'], 'Faire':['fatto feito hecho','faisé'], 'Pouvoir':['potuto podido','pouvu pouvé'],
+    'Vouloir':['voluto querido','voulé vouli'], 'Devoir':['dovuto debido','devu devé'], 'Savoir':['saputo sabido','savu savé'], 'Venir':['venuto venido vindo','veni'],
+    'Tenir':['tenuto tenido tido','teni'], 'Mettre':['messo metido','mettu metté'], 'Prendre':['preso prendido','prendu prendé'], 'Dire':['detto dicho dito','diré'],
+    'Écrire':['scritto escrito','écrivu écri'], 'Lire':['letto leído','lisu li'], 'Voir':['veduto visto','voyé vi'], 'Boire':['bevuto bebido','boivu boit'],
+    'Recevoir':['ricevuto recibido','recevu recevé'], 'Vivre':['vissuto vivido','vivu vivé'] };
 function qfMake(kind){
     if(qfPast) return wpMake();
     if(qfSpell) return spMake();
@@ -1976,7 +2002,9 @@ function qfMake(kind){
     var cut=root.replace(/[^aeiouéèê]+$/,'');
     if(kind==='stem') wrong=[inf.replace(/e$/,''), root+'er', root+'ir', root+'iendr', cut?cut+'rr':'', cut?cut+'r':'', /[aeiou]$/.test(root)?root+'r':''];
     else wrong=[root+'é', root+'u', root+'i', root+'is', root+'it', root+'ert', inf.replace(/re$/,'u')];
-    var opts=[right];
+    var opts=[right], trap=(kind==='stem'?QF_STEM:QF_PARTS)[v.verb];
+    // two foreign look-alikes where we have them, then French-style slips
+    if(trap){ weightedOrder(trap[0].split(' ')).slice(0,2).forEach(function(o){ opts.push(o); }); wrong=trap[1].split(' ').concat(weightedOrder(trap[0].split(' '))); }
     weightedOrder(wrong).forEach(function(o){ if(o.length>1&&opts.length<4&&opts.indexOf(o)<0) opts.push(o); });
     var dash=kind==='stem'?'-':'';
     return {kind:kind, v:v, right:right+dash, options:weightedOrder(opts).map(function(o){return o+dash;}),
@@ -2097,7 +2125,7 @@ function mnHtml(){
     }
     var n=Number(pinData.opts.mnLen)||0, done=mnPick!==null, hidden=swOpt('mnHide',false)&&!mnShown;
     return '<div class="pin-row"><small>Question '+mnAsked+(n?' of '+n:'')+'</small><small style="text-align:right">'+mnRight+' correct</small></div>'+
-        '<div class="pin-card"><div class="pin-big">'+pinAcc(mnQ.prompt)+'</div>'+(mnQ.dir==='f2e'?pinBtn('Play again 🔊','pinSay(mnQ.fr)'):'')+'</div>'+
+        '<div class="pin-card"><div class="pin-big">'+pinAcc(mnQ.prompt)+'</div>'+(mnQ.dir==='f2e'?pinSayRow('mnQ.fr'):'')+'</div>'+
         (hidden?showBtn('mnHide'):mnQ.options.map(function(o,i){ return pinBtn(pinAcc(o),'mnTap('+i+')','pin-wide'+(!done?'':o===mnQ.answer?' sw-ok':i===mnPick?' sw-no':'')); }).join(''))+
         (done?blankHtml('mnHide',true,mnQ.options[mnPick]===mnQ.answer,mnBlanked)+'<div class="pin-row">'+pinBtn('← Undo','mnUndo()')+pinBtn(n&&mnAsked>=n?'Finish':'Next','mnNext()','pin-main')+'</div>':'')+
         pinBtn('End round','mnFinish()','pin-wide');
@@ -2169,12 +2197,12 @@ function swHtml(){
     var len=pinLength(), done=swPick!==null, hidden=swOpt('swHide',false)&&!swShown;
     return '<div class="pin-row"><small>Question '+swAsked+(len?' of '+len:'')+'</small><small style="text-align:right">'+swRight+' correct</small></div>'+
         '<div class="pin-card"><div class="pin-big">'+pinAcc(swQ.prompt)+'</div>'+(swQ.note?'<small>'+swQ.note+'</small>':'')+
-        '<div style="color:var(--accent)">'+pinAcc(swQ.ask)+'</div>'+pinBtn('Play again 🔊','pinSay(swQ.prompt)')+'</div>'+
+        '<div style="color:var(--accent)">'+pinAcc(swQ.ask)+'</div>'+pinSayRow('swQ.prompt')+'</div>'+
         (hidden?pinBtn('Show answers (or swipe right)','swReveal()','pin-main'):swQ.options.map(function(o,i){ var mark=!done?'':o===swQ.answer?'✓ ':i===swPick?'✖ ':''; return pinBtn(mark+pinAcc(o),'swTap('+i+')','pin-wide'+(!done?'':o===swQ.answer?' sw-ok':i===swPick?' sw-no':'')); }).join(''))+
         (done?'<p><small>'+(swQ.options[swPick]===swQ.answer?'Correct.':'Not quite: the ✓ answer is the right one.')+' Tap any answer to hear it.</small></p>'+(swOpt('swHide',false)&&swQ.options[swPick]===swQ.answer?(swBlanked?'<p><small>Added to weak spots.</small></p>':pinBtn('I blanked: add to weak spots','swBlank()','pin-wide')):'')+'<div class="pin-row">'+pinBtn('← Undo','swUndo()')+pinBtn(len&&swAsked>=len?'Finish':'Next','swNext()','pin-main')+'</div>':'')+
         pinBtn('End round','swFinish()','pin-wide');
 }
-function pinDraw() { pinEl('pin-body').innerHTML = /^(menu|sw|gr|av|qf|mn)/.test(pinScreen) ? swHtml() : pinScreen === 'start' ? pinBtn('← All drills', "pinShow('menu')") + pinStartHtml() : pinScreen === 'weak' ? pinWeakHtml() : pinDrillHtml(); }
+function pinDraw() { pinEl('pin-body').innerHTML = /^(menu|sw|gr|av|qf|mn)/.test(pinScreen) ? swHtml() : pinScreen === 'start' ? pinBtn('← All drills', "pinShow('menu')") + pinStartHtml() : pinScreen === 'weak' ? pinWeakHtml() : pinDrillHtml(); if (pinScreen !== 'menu' && !/start$/.test(pinScreen)) colourAccents(pinEl('pin-body'), true); }
 function pinOpen() { if (!(history.state && history.state.drill)) history.pushState({ drill: 1 }, ''); document.getElementById('user-input').blur(); pinEl('pin-screen').style.display = 'block'; pinScreen = 'menu'; pinMsg = ''; pinDraw(); pinEl('pin-screen').scrollTop = 0; }
 function pinClose(fromBack) { pinEl('pin-screen').style.display = 'none'; if (window.speechSynthesis) window.speechSynthesis.cancel(); if (fromBack !== true && history.state && history.state.drill) history.back(); }
 window.addEventListener('popstate', function () { if (pinEl('pin-screen').style.display === 'block') pinClose(true); });

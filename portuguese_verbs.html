@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portuguese Verbs (v2)</title>
+    <title>Portuguese Verbs (v3)</title>
     <style>
         :root {
             --bg-color: #040911;
@@ -353,6 +353,13 @@
             <label class="row-label" id="lbl-opt-play-mode"><input type="checkbox" id="chk-opt-play-mode" onchange="updatePlayMode()">🎮 Play mode</label>
         </div>
 
+        <div class="grid-header-label">Move to Known after:</div>
+        <select id="known-after-selector" onchange="knownAfter=Number(this.value); saveState();" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-bottom: 0.4rem;">
+            <option value="1">1 pass</option>
+            <option value="2">2 passes in a row</option>
+            <option value="3">3 passes in a row</option>
+            <option value="5">5 passes in a row</option>
+        </select>
         <div class="grid-header-label">Auto-pin after fails:</div>
         <select id="auto-pin-selector" onchange="setAutoPinThreshold(this.value)" style="width: 100%; padding: 0.45rem; background-color: rgba(0,0,0,0.3); color: var(--text-main); border: 1px solid var(--border); border-radius: 0.35rem; font-size: 0.85rem; outline: none; margin-bottom: 0.4rem;">
             <option value="0">Off</option>
@@ -419,6 +426,7 @@
                     <tr><td><strong>Known</strong></td><td>→ Known (stays)</td><td>→ Pending (Sweep only)</td></tr>
                 </table>
                 <p style="margin-top: 0.75rem;">If you fail a card and then get it right later <em>in the same session</em>, that later correct answer doesn't count for state changes — it's just practice. The state already moved when you failed.</p>
+                <p><strong>Move to Known after.</strong> In Options you can ask for 1, 2, 3 or 5 passes in a row before a card moves to Known. A miss starts the count again.</p>
                 <p>The feedback message after each answer tells you exactly what happened: <em>"↩️ Moved back to Active deck"</em>, <em>"✨ Graduated to Known"</em>, <em>"🔴 Auto-pinned (fail #3)"</em>, and so on.</p>
                 <p>With the auto-pin threshold set to 1, every "→ Pending" transition above becomes "→ Pinned", and the Pending pile stays empty.</p>
 
@@ -683,6 +691,8 @@
     var currentStreak = 0;
     var mistakeLog = [];
     var knownCards = {};
+    var knownAfter = 1, passStreak = {};
+    function countPass(key) { passStreak[key] = (passStreak[key] || 0) + 1; if (passStreak[key] < knownAfter) return false; delete passStreak[key]; return true; }
     var currentSessionDeck = [];
     var activeCardIndex = 0;
     var coreDeckOriginalCount = 0;
@@ -1174,6 +1184,10 @@
 
     function speakNow(utterance) {
         var synth = window.speechSynthesis;
+        // Only ever pick a voice from Portugal (Google's first); otherwise leave the phone to honour pt-PT.
+        var portugal = synth.getVoices().filter(function(v) { return v.lang.toLowerCase().replace('_', '-').indexOf('pt-pt') === 0; });
+        var best = portugal.find(function(v) { return v.name.toLowerCase().indexOf('google') !== -1; }) || portugal[0];
+        if (best) utterance.voice = best;
         if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(function() { synth.speak(utterance); }, 80); }
         else { synth.speak(utterance); }
     }
@@ -1202,7 +1216,7 @@
 
     function captureUndoSnapshot() {
         return {
-            mistakeLog: JSON.stringify(mistakeLog), knownCards: JSON.stringify(knownCards),
+            mistakeLog: JSON.stringify(mistakeLog), knownCards: JSON.stringify(knownCards), passStreak: JSON.stringify(passStreak),
             cardHistory: JSON.stringify(cardHistory), first: JSON.stringify(sessionFirstAttempts),
             sessionCorrect: sessionCorrect, sessionTotal: sessionTotal, sessionCurrentStreak: sessionCurrentStreak,
             sessionBestStreak: sessionBestStreak, sessionRecoveredCount: sessionRecoveredCount, sessionKnownCount: sessionKnownCount
@@ -1211,7 +1225,7 @@
 
     function restoreUndoSnapshot(s) {
         if (!s) return;
-        mistakeLog = JSON.parse(s.mistakeLog); knownCards = JSON.parse(s.knownCards);
+        mistakeLog = JSON.parse(s.mistakeLog); knownCards = JSON.parse(s.knownCards); passStreak = JSON.parse(s.passStreak || '{}');
         cardHistory = JSON.parse(s.cardHistory); sessionFirstAttempts = JSON.parse(s.first);
         sessionCorrect = s.sessionCorrect; sessionTotal = s.sessionTotal; sessionCurrentStreak = s.sessionCurrentStreak;
         sessionBestStreak = s.sessionBestStreak; sessionRecoveredCount = s.sessionRecoveredCount; sessionKnownCount = s.sessionKnownCount;
@@ -1378,9 +1392,11 @@
             else if (entry) {
                 if (entry.status === "pinned") { entry.lastSeen = Date.now(); result.mode = 'still-pinned'; }
                 else if (entry.status === "pending") { entry.status = "active"; entry.lastSeen = Date.now(); sessionRecoveredCount++; result.mode = 'pending-to-active'; }
-                else if (entry.status === "active") { graduateToKnown(key); sessionKnownCount++; removeLogEntry(key); result.mode = 'active-to-known'; }
-            } else { graduateToKnown(key); sessionKnownCount++; result.mode = 'fresh-to-known'; }
+                else if (entry.status === "active") { if (countPass(key)) { graduateToKnown(key); sessionKnownCount++; removeLogEntry(key); result.mode = 'active-to-known'; } else { result.mode = 'passing'; result.passes = passStreak[key]; } }
+            } else if (countPass(key)) { graduateToKnown(key); sessionKnownCount++; result.mode = 'fresh-to-known'; }
+            else { result.mode = 'passing'; result.passes = passStreak[key]; }
         } else {
+            delete passStreak[key];
             if (isKnown) {
                 delete knownCards[key];
                 var knEntry = makeLogEntry(card, userInput);
@@ -1419,7 +1435,7 @@
             case 'fresh-to-pinned': return '<br><small style="color:#ef4444;">🔴 Pinned immediately</small>';
             case 'still-pinned-wrong': return '<br><small style="color:#ef4444;">📌 Still pinned (fail #' + result.failCount + ')</small>';
             case 'still-known': return '<br><small style="color:#4ade80;">💚 Stays Known</small>';
-            case 'still-pinned': return '<br><small style="color:#ef4444;">📌 Stays Pinned (still on watchlist)</small>';
+            case 'passing': return '<br><small style="color:#4ade80;">✓ ' + result.passes + ' of ' + knownAfter + ' passes</small>';
             case 'pending-wrong': return '<br><small style="color:#fbbf24;">🟡 Still Pending (fail #' + result.failCount + ')</small>';
             case 'no-change': return '<br><small style="color:var(--text-muted);">— no state change</small>';
             case 'not-first-attempt': return '<br><small style="color:var(--text-muted);">Already answered this session — pile unchanged</small>';
@@ -1618,7 +1634,7 @@
                 filters: selectedIntervals, direction: currentQuizDirection, productionMethod: productionMethod,
                 accentMode: accentMode, autoSpeakInfinitive: autoSpeakInfinitiveSetting, showSpanishOnCard: showSpanishOnCard,
                 pinnedInRotation: pinnedInRotation,
-                hintLevel: hintLevel, knownMode: knownMode, autoPinThreshold: autoPinThreshold, playMode: playMode,
+                hintLevel: hintLevel, knownMode: knownMode, autoPinThreshold: autoPinThreshold, knownAfter: knownAfter, passStreak: passStreak, playMode: playMode,
                 verbIsolate: isolateSel ? isolateSel.value : "all",
                 deckSize: sizeSel ? sizeSel.value : "15",
                 reviewTab: reviewTab, guideTab: guideTab,
@@ -1740,6 +1756,8 @@
                 document.getElementById('lbl-known-' + knownMode).classList.add('selected');
                 document.getElementById('chk-known-' + knownMode).checked = true;
             }
+            if (state.passStreak) passStreak = state.passStreak;
+            if (state.knownAfter) { knownAfter = state.knownAfter; document.getElementById("known-after-selector").value = String(knownAfter); }
             if (typeof state.autoPinThreshold === "number") {
                 autoPinThreshold = state.autoPinThreshold;
                 var aps = document.getElementById('auto-pin-selector');
@@ -1820,7 +1838,7 @@
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
         try { localStorage.removeItem('por_verbs_state'); } catch (e) {}
         totalCorrect = 0; totalQuestions = 0; currentStreak = 0;
-        mistakeLog = []; knownCards = {}; cardHistory = {}; diffOnly = false; purpleAccents = true; applyPurple();
+        mistakeLog = []; knownCards = {}; passStreak = {}; knownAfter = 1; document.getElementById('known-after-selector').value = '1'; cardHistory = {}; diffOnly = false; purpleAccents = true; applyPurple();
         reviewTab = "pending"; guideTab = "user";
         knownMode = "adaptive"; playMode = false; autoPinThreshold = 3; accentMode = "lenient";
         pinnedInRotation = true;
@@ -2391,9 +2409,6 @@
         var fullWord = computeFullWord(currentClockObj, currentClockObj.ending);
         var utterance = new SpeechSynthesisUtterance(fullWord);
         utterance.lang = "pt-PT"; utterance.rate = 0.8;
-        var voices = window.speechSynthesis.getVoices();
-        var googleSpanish = voices.find(function(v) { return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('pt'); });
-        if (googleSpanish) utterance.voice = googleSpanish;
         speakNow(utterance);
     }
 
