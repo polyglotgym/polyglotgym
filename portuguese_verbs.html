@@ -175,6 +175,27 @@
         .acc { color: #c084fc; }
         .acc.on-colour { color: #ffffff; }
         body.no-purple .acc { color: inherit; }
+        #pin-screen button{font:inherit;color:var(--text-main);background:var(--card-bg);border:2px solid var(--border);border-radius:0.6rem;padding:0.55rem;cursor:pointer}
+        #pin-screen h3{margin:0.9rem 0 0.3rem;font-size:1rem}
+        #pin-screen .pin-row{display:flex;gap:0.4rem;margin:0.4rem 0}#pin-screen .pin-row>*{flex:1}
+        #pin-screen button.on{border-color:var(--accent)}
+        #pin-screen button.pin-main{background:var(--accent);border-color:var(--accent);color:#0d0c10;font-weight:700}
+        #pin-screen button.pin-main .acc,#pin-screen .gr-grid button.sel .acc{color:inherit}
+        #pin-screen .pin-say{display:flex;justify-content:center;gap:0.4rem;margin-top:0.4rem}
+        #pin-screen .gr-grid small.hl{color:#0d0c10;background:var(--accent);border-radius:0.3rem;font-weight:700}
+        #pin-screen .gr-grid small.hl .acc{color:inherit}
+        #pin-screen button.pin-main,#pin-screen button.pin-wide{width:100%;margin-top:0.4rem}
+        #pin-screen .pin-card{background:var(--card-bg);border:1px solid var(--border);border-radius:0.9rem;padding:0.75rem;margin:0.6rem 0;text-align:center}
+        #pin-screen .pin-sent{font-size:1.35rem;font-weight:700;line-height:1.5;margin-bottom:0.4rem}
+        #pin-screen .pin-big{font-size:2.1rem;font-weight:700}
+        #pin-screen button.sw-ok{border-color:#22c55e;background:rgba(34,197,94,.22)}
+        #pin-screen button.sw-no{border-color:#ef4444;background:rgba(239,68,68,.22)}
+        #pin-screen .gr-grid{display:grid;gap:0.25rem;align-items:center;text-align:center;margin-top:0.5rem}
+        #pin-screen .gr-grid button{min-height:2.6rem;min-width:0;padding:0.1rem;font-size:0.7rem;overflow-wrap:anywhere}
+        #pin-screen .gr-grid button.sel{background:var(--accent);border-color:var(--accent);color:#0d0c10}
+        #pin-screen .gr-grid button.gr-lit{background:rgba(34,197,94,.12);border-color:#22c55e}
+        #pin-screen .gr-grid button.gr-miss{border:2px dashed #22c55e}
+        #pin-screen .gr-list{display:flex;flex-wrap:wrap;gap:0.3rem;max-height:14rem;overflow-y:auto;padding:0.5rem;background:var(--card-bg);border:1px solid var(--border);border-radius:0.75rem}
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
@@ -254,6 +275,7 @@
     <button class="drawer-toggle" id="drawer-toggle-btn" onclick="toggleSettingsDrawer();" style="width: 100%; padding: 0.75rem; margin-top: 1rem; font-size: 0.95rem; background: none; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text-muted); cursor: pointer; text-align: center;">⚙️ Options & Filters ▾</button>
     <div id="filter-status-line" style="text-align:center; font-size:0.72rem; color:var(--text-muted); margin:-0.5rem 0 1rem 0; letter-spacing:0.3px;"></div>
     <div class="settings-drawer" id="settings-drawer">
+<button onclick="pinOpen()" style="width:100%;margin-bottom:0.5rem;padding:0.6rem;border-radius:0.5rem;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:bold;">🧩 Drills</button>
 
         <div class="settings-section-header">Deck Content</div>
 
@@ -427,6 +449,13 @@
                 </table>
                 <p style="margin-top: 0.75rem;">If you fail a card and then get it right later <em>in the same session</em>, that later correct answer doesn't count for state changes — it's just practice. The state already moved when you failed.</p>
                 <p><strong>Move to Known after.</strong> In Options you can ask for 1, 2, 3 or 5 passes in a row before a card moves to Known. A miss starts the count again.</p>
+                <p><strong>Drills → Switch.</strong> The button is at the top of Options. <em>Change it</em>: you see a form and pick it in another person or tense. <em>Answer it</em>: you hear a question and pick the reply (<em>tu</em> → <em>eu</em>, <em>vocês</em> → <em>nós</em>). <em>Vós</em> is left out unless you switch on "Include vós". A missed question becomes a weak spot until you get it right 5 times in a row. Verbs, tenses and pronouns follow your ticks in Options.</p>
+                <p><strong>Drills → Grid.</strong> Tap every person and tense the form fits, then Check. A dashed box is one you missed. Play <em>Reading</em>, <em>Listening</em> or <em>Mixed</em>. By ear, <em>tem / têm</em> and <em>vem / vêm</em> are both accepted. <em>Fill the grid</em> carries on until every box has been found. "Use everything" ignores your ticks in Options, except that <em>vós</em> has its own switch. Columns: Perf = pretérito perfeito, Comp = composto.</p>
+                <p><strong>Drills → Meaning.</strong> Match a Portuguese form with its English, in either direction or mixed. The verb is named under the question, which settles forms such as <em>fui</em> (I was, from <em>ser</em>; I went, from <em>ir</em>). "You (friend)" means <em>tu</em>. <em>Vocês</em> forms show as "they", their other meaning.</p>
+                <p><strong>Drills → Quick forms.</strong> See a verb and tap its past participle or its "I" past. Regular and irregular verbs are mixed, with a few extra verbs (<em>escrever, pôr, cobrir, trazer</em>).</p>
+                <p><strong>Drills → Does it change?</strong> Tap the "I" form in the Presente or Pretérito Perfeito. Some verbs change (<em>peço, fiquei</em>) and some don't (<em>falo, falei</em>).</p>
+                <p><strong>Drills → Stress ear.</strong> Hear a "we" form and say whether it is present (<em>falamos</em>) or past (<em>falámos</em>). It relies on your phone's European Portuguese voice.</p>
+                <p><strong>Use everything</strong> (on each drill) ignores your ticks in Options.</p>
                 <p>The feedback message after each answer tells you exactly what happened: <em>"↩️ Moved back to Active deck"</em>, <em>"✨ Graduated to Known"</em>, <em>"🔴 Auto-pinned (fail #3)"</em>, and so on.</p>
                 <p>With the auto-pin threshold set to 1, every "→ Pending" transition above becomes "→ Pinned", and the Pending pile stays empty.</p>
 
@@ -672,6 +701,10 @@
     <div class="terminal-label">P-App 01</div>
 </div>
 
+<div id="pin-screen" style="display:none;position:fixed;inset:0;z-index:100;overflow-y:auto;background:var(--bg-color);color:var(--text-main);padding:0.75rem;">
+<div style="max-width:30rem;margin:0 auto;">
+<div style="display:flex;justify-content:space-between;align-items:center;"><strong>🧩 Drills</strong><button type="button" onclick="pinClose()" aria-label="Close">✕</button></div>
+<div id="pin-body"></div></div></div>
 <script>
     var sessionStarted = false;
     var productionMethod = "type";
@@ -1606,9 +1639,9 @@
         if (l) l.classList.toggle('selected', purpleAccents);
     }
     function updatePurple() { purpleAccents = document.getElementById('chk-opt-purple').checked; applyPurple(); saveState(); }
-    function colourAccents(root) {
+    function colourAccents(root, buttonsToo) {
         var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
-        while ((n = w.nextNode())) if (/[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/.test(n.nodeValue) && !n.parentNode.closest('.acc, button, select')) list.push(n);
+        while ((n = w.nextNode())) if (/[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/.test(n.nodeValue) && !n.parentNode.closest(buttonsToo ? '.acc, select' : '.acc, button, select')) list.push(n);
         list.forEach(function(t) {
             var box = document.createElement('span');
             box.innerHTML = escapeHtml(t.nodeValue).replace(/[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/g, '<span class="acc">$&</span>');
@@ -1641,7 +1674,7 @@
                 stats: { correct: totalCorrect, total: totalQuestions, streak: currentStreak },
                 knownCards: knownCards,
                 cardUniverseTotal: masterVerbDictionary.length * 6 * subjectPronounsArray.length,
-                mistakes: mistakeLog, cardHistory: cardHistory, diffOnly: diffOnly, purpleAccents: purpleAccents
+                mistakes: mistakeLog, cardHistory: cardHistory, diffOnly: diffOnly, purpleAccents: purpleAccents, sw: swData
             };
             localStorage.setItem('por_verbs_state', JSON.stringify(state));
         } catch (e) {}
@@ -1756,6 +1789,7 @@
                 document.getElementById('lbl-known-' + knownMode).classList.add('selected');
                 document.getElementById('chk-known-' + knownMode).checked = true;
             }
+            swLoad(state.sw);
             if (state.passStreak) passStreak = state.passStreak;
             if (state.knownAfter) { knownAfter = state.knownAfter; document.getElementById("known-after-selector").value = String(knownAfter); }
             if (typeof state.autoPinThreshold === "number") {
@@ -1838,7 +1872,7 @@
         if (!confirm("Clear all progress, scores, review log, and known cards?")) return;
         try { localStorage.removeItem('por_verbs_state'); } catch (e) {}
         totalCorrect = 0; totalQuestions = 0; currentStreak = 0;
-        mistakeLog = []; knownCards = {}; passStreak = {}; knownAfter = 1; document.getElementById('known-after-selector').value = '1'; cardHistory = {}; diffOnly = false; purpleAccents = true; applyPurple();
+        mistakeLog = []; knownCards = {}; swLoad(null); passStreak = {}; knownAfter = 1; document.getElementById('known-after-selector').value = '1'; cardHistory = {}; diffOnly = false; purpleAccents = true; applyPurple();
         reviewTab = "pending"; guideTab = "user";
         knownMode = "adaptive"; playMode = false; autoPinThreshold = 3; accentMode = "lenient";
         pinnedInRotation = true;
@@ -2305,10 +2339,12 @@
             trackBadge.innerText = "";
             setTimeout(speakPortuguesePrompt, 300);
         }
+        // bring the new prompt back into view if the last answer scrolled past it
+        setTimeout(function() { document.getElementById('verb-prompt-display').parentElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 450);
         setTimeout(function() {
             if (currentQuizDirection === 'read' && productionMethod === 'type') {
                 var inputField = document.getElementById('user-input');
-                if (inputField) { inputField.focus(); inputField.select(); }
+                if (inputField) { inputField.focus({ preventScroll: true }); inputField.select(); }
             } else {
                 var actionBtn = document.getElementById('btn-reveal-container');
                 
@@ -2935,6 +2971,415 @@
             }
         }
     }, { passive: true });
+
+var swData = { opts: {}, weak: {} };
+var swKind = 'sw', swSeen = {};
+var pinScreen = 'menu', pinMsg = '', swQ = null, swAsked = 0, swRight = 0, swWeakOnly = false, swPick = null, swSnap = null, swShown = false, swBlanked = false;
+function swLoad(d) { swData = d && d.opts && d.weak ? d : { opts: {}, weak: {} }; }
+function swOpt(k, def) { if (swData.opts[k] === undefined) swData.opts[k] = def; return swData.opts[k]; }
+function swStore() { return swKind === 'ea' ? swData.ear || (swData.ear = {}) : swKind === 'ch' ? swData.change || (swData.change = {}) : swKind === 'qf' ? swData.quick || (swData.quick = {}) : swKind === 'mn' ? swData.mean || (swData.mean = {}) : swData.weak; }
+function swHideKey() { return swKind + 'Hide'; }
+function pinEl(id) { return document.getElementById(id); }
+function swAny(a) { return a[Math.floor(Math.random() * a.length)]; }
+function swShuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+function gridAll() { return !!swData.opts[/^gr/.test(pinScreen) ? 'grAll' : swKind + 'All']; }
+function swAllPill() { return swPill(swKind + 'All', 'Use everything'); }
+function swNote(ticked, vos) { return swData.opts[swKind + 'All'] ? 'Uses every verb, tense and pronoun, ignoring your ticks in Options.' + (vos ? ' <em>Vós</em> still has its own switch.' : '') : ticked; }
+function swTenses() { return ['pres', 'pret', 'impf', 'pp', 'fut', 'cond'].filter(function(t) { return gridAll() || selectedIntervals[t]; }); }
+function swPersons() { return subjectPronounsArray.filter(function(p) { return (gridAll() || selectedIntervals[p]) && (p !== 'vos' || swOpt('vos', false)); }); }
+function swVerbs() { var s = pinEl('verb-isolate-selector').value; return masterVerbDictionary.filter(function(v) { return gridAll() || ((s === 'all' || s === v.verb) && verbMatchesFilter(v)); }); }
+function swForm(v, t, p) {
+    return computeFullWord({ verb: v.verb, stem: v.stem, stressedStem: v.stressedStem, irregularTenses: v.irregularTenses, participle: v.participle, tense: t }, v.paradigms[t][p]);
+}
+function swShow(v, t, p) {
+    var f = swForm(v, t, p), shared = subjectPronounsArray.some(function(x) { return x !== p && swForm(v, t, x) === f; });
+    return shared ? '(' + (p === 'el' ? 'ele' : p === 'eles' ? 'eles' : p === 'nos' ? 'nós' : p === 'vos' ? 'vós' : p) + ') ' + f : f;
+}
+function swName(p) { return { eu: 'eu', tu: 'tu', el: 'ele/ela', nos: 'nós', vos: 'vós', eles: 'eles/elas' }[p]; }
+function swMake(style) {
+    var verbs = swVerbs(), ts = swTenses(), ps = swPersons();
+    if (!verbs.length || !ts.length || !ps.length) return null;
+    var v = swAny(verbs), t = swAny(ts), q = { v: v, note: '' }, from, p, to = t, first = [], rest = [];
+    var lead = style === 'answer' ? 'Sim, ' : '', say = function(x, y) { return lead + swForm(v, x, y); };
+    if (style === 'answer') {
+        var pairs = [['tu', 'eu', 'to one person'], ['eles', 'nos', 'vocês: to a group'], ['vos', 'nos', 'vós: to a group']].filter(function(a) { return ps.indexOf(a[0]) > -1; });
+        if (!pairs.length) return null;
+        var a = swAny(pairs); from = a[0]; p = a[1]; q.note = a[2];
+        var f = swForm(v, t, from);
+        q.prompt = (from === 'eles' ? 'Vocês ' + f : f.charAt(0).toUpperCase() + f.slice(1)) + '?';
+        q.ask = 'Tap the reply';
+        q.key = 'Reply with ' + swName(p) + ', ' + tenseNamesFullMap[t];
+        first.push(say(t, from));                       // echoing the question
+    } else {
+        var others = ts.filter(function(x) { return x !== t; });
+        var hard = swOpt('swHard', false) && others.length && ps.length > 1;
+        var what = hard ? 'both' : (ps.length < 2 || (others.length && Math.random() < 0.5)) ? 'tense' : 'person';
+        if (what === 'tense' && !others.length) return null;
+        from = p = swAny(ps);
+        if (what !== 'tense') p = swAny(ps.filter(function(x) { return x !== from; }));
+        if (what !== 'person') to = swAny(others);
+        if (swForm(v, t, from) === swForm(v, to, p)) return null;   // nothing would change
+        q.prompt = swShow(v, t, from);
+        q.ask = 'Now ' + [what !== 'tense' ? swName(p) : '', what !== 'person' ? tenseNamesFullMap[to].toLowerCase() : ''].filter(Boolean).join(', ');
+        q.key = 'Change to ' + swName(p) + ', ' + tenseNamesFullMap[to];
+    }
+    q.answer = say(to, p);
+    ['pres', 'pret', 'impf', 'pp', 'fut', 'cond'].forEach(function(x) { if (x !== to) rest.push(say(x, p)); });
+    subjectPronounsArray.forEach(function(x) { if (x !== p) rest.push(say(to, x)); });
+    var opts = [q.answer], bare = [swForm(v, to, p)];
+    var add = function(o) {
+        var b = o.replace(/^Sim, /, '').replace(/^\([^)]*\) /, '');
+        if (opts.length < 4 && bare.indexOf(b) < 0) { opts.push(o); bare.push(b); }
+    };
+    swShuffle(first).concat(swShuffle(rest)).forEach(add);
+    q.options = swShuffle(opts);
+    return q;
+}
+function swStart(weak) { swSeen = {}; swWeakOnly = weak; swAsked = 0; swRight = 0; swQ = null; swNext(); }
+function pinSay(text, slow) { var u = new SpeechSynthesisUtterance(text.replace(/[()]/g, '')); u.lang = 'pt-PT'; u.rate = slow ? 0.45 : 0.8; speakNow(u); }
+function pinSayRow(what) { return '<div class="pin-say">' + pinBtn('Play again 🔊', 'pinSay(' + what + ')') + pinBtn('Slow 🐢', 'pinSay(' + what + ',true)') + '</div>'; }
+function swLength() { var n = swOpt('len', '10'); return n === 'endless' ? 0 : Number(n); }
+function swWeakKeys() { return Object.keys(swStore()).filter(function(k) { var r = swStore()[k]; return r.miss > 0 && r.run < 5; }); }
+function swNext() {
+    var n = swLength(), weak = swWeakKeys(), style = swOpt('swStyle', 'change'), q = null, i;
+    if ((n && swAsked >= n) || (swWeakOnly && !weak.length)) { swFinish(); return; }
+    var want = weak.length && (swWeakOnly || Math.random() < 0.3);
+    // a second pass starts afresh once every possible question has been used
+    for (var pass = 0; pass < 2 && !q; pass++) {
+    if (pass) swSeen = {};
+    for (i = 0; i < 800; i++) {
+        var c = swKind === 'ea' ? eaMake() : swKind === 'ch' ? chMake() : swKind === 'qf' ? qfMake(swOpt('qfKind', 'part')) : swKind === 'mn' ? mnMake(swOpt('mnDir', 'pt') === 'mixed' ? swAny(['pt', 'en']) : swOpt('mnDir', 'pt')) : swMake(swWeakOnly || style === 'mixed' ? swAny(['change', 'answer']) : style);
+        if (!c || swSeen[c.prompt + c.ask + (c.say || '')] || (swQ && c.prompt === swQ.prompt && c.ask === swQ.ask && c.say === swQ.say)) continue;
+        if (!want || weak.indexOf(c.key) > -1) { q = c; break; }
+        if (!swWeakOnly) q = c;
+    }
+    }
+    if (!q) {
+        pinMsg = swWeakOnly ? 'Those weak spots can’t be drilled with what is ticked in Options.' : style === 'answer' ? 'Answer it needs Tu or Eles ticked in Options.' : 'Nothing to drill. Tick more verbs, tenses or pronouns in Options.';
+        pinScreen = swKind + '-start'; pinDraw(); return;
+    }
+    swSeen[q.prompt + q.ask + (q.say || '')] = true; swQ = q; swPick = null; swShown = false; swBlanked = false; swAsked++; pinScreen = 'sw'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
+    if (q.say) pinSay(q.say); else if (autoSpeakInfinitiveSetting && q.toEn !== false) pinSay(q.prompt);
+}
+function swTap(i) {
+    if (swPick !== null) { if (!swQ.toEn) pinSay(swQ.options[i].split(' · ')[0]); return; }
+    swPick = i; swBlanked = false;
+    var ok = swQ.options[i] === swQ.answer, r = swStore()[swQ.key];
+    swSnap = { row: r ? { miss: r.miss, run: r.run } : null, ok: ok };
+    if (ok) swRight++;
+    if (!playMode && (r || !ok)) { r = r || (swStore()[swQ.key] = { miss: 0, run: 0 }); if (ok) r.run++; else { r.miss++; r.run = 0; } saveState(); }
+    pinDraw(); pinSay(swQ.spoken || swQ.answer);
+}
+function swBlank() {
+    if (!playMode) { var r = swStore()[swQ.key] || (swStore()[swQ.key] = { miss: 0, run: 0 }); r.miss++; r.run = 0; saveState(); }
+    swRight--; swSnap.ok = false; swBlanked = true; pinDraw();
+}
+function swUndo() {
+    if (swPick === null) return;
+    if (!playMode) { if (swSnap.row) swStore()[swQ.key] = swSnap.row; else delete swStore()[swQ.key]; saveState(); }
+    if (swSnap.ok) swRight--;
+    swPick = null; pinDraw();
+}
+function swFinish() { var done = swAsked - (pinScreen === 'sw' && swPick === null ? 1 : 0); pinMsg = done > 0 ? 'Round over: ' + swRight + ' of ' + done + ' correct.' : ''; pinScreen = swKind + '-start'; pinDraw(); }
+function pinBtn(label, js, cls) { return '<button type="button" class="' + (cls || '') + '" onclick="' + js + '">' + label + '</button>'; }
+function pinSet(k, val) { swData.opts[k] = val; pinMsg = ''; saveState(); pinDraw(); }
+function swSeg(k, list, def) { var cur = swOpt(k, def); return '<div class="pin-row">' + list.map(function(o) { return pinBtn(o[1], "pinSet('" + k + "','" + o[0] + "')", cur === o[0] ? 'on' : ''); }).join('') + '</div>'; }
+function swPill(k, label) { var on = swOpt(k, false); return '<div class="pin-row">' + pinBtn((on ? '✓ ' : '') + label, "pinSet('" + k + "'," + !on + ')', on ? 'on' : '') + '</div>'; }
+function pinShow(s) { if (s === 'sw-start') swKind = 'sw'; if (s === 'mn-start') swKind = 'mn'; if (s === 'qf-start') swKind = 'qf'; if (s === 'ch-start') swKind = 'ch'; if (s === 'ea-start') swKind = 'ea'; pinScreen = s; pinMsg = ''; grListOpen = false; pinDraw(); pinEl('pin-screen').scrollTop = 0; }
+function swHtml() {
+    if (pinScreen === 'menu') return pinBtn('🔁 Switch<br><small>Change a form, or answer a question</small>', "pinShow('sw-start')", 'pin-wide') +
+        pinBtn('🔲 Grid<br><small>Which boxes does this form fit?</small>', "pinShow('gr-start')", 'pin-wide') +
+        pinBtn('💬 Meaning<br><small>Match Portuguese and English</small>', "pinShow('mn-start')", 'pin-wide') +
+        pinBtn('⚡ Quick forms<br><small>Participles and past forms</small>', "pinShow('qf-start')", 'pin-wide') +
+        pinBtn('🔀 Does it change?<br><small>“I” forms and spelling changes</small>', "pinShow('ch-start')", 'pin-wide') +
+        pinBtn('👂 Stress ear<br><small>Hear <em>falamos</em> or <em>falámos</em></small>', "pinShow('ea-start')", 'pin-wide');
+    if (pinScreen === 'ea-start') return eaStartHtml();
+    if (pinScreen === 'ch-start') return chStartHtml();
+    if (pinScreen === 'qf-start') return qfStartHtml();
+    if (pinScreen === 'mn-start') return mnStartHtml();
+    if (pinScreen === 'sw-start') {
+        var style = swOpt('swStyle', 'change'), weak = swWeakKeys();
+        return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+            '<h3>Round</h3>' + swSeg('swStyle', [['change', 'Change it'], ['answer', 'Answer it'], ['mixed', 'Mixed']], 'change') +
+            (style === 'answer' ? '' : swPill('swHard', 'Harder: two changes')) + swPill('swHide', 'Swipe for answers') + swAllPill() + swPill('vos', 'Include vós') +
+            '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+            '<p><small>' + swNote('Uses the verbs, tenses and pronouns ticked in Options.', true) + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+            pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+            (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + weak.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+    }
+    var len = swLength(), done = swPick !== null, hidden = swOpt(swHideKey(), false) && !swShown, right = done && swQ.options[swPick] === swQ.answer;
+    return '<div class="pin-row"><small>Question ' + swAsked + (len ? ' of ' + len : '') + '</small><small style="text-align:right">' + swRight + ' correct</small></div>' +
+        '<div class="pin-card"><div class="' + (swQ.long ? 'pin-sent' : 'pin-big') + '">' + (done && swQ.say ? swQ.say : done && swQ.full ? swQ.full : swQ.prompt) + '</div>' + (swQ.note ? '<small>' + swQ.note + '</small>' : '') +
+        '<div style="font-weight:700;color:' + (swQ.colour || 'var(--accent)') + '">' + swQ.ask + '</div><small>' + (swKind === 'qf' || swKind === 'ch' ? swQ.v.meaning : swQ.v.verb ? swQ.v.verb + ': ' + swQ.v.meaning : '') + '</small><br>' + (swQ.toEn === false ? '' : pinSayRow(swQ.say ? 'swQ.say' : 'swQ.prompt')) + '</div>' +
+        (hidden ? pinBtn('Show answers (or swipe right)', 'swReveal()', 'pin-main') : swQ.options.map(function(o, i) {
+            var mark = !done ? '' : o === swQ.answer ? '✓ ' : i === swPick ? '✖ ' : '';
+            return pinBtn(mark + o, 'swTap(' + i + ')', 'pin-wide' + (!done ? '' : o === swQ.answer ? ' sw-ok' : i === swPick ? ' sw-no' : ''));
+        }).join('')) +
+        (done && swQ.reveal ? '<div class="pin-card">' + swQ.reveal + '</div>' : '') +
+        (done ? '<p><small>' + (right ? 'Correct.' : 'Not quite: the ✓ answer is the right one.') + (swQ.toEn ? '' : swQ.long ? ' Tap any choice to hear it in the sentence.' : swKind === 'qf' || swKind === 'ch' ? ' Tap any choice to hear the answer.' : ' Tap any answer to hear it.') + '</small></p>' +
+            (swOpt(swHideKey(), false) && right ? (swBlanked ? '<p><small>Added to weak spots.</small></p>' : pinBtn('I blanked: add to weak spots', 'swBlank()', 'pin-wide')) : '') +
+            '<div class="pin-row">' + pinBtn('← Undo', 'swUndo()') + pinBtn(len && swAsked >= len ? 'Finish' : 'Next', 'swNext()', 'on') + '</div>' : '') +
+        pinBtn('End round', 'swFinish()', 'pin-wide');
+}
+function pinDraw() { var b = pinEl('pin-body'); b.innerHTML = /^gr/.test(pinScreen) ? grHtml() : swHtml(); if (pinScreen === 'sw' || /^gr/.test(pinScreen)) colourAccents(b, true); }
+function pinOpen() { if (!(history.state && history.state.drill)) history.pushState({ drill: 1 }, ''); pinEl('user-input').blur(); pinEl('pin-screen').style.display = 'block'; pinShow('menu'); }
+function pinClose(fromBack) { pinEl('pin-screen').style.display = 'none'; if (window.speechSynthesis) window.speechSynthesis.cancel(); if (fromBack !== true && history.state && history.state.drill) history.back(); }
+window.addEventListener('popstate', function() { if (pinEl('pin-screen').style.display === 'block') pinClose(true); });
+function pinSwipe(dx, dy) {
+    if (Math.abs(dx) <= 70 || Math.abs(dx) <= Math.abs(dy) || pinScreen === 'menu' || pinScreen === 'gr-full') return;
+    if (/^gr/.test(pinScreen)) { if (dx > 0) { if (pinScreen === 'gr-start') grStart(false); else grCheck(); } else if (pinScreen === 'gr' && !grMarked) { grSel = {}; pinDraw(); } return; }
+    if (dx > 0) { if (/-start$/.test(pinScreen)) swStart(false); else if (swPick !== null) swNext(); else if (swOpt(swHideKey(), false) && !swShown) swReveal(); }
+    else if (pinScreen === 'sw') swUndo();
+}
+function swReveal() { swShown = true; pinDraw(); }
+function grEar(f) { return f.replace(/^têm(?= |$)/, 'tem').replace(/^vêm$/, 'vem'); }
+var grSeen = {};
+var GR_NAMES = { pres: 'Pres', pret: 'Perf', impf: 'Imperf', pp: 'Comp', fut: 'Fut', cond: 'Cond' };
+var grQ = null, grSel = {}, grMarked = false, grDone = {}, grAsked = 0, grRight = 0, grWeakOnly = false, grFixed = null, grListOpen = false;
+function grData() { return swData.grid || (swData.grid = {}); }
+function grBoxes() { var o = []; swTenses().forEach(function(t) { swPersons().forEach(function(p) { o.push(t + '|' + p); }); }); return o; }
+function grWeakKeys() { var d = grData(), all = grBoxes(); return all.filter(function(k) { return d[k] && d[k].miss > 0 && d[k].run < 5; }); }
+function grForm(v, k) { var a = k.split('|'); return swForm(v, a[0], a[1]); }
+function grFill() { return swOpt('grLen', '10') === 'fill'; }
+function grStart(weak) {
+    var verbs = swVerbs();
+    if (!verbs.length || !grBoxes().length) { pinMsg = 'Nothing to drill. Tick more verbs, tenses or pronouns in Options.'; pinDraw(); return; }
+    grSeen = {}; grWeakOnly = weak; grDone = {}; grAsked = 0; grRight = 0; grQ = null; grListOpen = false;
+    var name = swOpt('grVerb', 'any');
+    grFixed = grFill() && !weak && !swOpt('grHard', false) ? verbs.filter(function(v) { return v.verb === name; })[0] || swAny(verbs) : null;
+    grNext();
+}
+function grNext() {
+    var all = grBoxes(), weak = grWeakKeys(), fill = grFill() && !grWeakOnly, left = all.filter(function(k) { return !grDone[k]; });
+    var n = grFill() ? 0 : Number(swOpt('grLen', '10'));   // Endless gives no number, so it never stops by itself
+    if ((fill && !left.length) || (n && grAsked >= n) || (grWeakOnly && !weak.length)) { grFinish(fill && !left.length); return; }
+    var pool = fill ? left : grWeakOnly ? weak : (weak.length && Math.random() < 0.3 ? weak : all);
+    var mode = swOpt('grMode', 'read'); if (mode === 'mixed') mode = swAny(['read', 'listen']);
+    var v, f, i;
+    for (i = 0; i < 300; i++) { v = grFixed || swAny(swVerbs()); f = grForm(v, swAny(pool)); if (i === 299) grSeen = {}; if (fill ? !grQ || f !== grQ.form : !grSeen[v.verb + f]) break; }
+    grSeen[v.verb + f] = true;
+    grQ = { v: v, form: f, mode: mode, need: all.filter(function(k) { return mode === 'listen' ? grEar(grForm(v, k)) === grEar(f) : grForm(v, k) === f; }) };
+    grSel = {}; grMarked = false; grAsked++; pinScreen = 'gr'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
+    if (mode === 'listen' || autoSpeakInfinitiveSetting) pinSay(f);
+}
+function grTap(k) {
+    if (grMarked) { pinSay(grForm(grQ.v, k)); return; }
+    grSel[k] = !grSel[k]; pinDraw();
+}
+function grCheck() {
+    if (grMarked) { grNext(); return; }
+    var d = grData(), ok = true;
+    grQ.need.forEach(function(k) {
+        var r = d[k];
+        if (grSel[k]) { grDone[k] = true; if (r && !playMode) r.run++; }
+        else { ok = false; delete grDone[k]; if (!playMode) { r = r || (d[k] = { miss: 0, run: 0 }); r.miss++; r.run = 0; } }
+    });
+    Object.keys(grSel).forEach(function(k) { if (grSel[k] && grQ.need.indexOf(k) < 0) { ok = false; delete grDone[k]; } });
+    if (ok) grRight++;
+    grMarked = true; if (!playMode) saveState(); pinDraw();
+}
+function grFinish(full) {
+    var done = grAsked - (pinScreen === 'gr' && !grMarked ? 1 : 0);
+    pinMsg = (full ? 'Grid filled! ' : '') + (done > 0 ? grRight + ' of ' + done + ' questions correct.' : '');
+    pinScreen = full ? 'gr-full' : 'gr-start'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
+}
+function grVerbList() { return ['any'].concat(swVerbs().map(function(v) { return v.verb; })); }
+function grToggleList() { grListOpen = !grListOpen; pinDraw(); }
+function grChoose(i) { grListOpen = false; pinSet('grVerb', grVerbList()[i]); }
+function grPicker() {
+    var list = grVerbList(), name = swOpt('grVerb', 'any'), label = function(v) { return v === 'any' ? 'Surprise me' : v; };
+    if (list.indexOf(name) < 0) name = 'any';
+    return pinBtn('Verb: ' + label(name) + (grListOpen ? ' ▴' : ' ▾'), 'grToggleList()', 'pin-wide') +
+        (grListOpen ? '<div class="gr-list">' + list.map(function(v, i) { return pinBtn(label(v), 'grChoose(' + i + ')', v === name ? 'on' : ''); }).join('') + '</div>' : '');
+}
+function grTable(cell) {
+    var ts = swTenses();
+    // light the titles of the boxes picked (and, once checked, of the right ones)
+    var lit = Object.keys(grSel).filter(function(k) { return grSel[k]; }).concat(pinScreen === 'gr' && grMarked ? grQ.need : []);
+    var head = function(i, val, label) { var on = pinScreen === 'gr' && lit.some(function(k) { return k.split('|')[i] === val; }); return '<small class="' + (on ? 'hl' : '') + '">' + label + '</small>'; };
+    return '<div class="gr-grid" style="grid-template-columns:4.9rem repeat(' + ts.length + ',minmax(0,1fr))"><span></span>' +
+        ts.map(function(t) { return head(0, t, GR_NAMES[t]); }).join('') +
+        swPersons().map(function(p) { return head(1, p, swName(p)) + ts.map(function(t) { return cell(t + '|' + p); }).join(''); }).join('') + '</div>';
+}
+function grHtml() {
+    var back = pinBtn('← All drills', "pinShow('menu')");
+    if (pinScreen === 'gr-full') return '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' +
+        (grFixed ? '<p>' + grFixed.verb + '</p>' : '') +
+        grTable(function(k) { return grFixed ? pinBtn(grForm(grFixed, k), "pinSay(grForm(grFixed,'" + k + "'))", 'sw-ok') : pinBtn('✓', '', 'sw-ok'); }) +
+        pinBtn('Done', "pinShow('gr-start')", 'pin-main');
+    if (pinScreen === 'gr-start') {
+        var fill = grFill(), hard = swOpt('grHard', false), weak = grWeakKeys();
+        return back + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+            '<h3>Round</h3>' + swSeg('grMode', [['read', 'Reading'], ['listen', 'Listening'], ['mixed', 'Mixed']], 'read') +
+            '<h3>Length</h3>' + swSeg('grLen', [['10', '10'], ['20', '20'], ['endless', 'Endless'], ['fill', 'Fill the grid']], '10') +
+            (fill ? '<div class="pin-row">' + pinBtn('Standard', "pinSet('grHard',false)", hard ? '' : 'on') + pinBtn('Challenge', "pinSet('grHard',true)", hard ? 'on' : '') + '</div><p><small>' +
+                (hard ? 'The verb changes and boxes go blank again.' : 'One verb, and your boxes stay lit.') + '</small></p>' + (hard ? '' : grPicker()) : '') +
+            swPill('grAll', 'Use everything') + swPill('vos', 'Include vós') +
+            '<p><small>' + (swData.opts.grAll ? 'Uses every verb, tense and pronoun, ignoring your ticks in Options. <em>Vós</em> still has its own switch.' : 'Uses the verbs, tenses and pronouns ticked in Options.') + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+            pinBtn('Start ▶', 'grStart(false)', 'pin-main') +
+            (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'grStart(true)', 'pin-wide') + '<p><small>' +
+                weak.map(function(k) { var a = k.split('|'); return swName(a[1]) + ', ' + tenseNamesFullMap[a[0]] + ' (' + grData()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+    }
+    var fillRun = grFill() && !grWeakOnly, lit = fillRun && grFixed, n = grFill() ? 0 : Number(swData.opts.grLen), boxes = grBoxes();
+    var got = boxes.filter(function(k) { return grDone[k]; }).length, listening = grQ.mode === 'listen' && !grMarked;
+    return '<div class="pin-row"><small>Question ' + grAsked + (n ? ' of ' + n : '') + (fillRun ? ', ' + got + ' of ' + boxes.length + ' filled' : '') + '</small><small style="text-align:right">' + grRight + ' correct</small></div>' +
+        '<div class="pin-card"><div class="pin-big">' + (listening ? '🔊 Listen' : grQ.form) + '</div><div style="color:var(--accent)">' + grQ.v.verb + (grMarked ? '' : ', tap every box that fits') + '</div>' + pinSayRow('grQ.form') + '</div>' +
+        grTable(function(k) {
+            var need = grQ.need.indexOf(k) > -1, sel = grSel[k], c = '', text = '';
+            if (!grMarked) c = sel ? 'sel' : lit && grDone[k] ? 'gr-lit' : '';
+            else { c = need ? (sel ? 'sw-ok' : 'gr-miss') : sel ? 'sw-no' : lit && grDone[k] ? 'gr-lit' : ''; if (need || sel) text = grForm(grQ.v, k); }
+            if (!text && lit && grDone[k]) text = '✓';
+            return pinBtn(text, "grTap('" + k + "')", c);
+        }) +
+        pinBtn(grMarked ? 'Next' : 'Check', 'grCheck()', 'pin-main') + pinBtn('End round', 'grFinish(false)', 'pin-wide');
+}
+var MN_ING = { Falar: 'speaking', Cantar: 'singing', Comprar: 'buying', Trabalhar: 'working', Comer: 'eating', Beber: 'drinking', Aprender: 'learning', Vender: 'selling', Partir: 'leaving', Abrir: 'opening', Servir: 'serving', Dormir: 'sleeping', Fazer: 'doing', Dizer: 'saying', Ir: 'going', Vir: 'coming', Dar: 'giving' };
+var MN_WHO = { eu: 'I', tu: 'you (friend)', el: 'he', nos: 'we', vos: 'you all', eles: 'they' };
+function mnEnglish(v, t, p) {
+    // verbs that are states have no "was ...ing" here, so they show "used to" only
+    if (t === 'impf' && MN_ING[v.verb]) return MN_WHO[p] + (p === 'eu' || p === 'el' ? ' was ' : ' were ') + MN_ING[v.verb] + ' / used to ' + v.english.base;
+    return buildEnglishGloss({ verb: v.verb, tense: t, pronoun: p }).replace(/^(he\/she|you all|you|I|we|they)\b/, MN_WHO[p]);
+}
+function mnMake(dir) {
+    var verbs = swVerbs(), ts = swTenses(), ps = swPersons();
+    if (!verbs.length || !ts.length || !ps.length) return null;
+    var v = swAny(verbs), t = swAny(ts), p = swAny(ps), toEn = dir === 'pt';
+    var es = swShow(v, t, p), en = mnEnglish(v, t, p);
+    var side = toEn ? swShow : swForm, usedEs = [side(v, t, p)], usedEn = [en], opts = [toEn ? en : swForm(v, t, p)], near = [], rest = [];
+    ['pres', 'pret', 'impf', 'pp', 'fut', 'cond'].forEach(function(x) { if (x !== t) (/pret|impf|pp/.test(x) && /pret|impf|pp/.test(t) ? near : rest).push([x, p]); });
+    // vocês and vós share the English "you", so never offer one against the other
+    subjectPronounsArray.forEach(function(x) { if (x !== p && (x !== 'vos' || swOpt('vos', false)) && !(p === 'eles' && x === 'vos') && !(p === 'vos' && x === 'eles')) rest.push([t, x]); });
+    if (toEn && es !== swForm(v, t, p)) rest = rest.filter(function(c) { return c[1] === p; });
+    swShuffle(near).concat(swShuffle(rest)).forEach(function(c) {
+        var a = side(v, c[0], c[1]), b = mnEnglish(v, c[0], c[1]);
+        // never offer a choice that could also be right
+        if (opts.length < 4 && usedEs.indexOf(a) < 0 && usedEn.indexOf(b) < 0) { usedEs.push(a); usedEn.push(b); opts.push(toEn ? b : a); }
+    });
+    return { v: v, prompt: toEn ? es : en, answer: opts[0] === undefined ? '' : (toEn ? en : swForm(v, t, p)), spoken: es, toEn: toEn, note: '', options: swShuffle(opts),
+        ask: toEn ? 'Tap the English' : 'Tap the Portuguese', key: tenseNamesFullMap[t] + ', ' + swName(p) };
+}
+function mnStartHtml() {
+    var weak = swWeakKeys();
+    return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        '<h3>Round</h3>' + swSeg('mnDir', [['pt', 'Portuguese → English'], ['en', 'English → Portuguese'], ['mixed', 'Mixed']], 'pt') +
+        swPill('mnHide', 'Swipe for answers') + swAllPill() + swPill('vos', 'Include vós') +
+        '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+        '<p><small>' + swNote('Uses the verbs, tenses and pronouns ticked in Options.', true) + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+        (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + weak.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+/* ===== Quick forms ===== */
+// the right answer first, then wrong ones (several borrowed from Spanish, Italian and French)
+var QF_PART = { Fazer: 'feito fazido fatto hecho fait', Dizer: 'dito dizido dicho detto dit', Ver: 'visto vido veído veduto vu', Vir: 'vindo vido venido venuto vinhido', Abrir: 'aberto abrido abierto aperto ouvert',
+    Escrever: 'escrito escrevido escritto escribido écrit', 'Pôr': 'posto ponido puesto pusto posé', Cobrir: 'coberto cobrido cubierto coperto couvert',
+    Ser: 'sido serido seído suesto', Ir: 'ido iado iuto andato', Dar: 'dado dido dato diesto', Ter: 'tido tenido tinhado tenuto', Estar: 'estado estido estato stato' };
+var QF_ODD = ['Fazer', 'Dizer', 'Ver', 'Vir', 'Abrir', 'Escrever', 'Pôr', 'Cobrir'];
+var QF_PAST = { Ter: 'tive tuve teni tei', Estar: 'estive estei estuve estí', Fazer: 'fiz fazi hice feci', Dizer: 'disse dizi dije dissi', Querer: 'quis queri quise quisse', Poder: 'pude podi pudi potei',
+    Saber: 'soube sabi supe seppi', Ver: 'vi veí vejei vidi', Vir: 'vim veni vini venhi', Dar: 'dei di dabi diedi', Ser: 'fui seri sui erei', Ir: 'fui ii iei vadi', 'Pôr': 'pus pusi ponhi puse', Trazer: 'trouxe trazi trouje traxe' };
+var QF_REAL = ['falido', 'comprido', 'sentado', 'vendado', 'bebado', 'comuto', 'bebé'];   // real words, so never used as wrong answers
+var QF_EXTRA = { part: [['Escrever', 'to write'], ['Pôr', 'to put'], ['Cobrir', 'to cover']], past: [['Pôr', 'to put'], ['Trazer', 'to bring']] };
+var QF_LABEL = { part: 'past participle', past: '“I” past (Pretérito Perfeito)' };
+function qfList(kind) {
+    var list = swVerbs();
+    if (gridAll() || (selectedIntervals.irreg !== false && pinEl('verb-isolate-selector').value === 'all')) list = list.concat(QF_EXTRA[kind].map(function(x) { return { verb: x[0], meaning: x[1] }; }));
+    return list;
+}
+function qfChoices(v, kind) {
+    var table = kind === 'part' ? QF_PART : QF_PAST;
+    if (table[v.verb]) { var w = table[v.verb].split(' '); return { irregular: kind === 'past' || QF_ODD.indexOf(v.verb) > -1, list: [w[0]].concat(swShuffle(w.slice(1)).slice(0, 3)) }; }
+    var inf = v.verb.toLowerCase(), root = inf.slice(0, -2), ar = inf.slice(-2) === 'ar', right, wrong;
+    if (kind === 'part') { right = root + (ar ? 'ado' : 'ido'); wrong = (ar ? ['ido', 'ato', 'ito', 'udo'] : ['ado', 'udo', 'ito', 'uto']).map(function(e) { return root + e; }); }
+    else { right = root + (ar ? 'ei' : 'i'); wrong = ar ? [root + 'i', root + 'é', inf + 'i'] : [root + 'í', root + 'é', inf + 'i', root + 'ii']; }
+    wrong = wrong.filter(function(x) { return x !== right && QF_REAL.indexOf(x) < 0; });
+    return { irregular: false, list: [right].concat(swShuffle(wrong).slice(0, 3)) };
+}
+function qfMake(setting) {
+    var kind = setting === 'mixed' ? swAny(['part', 'past']) : setting;
+    var pool = qfList(kind).map(function(v) { return { v: v, c: qfChoices(v, kind) }; });
+    if (!pool.length) return null;
+    // about half irregular, so an odd-looking answer is not a safe guess
+    var odd = pool.filter(function(x) { return x.c.irregular; }), plain = pool.filter(function(x) { return !x.c.irregular; });
+    var pick = swAny(!odd.length ? plain : !plain.length ? odd : Math.random() < 0.5 ? odd : plain);
+    var v = pick.v, answer = pick.c.list[0], said = (kind === 'part' ? 'tenho ' : 'eu ') + answer;
+    return { v: v, colour: kind === 'part' ? '#60a5fa' : '#2dd4bf', prompt: v.verb, answer: answer, spoken: said, reveal: said + (kind === 'past' && v.paradigms ? ', ele ' + swForm(v, 'pret', 'el') : ''),
+        note: '', options: swShuffle(pick.c.list), ask: 'Tap the ' + QF_LABEL[kind], key: v.verb + ': ' + QF_LABEL[kind] };
+}
+function qfStartHtml() {
+    var weak = swWeakKeys();
+    return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        '<h3>Round</h3>' + swSeg('qfKind', [['part', 'Participles'], ['past', 'Past forms'], ['mixed', 'Mixed']], 'part') +
+        swPill('qfHide', 'Swipe for answers') + swAllPill() +
+        '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+        '<p><small>' + swNote('Uses the verbs ticked in Options.') + ' Regular and irregular verbs are mixed.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+        (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + weak.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+
+/* ===== Does it change? ===== */
+// verb | meaning | the right "I" form, then wrong ones (none of them a real Portuguese form of this verb)
+var CH_PRES = 'Dormir|to sleep|durmo dormo duermo durmio;Sentir|to feel|sinto siento sentio sintio;Servir|to serve|sirvo servo sierbo servio;Preferir|to prefer|prefiro prefero prefiero preferio;Fazer|to do / make|faço fazo fazco fajo;Dizer|to say|digo dizo dico diço;Poder|to be able|posso puedo podio possio;Ver|to see|vejo veo vego veijo;Vir|to come|venho vengo venjo vieno;Ter|to have|tenho teno tengo tieno;Pedir|to ask for|peço pido pedio pieço;Ouvir|to hear|ouço ouvo oigo ouvio;Perder|to lose|perco perdo pierdo perço;Conhecer|to know (someone)|conheço conheco conhezo conhesco;Seguir|to follow|sigo seguo siguo sigue';
+var CH_PRET = 'Ficar|to stay|fiquei ficei fiqué fiqui;Tocar|to touch / play|toquei tocei toqué toqui;Chegar|to arrive|cheguei chegei chegué chegui;Pagar|to pay|paguei pagei pagué pagui;Começar|to begin|comecei começei comequei comencei;Dançar|to dance|dancei dançei danquei danzei';
+// verbs that do not change
+var CH_SAME_PRES = 'Falar||falo falco falzo falio;Cantar||canto cuanto canço canhto;Comprar||compro comprio compero compru;Trabalhar||trabalho trabajo trabalo trabalhio;Comer||como comio cumo comço;Beber||bebo bibo bebio bebço;Aprender||aprendo aprindo apriendo aprenho;Vender||vendo viendo vendio vinjo;Partir||parto pirto parcio partio;Abrir||abro ebro abrio abreo';
+var CH_SAME_PRET = 'Falar||falei falé falí faloi;Cantar||cantei canté cantí canqui;Comprar||comprei compré comprí comproi;Trabalhar||trabalhei trabajé trabalhé trabalhi;Comer||comi comí comé cumi;Beber||bebi bebí bibi bebii;Partir||parti partí partei partii;Abrir||abri abrí abrei abrii';
+function chList(table, changed) {
+    var mine = swVerbs(), every = gridAll() || pinEl('verb-isolate-selector').value === 'all';
+    return table.split(';').map(function(r) {
+        var a = r.split('|'), own = masterVerbDictionary.filter(function(v) { return v.verb === a[0]; })[0];
+        if (own ? mine.indexOf(own) < 0 : !every) return null;
+        return { verb: a[0], meaning: own ? own.meaning : a[1], forms: a[2].split(' '), changed: changed };
+    }).filter(Boolean);
+}
+function chMake() {
+    var ts = swTenses().filter(function(t) { return t === 'pres' || t === 'pret'; });
+    if (!ts.length) return null;
+    var t = swAny(ts), yes = chList(t === 'pres' ? CH_PRES : CH_PRET, true), no = chList(t === 'pres' ? CH_SAME_PRES : CH_SAME_PRET, false);
+    if (!yes.length && !no.length) return null;
+    var v = swAny(!yes.length ? no : !no.length ? yes : Math.random() < 0.5 ? yes : no), answer = v.forms[0];
+    var tense = t === 'pres' ? 'Presente' : 'Pretérito Perfeito';
+    return { v: v, prompt: v.verb, answer: answer, spoken: 'eu ' + answer, reveal: 'eu ' + answer + (v.changed ? ': it changes' : ': no change'), note: '', options: swShuffle(v.forms.slice()),
+        ask: 'Tap the “I” form, ' + tense, key: v.verb + ': ' + tense };
+}
+function chStartHtml() {
+    var weak = swWeakKeys();
+    return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        swPill('chHide', 'Swipe for answers') + swAllPill() +
+        '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+        '<p><small>“I” forms in the Presente and Pretérito Perfeito. ' + swNote('Uses the verbs and tenses ticked in Options.') + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+        (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + weak.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+
+/* ===== Stress ear ===== */
+// -ar verbs, where only the stressed vowel separates "we speak" from "we spoke"
+var EA_EXTRA = [['Ficar', 'to stay'], ['Chegar', 'to arrive'], ['Tocar', 'to touch / play'], ['Pagar', 'to pay'], ['Começar', 'to begin'], ['Dançar', 'to dance'], ['Gostar', 'to like'], ['Morar', 'to live'], ['Andar', 'to walk'], ['Tomar', 'to take']];
+function eaMake() {
+    var mine = swVerbs(), list = mine.filter(function(v) { return /ar$/.test(v.verb) && v.verb !== 'Estar' && v.verb !== 'Dar'; });
+    if (gridAll() || pinEl('verb-isolate-selector').value === 'all') list = list.concat(EA_EXTRA.map(function(x) { return { verb: x[0], meaning: x[1] }; }));
+    if (!list.length) return null;
+    var v = swAny(list), root = v.verb.toLowerCase().slice(0, -2), past = Math.random() < 0.5;
+    var opts = [root + 'amos · present (we do)', root + 'ámos · past (we did)'], form = root + (past ? 'ámos' : 'amos');
+    return { v: v, prompt: '🔊 Listen', say: form, spoken: form, answer: opts[past ? 1 : 0], options: opts, note: '', ask: 'Which did you hear?', key: form };
+}
+function eaStartHtml() {
+    var weak = swWeakKeys();
+    return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') + swAllPill() +
+        '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+        '<p><small>“We” forms of -ar verbs. ' + swNote('Uses the verbs ticked in Options.') + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+        (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + weak.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+
+// keys and swipes must not reach the main drill underneath
+var pinX = 0, pinY = 0;
+window.addEventListener('keydown', function(e) { if (pinEl('pin-screen').style.display === 'block') e.stopImmediatePropagation(); }, true);
+['touchstart', 'touchmove', 'touchend'].forEach(function(n) { pinEl('pin-screen').addEventListener(n, function(e) {
+    e.stopPropagation();
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    if (n === 'touchstart') { pinX = t.screenX; pinY = t.screenY; }
+    if (n === 'touchend') pinSwipe(t.screenX - pinX, t.screenY - pinY);
+}, { passive: true }); });
 
     window.onload = function() {
         populateVerbSelector(); loadState(); initSessionDeck();
