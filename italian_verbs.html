@@ -3065,7 +3065,7 @@ function swAnswer(kind) {
 }
 function swMake(style) {
     if (style === 'answer') {
-        var last = swQ && swQ.kind;
+        var last = swWeakOnly ? null : swQ && swQ.kind;   // weak spots may need any kind
         // never the same kind of cue twice running, unless the ticks leave only one
         var kinds = swShuffle(['yes', 'who', 'when'].filter(function(k) { return k !== last; }));
         return swAnswer(kinds[0]) || swAnswer(kinds[1]) || (last ? swAnswer(last) : swAnswer(kinds[2]));
@@ -3115,12 +3115,12 @@ function swNext() {
     var want = weak.length && (swWeakOnly || Math.random() < 0.3);
     // a second pass starts afresh once every possible question has been used
     for (var pass = 0; pass < 3 && !q; pass++) {
-    if (pass && !(swKind === 'wp' && pass === 1)) swSeen = {};
+    if (pass > 1) swSeen = {};   // first let the same verb back in, and only then the same question
     for (i = 0; i < 800; i++) {
         var dir = swKind === 'mn' ? swOpt('mnDir', 'it') : '';
         var c = swKind === 'ea' ? eaMake() : swKind === 'wp' ? wpMake() : swKind === 'mn' ? mnMake(dir === 'mixed' ? swAny(['it', 'en']) : dir) : swKind === 'ch' ? chMake() : swKind === 'qf' ? qfMake() : swKind === 'av' ? avMake() : swMake(swWeakOnly || style === 'mixed' ? swAny(['change', 'answer']) : style);
         if (!c || swSeen[swSig(c)] || (swQ && swSig(c) === swSig(swQ))) continue;
-        if ((swKind === 'qf' || swKind === 'ch' || swKind === 'wp' || swKind === 'ea') && pass < (swKind === 'wp' ? 1 : 2) && qfRecent.indexOf(c.verb) > -1) continue;
+        if ((swKind === 'qf' || swKind === 'ch' || swKind === 'wp' || swKind === 'ea') && pass < 1 && qfRecent.indexOf(c.verb) > -1) continue;
         if (!want || weak.indexOf(c.key) > -1) { q = c; break; }
         if (!swWeakOnly) q = c;
     }
