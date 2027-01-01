@@ -188,6 +188,16 @@
         #pin-screen .pin-big{font-size:2.1rem;font-weight:700}
         #pin-screen button.sw-ok{border-color:#22c55e;background:rgba(34,197,94,.22)}
         #pin-screen button.sw-no{border-color:#ef4444;background:rgba(239,68,68,.22)}
+        #pin-screen button.pin-main .acc,#pin-screen .gr-grid button.sel .acc{color:inherit}
+        #pin-screen .gr-grid small.hl{color:#0d0c10;background:var(--accent);border-radius:0.3rem;font-weight:700}
+        #pin-screen .gr-grid small.hl .acc{color:inherit}
+        #pin-screen .gr-grid small{font-size:0.72rem}
+        #pin-screen .gr-grid{display:grid;gap:0.25rem;align-items:center;text-align:center;margin-top:0.5rem}
+        #pin-screen .gr-grid button{min-height:2.6rem;min-width:0;padding:0.1rem;font-size:0.7rem;overflow-wrap:anywhere}
+        #pin-screen .gr-grid button.sel{background:var(--accent);border-color:var(--accent);color:#0d0c10}
+        #pin-screen .gr-grid button.gr-lit{background:rgba(34,197,94,.12);border-color:#22c55e}
+        #pin-screen .gr-grid button.gr-miss{border:2px dashed #22c55e}
+        #pin-screen .gr-list{display:flex;flex-wrap:wrap;gap:0.3rem;max-height:14rem;overflow-y:auto;padding:0.5rem;background:var(--card-bg);border:1px solid var(--border);border-radius:0.75rem}
     </style>
     <meta name="copyright" content="© 2026 Simon Reynolds · The Polyglot Gym · All rights reserved.">
 </head>
@@ -529,6 +539,16 @@
                 <p>Also under Drills. Pick <strong>essere</strong> or <strong>avere</strong> for the sentence, then the whole answer; both must be right to score. It uses the passato prossimo, including some reflexive verbs and extra verbs that are not in your main deck, whatever is ticked in Options. Verbs that can take either helper are left out.</p>
                 <div class="guide-subsection">Drills: Quick forms</div>
                 <p>Also under Drills. Past participles, future stems (also used for the conditional), the remote past, or <strong>Mix everything</strong>, with a colour for each. <strong>Tricky forms only</strong> limits the remote past to its odd forms. The remote past can be <strong>Make it</strong>, <strong>Recognise it</strong> or Mixed, and shows the verb's full pattern after each answer. Wrong choices are often borrowed from related languages. It uses its own list of verbs, whatever is ticked in Options.</p>
+                <div class="guide-subsection">Drills: Does it change?</div>
+                <p>Also under Drills. Pick the right spelling for a person in the present or future: <em>-isc-</em>, hard c and g, the disappearing i, and stem changes. You can pick several types at once. About half the forms change. Turn on <strong>How does it change?</strong> to be asked only forms that do. It uses its own list of verbs, whatever is ticked in Options.</p>
+                <div class="guide-subsection">Drills: Meaning</div>
+                <p>Also under Drills. Match an Italian form with its English, in either direction. <em>Ho parlato</em> is shown as "I spoke / have spoken" and <em>parlai</em> as "I spoke (remote)". It uses what is ticked in Options unless <strong>Use everything</strong> is on.</p>
+                <div class="guide-subsection">Drills: Which past?</div>
+                <p>Also under Drills. Pick the <em>passato prossimo</em> or the <em>imperfetto</em> to fill the gap. You then see the English and the reason, and can play the whole sentence. <strong>Show English</strong> gives the translation before you answer. It uses the verbs ticked in Options unless <strong>Use everything</strong> is on.</p>
+                <div class="guide-subsection">Drills: Stress ear</div>
+                <p>Also under Drills. Hear the difference stress makes: <em>parlo</em> (I speak) or <em>parlò</em> (he or she spoke, remote past). Choose two words to put in order, or one word at a time. How clear it sounds depends on your phone's Italian voice.</p>
+                <div class="guide-subsection">Drills: Fill the grid</div>
+                <p>Also under Drills. You are shown a form: tap its square in the table of tenses and persons, until every square is filled. <strong>Standard</strong> keeps one verb and lights your squares. <strong>Challenge</strong> changes verb and hides them. It uses what is ticked in Options unless <strong>Use everything</strong> is on. Swipe right for the next form, left to undo.</p>
                 <div class="guide-subsection">Unpinning inline</div>
                 <p>When a pinned card appears in a session and you answer it (first attempt), the feedback line carries a small <strong>📌 Unpin?</strong> link. Click it to remove the card from your watchlist without leaving the drill — the label flips to <strong>✅ Unpinned!</strong>, the card returns to Active, and you can keep going. Undo puts the card back exactly as it was before you answered it, which includes re-pinning it.</p>
 
@@ -2961,7 +2981,7 @@ function swStore() { if (swKind === 'qf') {
         delete swData.qf;
     }
     return swData.qfw;
-} return swKind === 'av' ? swData.aux || (swData.aux = {}) : swData.weak; }
+} return swKind === 'ea' ? swData.ear || (swData.ear = {}) : swKind === 'wp' ? swData.past || (swData.past = {}) : swKind === 'mn' ? swData.mean || (swData.mean = {}) : swKind === 'ch' ? swData.ch || (swData.ch = {}) : swKind === 'av' ? swData.aux || (swData.aux = {}) : swData.weak; }
 function swHideKey() { return swKind + 'Hide'; }
 function swLoad(d) { swData = d && d.opts && d.weak ? d : { opts: {}, weak: {} }; }
 function swOpt(k, def) { if (swData.opts[k] === undefined) swData.opts[k] = def; return swData.opts[k]; }
@@ -3084,41 +3104,44 @@ function pinSay(text, slow) { var u = new SpeechSynthesisUtterance(text.replace(
 function pinSayRow(what) { return '<div class="pin-say">' + pinBtn('Play again 🔊', 'pinSay(' + what + ')') + pinBtn('Slow 🐢', 'pinSay(' + what + ',true)') + '</div>'; }
 function swLength() { var n = swOpt('len', '10'); return n === 'endless' ? 0 : Number(n); }
 function swWeakKeys() { return Object.keys(swStore()).filter(function(k) { var r = swStore()[k]; if (swKind === 'qf') { var set = swOpt('qfKind', 'part'); if (set !== 'all' && k.indexOf({ part: '(participle)', fut: '(future)', rem: '(remote)' }[set]) < 0) return false; }
+        if (swKind === 'ch' && !chPool().some(function(x) { return x.key === k; })) return false;
         return r.miss > 0 && r.run < 5; }); }
 var swSeen = {};
 function swStart(weak) { swSeen = {}; swWeakOnly = weak; swAsked = 0; swRight = 0; swQ = null; swNext(); }
-function swSig(x) { return x.form ? x.verb + ' ' + x.form : x.prompt + x.ask; }
+function swSig(x) { return x.say ? x.key + x.say : x.form ? x.verb + ' ' + x.form : x.prompt + x.ask; }
 function swNext() {
     var n = swLength(), weak = swWeakKeys(), style = swOpt('swStyle', 'change'), q = null, i;
     if ((n && swAsked >= n) || (swWeakOnly && !weak.length)) { swFinish(); return; }
     var want = weak.length && (swWeakOnly || Math.random() < 0.3);
     // a second pass starts afresh once every possible question has been used
     for (var pass = 0; pass < 3 && !q; pass++) {
-    if (pass) swSeen = {};
+    if (pass && !(swKind === 'wp' && pass === 1)) swSeen = {};
     for (i = 0; i < 800; i++) {
-        var c = swKind === 'qf' ? qfMake() : swKind === 'av' ? avMake() : swMake(swWeakOnly || style === 'mixed' ? swAny(['change', 'answer']) : style);
+        var dir = swKind === 'mn' ? swOpt('mnDir', 'it') : '';
+        var c = swKind === 'ea' ? eaMake() : swKind === 'wp' ? wpMake() : swKind === 'mn' ? mnMake(dir === 'mixed' ? swAny(['it', 'en']) : dir) : swKind === 'ch' ? chMake() : swKind === 'qf' ? qfMake() : swKind === 'av' ? avMake() : swMake(swWeakOnly || style === 'mixed' ? swAny(['change', 'answer']) : style);
         if (!c || swSeen[swSig(c)] || (swQ && swSig(c) === swSig(swQ))) continue;
-        if (swKind === 'qf' && pass < 2 && qfRecent.indexOf(c.verb) > -1) continue;
+        if ((swKind === 'qf' || swKind === 'ch' || swKind === 'wp' || swKind === 'ea') && pass < (swKind === 'wp' ? 1 : 2) && qfRecent.indexOf(c.verb) > -1) continue;
         if (!want || weak.indexOf(c.key) > -1) { q = c; break; }
         if (!swWeakOnly) q = c;
     }
     }
     if (!q) {
-        pinMsg = swWeakOnly ? 'Those weak spots can’t be drilled with what is ticked in Options.' : swKind === 'sw' && style === 'answer' ? 'Answer it needs Tu or Voi ticked in Options, and a tense other than the remote past.' : 'Nothing to drill. Tick more verbs, tenses or pronouns in Options.';
+        pinMsg = swWeakOnly ? 'Those weak spots can’t be drilled with what is ticked in Options.' : swKind === 'sw' && style === 'answer' ? 'Answer it needs Tu or Voi ticked in Options, and a tense other than the remote past.' : swKind === 'ch' ? 'No forms change with these choices. Try other types or another round.' : swKind === 'ea' ? 'Stress ear needs a regular -are verb ticked in Options, such as Parlare.' : 'Nothing to drill. Tick more verbs, tenses or pronouns in Options.';
         pinScreen = swKind + '-start'; pinDraw(); return;
     }
-    swSeen[swSig(q)] = true; if (swKind === 'qf') qfRecent = [q.verb].concat(qfRecent).slice(0, 3); swQ = q; swPick = null; swShown = false; swBlanked = false; swAsked++; pinScreen = 'sw'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
-    if (autoSpeakInfinitiveSetting && swKind !== 'av') pinSay(q.prompt);
+    swSeen[swSig(q)] = true; if (swKind === 'qf' || swKind === 'ch' || swKind === 'wp' || swKind === 'ea') qfRecent = [q.verb].concat(qfRecent).slice(0, 3); swQ = q; swPick = null; swShown = false; swBlanked = false; swAsked++; pinScreen = 'sw'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
+    if (swKind === 'ea') { pinSay(q.say); return; }
+    if (autoSpeakInfinitiveSetting && swKind !== 'av' && swKind !== 'wp' && q.toEn !== false) pinSay(q.prompt);
 }
 function swReveal() { swShown = true; pinDraw(); }
 function swTap(i) {
-    if (swPick !== null) { pinSay(swKind === 'av' ? swQ.full : swKind === 'qf' ? swQ.spoken : swQ.options[i]); return; }
+    if (swPick !== null) { if (swKind === 'ea') { pinSay(swQ.options[i].split(' · ')[0]); return; } if (swKind === 'mn' && swQ.toEn) return; pinSay(swKind === 'av' || swKind === 'wp' ? swQ.full : swKind === 'qf' || swKind === 'ch' ? swQ.spoken : swQ.options[i]); return; }
     swPick = i; swBlanked = false;
     var ok = swQ.options[i] === swQ.answer && (swKind !== 'av' || swQ.first === swQ.aux), r = swStore()[swQ.key];
     swSnap = { row: r ? { miss: r.miss, run: r.run } : null, ok: ok };
     if (ok) swRight++;
     if (!playMode && (r || !ok)) { r = r || (swStore()[swQ.key] = { miss: 0, run: 0 }); if (ok) r.run++; else { r.miss++; r.run = 0; } saveState(); }
-    pinDraw(); pinSay(swKind === 'av' ? swQ.full : swKind === 'qf' ? swQ.spoken : swQ.answer);
+    pinDraw(); pinSay(swKind === 'ea' ? swQ.say : swKind === 'av' || swKind === 'wp' ? swQ.full : swKind === 'qf' || swKind === 'mn' ? swQ.spoken : swQ.answer);
 }
 function swBlank() {
     if (!playMode) { var r = swStore()[swQ.key] || (swStore()[swQ.key] = { miss: 0, run: 0 }); r.miss++; r.run = 0; saveState(); }
@@ -3135,12 +3158,22 @@ function pinBtn(label, js, cls) { return '<button type="button" class="' + (cls 
 function pinSet(k, val) { swData.opts[k] = val; pinMsg = ''; saveState(); pinDraw(); }
 function swSeg(k, list, def) { var cur = swOpt(k, def); return '<div class="pin-row">' + list.map(function(o) { return pinBtn(o[1], "pinSet('" + k + "','" + o[0] + "')", cur === o[0] ? 'on' : ''); }).join('') + '</div>'; }
 function swPill(k, label) { var on = swOpt(k, false); return '<div class="pin-row">' + pinBtn((on ? '✓ ' : '') + label, "pinSet('" + k + "'," + !on + ')', on ? 'on' : '') + '</div>'; }
-function pinShow(s) { if (s === 'sw-start') swKind = 'sw'; if (s === 'av-start') swKind = 'av'; if (s === 'qf-start') swKind = 'qf'; pinScreen = s; pinMsg = ''; pinDraw(); pinEl('pin-screen').scrollTop = 0; }
+function pinShow(s) { if (s === 'sw-start') swKind = 'sw'; if (s === 'av-start') swKind = 'av'; if (s === 'qf-start') swKind = 'qf'; if (s === 'ch-start') swKind = 'ch'; if (s === 'mn-start') swKind = 'mn'; if (s === 'wp-start') swKind = 'wp'; if (s === 'ea-start') swKind = 'ea'; if (s === 'gr-start') { swKind = 'gr'; grListOpen = false; } pinScreen = s; pinMsg = ''; pinDraw(); pinEl('pin-screen').scrollTop = 0; }
 function swHtml() {
+    if (pinScreen === 'gr' || pinScreen === 'gr-start' || pinScreen === 'gr-full') return grHtml();
     if (pinScreen === 'menu') return pinBtn('🔁 Switch<br><small>Change a form, or answer a question</small>', "pinShow('sw-start')", 'pin-wide') +
         pinBtn('⚖️ Essere or avere?<br><small>Pick the helper, then the ending</small>', "pinShow('av-start')", 'pin-wide') +
-        pinBtn('⚡ Quick forms<br><small>Participles, future stems and remote past</small>', "pinShow('qf-start')", 'pin-wide');
+        pinBtn('⚡ Quick forms<br><small>Participles, future stems and remote past</small>', "pinShow('qf-start')", 'pin-wide') +
+        pinBtn('🥾 Does it change?<br><small>Spelling and stem changes</small>', "pinShow('ch-start')", 'pin-wide') +
+        pinBtn('💬 Meaning<br><small>Match Italian and English</small>', "pinShow('mn-start')", 'pin-wide') +
+        pinBtn('🕰️ Which past?<br><small>Passato prossimo or imperfetto</small>', "pinShow('wp-start')", 'pin-wide') +
+        pinBtn('👂 Stress ear<br><small>Hear parlo or parlò</small>', "pinShow('ea-start')", 'pin-wide') +
+        pinBtn('🔲 Fill the grid<br><small>Put each form in its square</small>', "pinShow('gr-start')", 'pin-wide');
     if (pinScreen === 'qf-start') return qfStartHtml();
+    if (pinScreen === 'ch-start') return chStartHtml();
+    if (pinScreen === 'mn-start') return mnStartHtml();
+    if (pinScreen === 'wp-start') return wpStartHtml();
+    if (pinScreen === 'ea-start') return eaStartHtml();
     if (pinScreen === 'av-start') {
         var spots = swWeakKeys();
         return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
@@ -3166,30 +3199,36 @@ function swHtml() {
         (swKind === 'av' ? '<div class="pin-card"><div class="pin-sent">' + (done ? swQ.full : swQ.prompt) + '</div><small>' + swQ.en + '</small><div><small>Verb: <strong>' + swQ.key + '</strong></small></div>' +
             (swQ.step === 2 && !done ? '<div style="color:' + (swQ.first === swQ.aux ? '#22c55e' : '#ef4444') + '">' + (swQ.first === swQ.aux ? '✓ ' + swQ.aux : '✖ Not ' + swQ.first + ': it takes ' + swQ.aux) + '</div>' : '') +
             '<div style="font-weight:700;color:var(--accent)">' + (done ? '' : swQ.ask) + '</div>' + (done ? pinSayRow('swQ.full') : '') + '</div>' :
-        swKind === 'qf' ? '<div class="pin-card"><div class="pin-big">' + swQ.prompt + '</div><div style="font-weight:700;color:' + swQ.colour + '">' + swQ.ask + '</div><small>' + swQ.sub + '</small><br>' + pinSayRow('swQ.prompt') + '</div>' :
+        swKind === 'ea' ? '<div class="pin-card"><div class="pin-big">' + swQ.prompt + '</div><div style="font-weight:700;color:var(--accent)">' + swQ.ask + '</div><small>' + swQ.v.verb + ': ' + swQ.v.meaning + '</small><br>' + pinSayRow('swQ.say') + '</div>' :
+        swKind === 'wp' ? '<div class="pin-card"><div class="pin-sent">' + (done ? swQ.full : swQ.prompt) + '</div>' +
+            (done ? '' : '<div style="font-weight:700;color:var(--accent)">' + swQ.ask + '</div>' + (swQ.showEn ? '<small>' + swQ.en + '</small>' : pinBtn('Show English', 'wpEnglish()'))) + '</div>' :
+        swKind === 'mn' ? '<div class="pin-card"><div class="' + (swQ.toEn ? 'pin-big' : 'pin-sent') + '">' + swQ.prompt + '</div><div style="font-weight:700;color:var(--accent)">' + swQ.ask + '</div><small>' + swQ.v.verb + ': ' + swQ.v.meaning + '</small><br>' + (swQ.toEn ? pinSayRow('swQ.prompt') : done ? pinSayRow('swQ.spoken') : '') + '</div>' :
+        swKind === 'qf' || swKind === 'ch' ? '<div class="pin-card"><div class="pin-big">' + swQ.prompt + '</div><div style="font-weight:700;color:' + swQ.colour + '">' + swQ.ask + '</div><small>' + swQ.sub + '</small><br>' + pinSayRow('swQ.prompt') + '</div>' :
         '<div class="pin-card"><div class="pin-big">' + swQ.prompt + '</div>' + (swQ.note ? '<small>' + swQ.note + '</small>' : '') +
         '<div style="font-weight:700;color:var(--accent)">' + swQ.ask + '</div><small>' + swQ.v.verb + ': ' + swQ.v.meaning + '</small><br>' + pinSayRow('swQ.prompt') + '</div>') +
         (hidden ? pinBtn('Show answers (or swipe right)', 'swReveal()', 'pin-main') : swQ.options.map(function(o, i) {
+            if (done && o !== swQ.answer && i !== swPick && !(swKind === 'ea' && swQ.heard)) return '';
             var mark = !done ? '' : o === swQ.answer ? '✓ ' : i === swPick ? '✖ ' : '';
             return pinBtn(mark + o, swKind === 'av' && swQ.step === 1 ? 'avHelper(' + i + ')' : 'swTap(' + i + ')', 'pin-wide' + (!done ? '' : o === swQ.answer ? ' sw-ok' : i === swPick ? ' sw-no' : ''));
         }).join('')) +
         (done && swQ.reveal ? '<div class="pin-card">' + swQ.reveal + '</div>' : '') +
         (done && swKind === 'av' ? '<div class="pin-card">' + avReveal(swQ) + '</div>' : '') +
-        (done ? '<p><small>' + (right && (swKind !== 'av' || swQ.first === swQ.aux) ? 'Correct.' : right ? 'Right form, but the first choice was wrong, so it doesn’t score.' : 'Not quite: the ✓ answer is the right one.') + (swKind === 'av' ? '' : swKind === 'qf' ? ' Tap any choice to hear the Italian.' : ' Tap any answer to hear it.') + '</small></p>' +
+        (done ? '<p><small>' + (right && (swKind !== 'av' || swQ.first === swQ.aux) ? 'Correct.' : right ? 'Right form, but the first choice was wrong, so it doesn’t score.' : 'Not quite: the ✓ answer is the right one.') + (swKind === 'av' || (swKind === 'mn' && swQ.toEn) ? '' : swKind === 'wp' ? ' Tap an answer to hear the sentence.' : swKind === 'ea' ? ' Tap an answer to hear it.' : swKind === 'qf' || swKind === 'ch' ? ' Tap an answer to hear it.' : ' Tap an answer to hear it.') + '</small></p>' +
             (swOpt(swHideKey(), false) && right && (swKind !== 'av' || swQ.first === swQ.aux) ? (swBlanked ? '<p><small>Added to weak spots.</small></p>' : pinBtn('I blanked: add to weak spots', 'swBlank()', 'pin-wide')) : '') +
             '<div class="pin-row">' + pinBtn('← Undo', 'swUndo()') + pinBtn(len && swAsked >= len ? 'Finish' : 'Next', 'swNext()', 'on') + '</div>' : '') +
         pinBtn('End round', 'swFinish()', 'pin-wide');
 }
-function pinDraw() { var b = pinEl('pin-body'); b.innerHTML = swHtml(); if (pinScreen === 'sw') colourAccents(b, true); }
+function pinDraw() { var b = pinEl('pin-body'); b.innerHTML = swHtml(); if (pinScreen === 'sw' || pinScreen === 'gr' || pinScreen === 'gr-full') colourAccents(b, true); }
 function pinOpen() { if (!(history.state && history.state.drill)) history.pushState({ drill: 1 }, ''); pinEl('user-input').blur(); pinEl('pin-screen').style.display = 'block'; pinShow('menu'); }
 function pinClose(fromBack) { pinEl('pin-screen').style.display = 'none'; if (window.speechSynthesis) window.speechSynthesis.cancel(); if (fromBack !== true && history.state && history.state.drill) history.back(); }
 window.addEventListener('popstate', function() { if (pinEl('pin-screen').style.display === 'block') pinClose(true); });
 function pinSwipe(dx, dy) {
     if (Math.abs(dx) <= 70 || Math.abs(dx) <= Math.abs(dy) || pinScreen === 'menu') return;
-    if (dx > 0) { if (/-start$/.test(pinScreen)) swStart(false); else if (swPick !== null) swNext(); else if (swOpt(swHideKey(), false) && !swShown) swReveal(); }
+    if (pinScreen === 'gr') { if (dx > 0) { if (grQ.tapped) grNext(); } else grUndo(); return; }
+    if (dx > 0) { if (pinScreen === 'gr-start') grStart(false); else if (/-start$/.test(pinScreen)) swStart(false); else if (swPick !== null) swNext(); else if (swOpt(swHideKey(), false) && !swShown) swReveal(); }
     else if (pinScreen === 'sw') swUndo();
 }
-var PIN_TITLES = { sw: 'Switch', av: 'Essere or avere?', qf: 'Quick forms' };
+var PIN_TITLES = { sw: 'Switch', av: 'Essere or avere?', qf: 'Quick forms', ch: 'Does it change?', mn: 'Meaning', wp: 'Which past?', ea: 'Stress ear', gr: 'Fill the grid' };
 function pinExtras(body) {
     if (/-start$/.test(pinScreen)) {
         var back = body.querySelector('button'), row = document.createElement('div');
@@ -3200,7 +3239,7 @@ function pinExtras(body) {
         row.appendChild(back);
         row.insertAdjacentHTML('beforeend', '<strong style="text-align:center;font-size:1.15rem">' + PIN_TITLES[pinScreen.slice(0, -6)] + '</strong>');
         var kind = pinScreen.slice(0, -6);
-        if (kind === 'sw') row.insertAdjacentHTML('afterend', swPill(kind + 'All', 'Use everything'));
+        if (kind === 'sw' || kind === 'mn' || kind === 'wp' || kind === 'ea' || kind === 'gr') row.insertAdjacentHTML('afterend', swPill(kind + 'All', 'Use everything'));
         if (swData.opts[kind + 'All']) body.querySelectorAll('small').forEach(function(x) {
             x.textContent = x.textContent.replace(/Uses the [^.]*ticked in Options/, 'Uses everything, ignoring your ticks in Options');
         });
@@ -3210,6 +3249,7 @@ var pinDrawBase = pinDraw;
 pinDraw = function() {
     pinDrawBase(); var body = pinEl('pin-body');
     pinExtras(body);
+    if (pinScreen === 'sw' && swKind === 'ea' && swQ.heard) eaDecorate(body);
 };
 // keys and swipes must not reach the main drill underneath
 var pinX = 0, pinY = 0;
@@ -3383,6 +3423,513 @@ function qfStartHtml() {
         '<p><small>Uses all the drill’s verbs, whatever is ticked in Options.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
         pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
         (spots.length ? pinBtn('Practise weak spots (' + spots.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + spots.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+
+/* ===== Does it change? (plays on the Switch screens) ===== */
+// verb | English | type | present (io tu lui noi voi loro) | future stem ('' = leave the future out)
+// A type's list includes look-alikes that don't change. Left out on purpose: forms with two right answers (sederò/siederò).
+var CH_VERBS = [
+    'capire|to understand|isc|capisco capisci capisce capiamo capite capiscono|capir', 'finire|to finish|isc|finisco finisci finisce finiamo finite finiscono|finir',
+    'preferire|to prefer|isc|preferisco preferisci preferisce preferiamo preferite preferiscono|preferir', 'pulire|to clean|isc|pulisco pulisci pulisce puliamo pulite puliscono|pulir',
+    'spedire|to send|isc|spedisco spedisci spedisce spediamo spedite spediscono|spedir', 'costruire|to build|isc|costruisco costruisci costruisce costruiamo costruite costruiscono|costruir',
+    'dormire|to sleep|isc|dormo dormi dorme dormiamo dormite dormono|dormir', 'partire|to leave|isc|parto parti parte partiamo partite partono|partir',
+    'sentire|to hear|isc|sento senti sente sentiamo sentite sentono|sentir', 'aprire|to open|isc|apro apri apre apriamo aprite aprono|aprir',
+    'offrire|to offer|isc|offro offri offre offriamo offrite offrono|offrir', 'seguire|to follow|isc|seguo segui segue seguiamo seguite seguono|seguir',
+    'cercare|to look for|hard|cerco cerchi cerca cerchiamo cercate cercano|cercher', 'pagare|to pay|hard|pago paghi paga paghiamo pagate pagano|pagher',
+    'giocare|to play|hard|gioco giochi gioca giochiamo giocate giocano|giocher', 'spiegare|to explain|hard|spiego spieghi spiega spieghiamo spiegate spiegano|spiegher',
+    'parlare|to speak|hard|parlo parli parla parliamo parlate parlano|parler', 'cantare|to sing|hard|canto canti canta cantiamo cantate cantano|canter',
+    'mangiare|to eat|i|mangio mangi mangia mangiamo mangiate mangiano|manger', 'cominciare|to begin|i|comincio cominci comincia cominciamo cominciate cominciano|comincer',
+    'lasciare|to leave behind|i|lascio lasci lascia lasciamo lasciate lasciano|lascer', 'viaggiare|to travel|i|viaggio viaggi viaggia viaggiamo viaggiate viaggiano|viagger',
+    'studiare|to study|i|studio studi studia studiamo studiate studiano|studier', 'inviare|to send|i|invio invii invia inviamo inviate inviano|invier',
+    'sciare|to ski|i|scio scii scia sciamo sciate sciano|scier',
+    'uscire|to go out|stem|esco esci esce usciamo uscite escono|uscir', 'sedere|to sit|stem|siedo siedi siede sediamo sedete siedono|',
+    'morire|to die|stem|muoio muori muore moriamo morite muoiono|morir', 'venire|to come|stem|vengo vieni viene veniamo venite vengono|verr',
+    'tenere|to hold / keep|stem|tengo tieni tiene teniamo tenete tengono|terr', 'rimanere|to remain|stem|rimango rimani rimane rimaniamo rimanete rimangono|rimarr',
+    'salire|to go up|stem|salgo sali sale saliamo salite salgono|salir', 'scegliere|to choose|stem|scelgo scegli sceglie scegliamo scegliete scelgono|sceglier',
+    'vendere|to sell|stem|vendo vendi vende vendiamo vendete vendono|vender'];
+// real Italian, so never offered as a wrong answer
+var CH_REAL = { partire: /^partisc/, morire: /^(moro|mori|more|morono|morr)/, sedere: /^(segg|siediamo|siedete)/ };
+var CH_ENDS = { are: ['o', 'i', 'a', 'iamo', 'ate', 'ano'], ere: ['o', 'i', 'e', 'iamo', 'ete', 'ono'], ire: ['o', 'i', 'e', 'iamo', 'ite', 'ono'] };
+var CH_FUT = ['ò', 'ai', 'à', 'emo', 'ete', 'anno'];
+function chVerb(line) {
+    var a = line.split('|'), inf = a[0], type = inf.slice(-3), stem = inf.slice(0, -3);
+    return { inf: inf, en: a[1], group: a[2], type: type, stem: stem, pres: a[3].split(' '), fut: a[4] };
+}
+// what the form would be if the verb did nothing special
+function chPlain(v, t, p) {
+    return t === 'pres' ? v.stem + CH_ENDS[v.type][p] : v.stem + (v.type === 'ire' ? 'ir' : 'er') + CH_FUT[p];
+}
+function chForm(v, t, p) { return t === 'pres' ? v.pres[p] : v.fut + CH_FUT[p]; }
+function chTraps(v, t, p) {
+    var f = chForm(v, t, p), s = v.stem, end = t === 'pres' ? CH_ENDS[v.type][p] : CH_FUT[p], out = [chPlain(v, t, p)];
+    if (v.group === 'isc') {
+        if (t === 'pres') out.push(s + end, s + 'isc' + end, s + 'isch' + end);
+        else out.push(s + 'iscir' + end, s + 'ischer' + end, s + 'er' + end);
+    } else if (v.group === 'hard') {
+        out.push(/[cg]h/.test(f) ? f.replace(/([cg])h/, '$1') : f.replace(/([cg])(?=[oaei][^cg]*$)/, '$1h'));
+        if (t === 'fut') out.push(s + 'ier' + end, s + 'ar' + end, s + 'ir' + end);
+        else if (p === 1) out.push(s + 'hii', s + 'ii');
+    } else if (v.group === 'i') {
+        var bare = s.replace(/i$/, '');
+        if (t === 'pres') out.push(bare + end, bare + 'i' + end, bare + (end.charAt(0) === 'i' ? 'hi' + end.slice(1) : 'h' + end));
+        else out.push(bare + 'er' + end, bare + 'ier' + end, bare + 'ir' + end, bare + 'iar' + end);
+    } else if (t === 'pres') {
+        // the changed stem used where it doesn't belong, and the other way round
+        var odd = v.pres[0].slice(0, -1);
+        out.push(odd + end, s + end, v.pres[1].slice(0, -1) + end);
+    } else {
+        var o = v.pres[0].slice(0, -1);
+        out.push(s + (v.type === 'ire' ? 'ir' : 'er') + end, o + 'er' + end, o + 'ir' + end, o + 'ier' + end);
+    }
+    var real = CH_REAL[v.inf];
+    return out.filter(function(x, i) { return x !== f && out.indexOf(x) === i && !(real && real.test(x)); });
+}
+var CH_WHO = ['io', 'tu', 'lui/lei', 'noi', 'voi', 'loro'];
+function chPool() {
+    var set = swOpt('chTense', 'pres'), groups = swOpt('chGroups', []), only = swOpt('chOnly', false), out = [];
+    CH_VERBS.map(chVerb).forEach(function(v) {
+        if (groups.length && groups.indexOf(v.group) < 0) return;
+        (set === 'mixed' ? ['pres', 'fut'] : [set]).forEach(function(t) {
+            if (t === 'fut' && !v.fut) return;
+            for (var p = 0; p < 6; p++) {
+                var changed = chForm(v, t, p) !== chPlain(v, t, p);
+                if (only && !changed) continue;
+                out.push({ v: v, t: t, p: p, changed: changed, key: v.inf + ': ' + CH_WHO[p] + ', ' + (t === 'pres' ? 'present' : 'future') });
+            }
+        });
+    });
+    return out;
+}
+function chRule(x) {
+    var v = x.v, soft = /(c|g|sc)iare$/.test(v.inf);
+    if (v.group === 'isc') return !/^(capire|finire|preferire|pulire|spedire|costruire)$/.test(v.inf) ? 'No <strong>-isc-</strong> in this verb.' :
+        x.changed ? 'An <strong>-isc-</strong> verb: it adds -isc- for io, tu, lui/lei and loro.' : 'An -isc- verb, but there is no -isc- ' + (x.t === 'fut' ? 'in the future.' : 'for noi or voi.');
+    if (v.group === 'hard') return !/(care|gare)$/.test(v.inf) ? 'A regular verb.' :
+        x.changed ? 'Add <strong>h</strong> to keep the hard sound before i or e.' : 'No h needed: the next letter isn’t i or e.';
+    if (v.group === 'i') {
+        if (x.changed) return x.t === 'fut' ? 'The <strong>i</strong> drops before e: -cer-, -ger-, -scer-.' : 'Only <strong>one i</strong>: the verb’s own i and the ending’s i merge.';
+        if (x.t === 'fut') return 'The future keeps the i here.';
+        return x.p === 1 ? 'The i is stressed, so you keep <strong>both</strong>.' : 'Nothing special here: the i stays.';
+    }
+    if (v.inf === 'vendere') return 'A regular verb.';
+    if (x.t === 'fut') return x.changed ? 'A special future stem: <strong>' + v.fut + '-</strong>.' : 'The future of this verb is regular.';
+    return x.changed ? 'The stem <strong>changes</strong> in this form.' : 'No change here: this form keeps the plain stem.';
+}
+function chMake() {
+    var pool = chPool(), weak = swWeakKeys();
+    if (!pool.length) return null;
+    var wanted = pool.filter(function(x) { return weak.indexOf(x.key) > -1; });
+    var x;
+    if (wanted.length && (swWeakOnly || Math.random() < 0.3)) x = swAny(wanted);
+    else {
+        // about half change, so "it changes" is not a safe guess
+        var yes = pool.filter(function(y) { return y.changed; }), no = pool.filter(function(y) { return !y.changed; });
+        x = swAny(!yes.length ? no : !no.length ? yes : Math.random() < 0.5 ? yes : no);
+    }
+    var answer = chForm(x.v, x.t, x.p), traps = swShuffle(chTraps(x.v, x.t, x.p));
+    var others = swShuffle([0, 1, 2, 3, 4, 5].filter(function(i) { return i !== x.p; }).map(function(i) { return chForm(x.v, x.t, i); }));
+    var opts = [answer];
+    traps.slice(0, 2).concat(others.slice(0, 1), traps.slice(2), others).forEach(function(o) { if (opts.length < 4 && opts.indexOf(o) < 0) opts.push(o); });
+    return { key: x.key, verb: x.v.inf, changed: x.changed, prompt: x.v.inf, sub: x.v.en, colour: 'var(--accent)',
+        ask: (swOpt('chOnly', false) ? 'How does it change? ' : '') + CH_WHO[x.p] + ', ' + (x.t === 'pres' ? 'present' : 'future'),
+        answer: answer, spoken: answer, options: swShuffle(opts), reveal: chRule(x) };
+}
+function chStartHtml() {
+    var spots = swWeakKeys();
+    return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        '<h3>Round</h3>' + swSeg('chTense', [['pres', 'Present'], ['fut', 'Future'], ['mixed', 'Mixed']], 'pres') +
+        '<h3>Type</h3>' + chTypes() +
+        swPill('chOnly', 'How does it change?') + '<p><small>' + (swOpt('chOnly', false) ? 'Only forms that change.' : 'About half the forms change and half don’t.') + '</small></p>' +
+        swPill('chHide', 'Swipe for answers') +
+        '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+        '<p><small>Uses all the drill’s verbs, whatever is ticked in Options.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+        (spots.length ? pinBtn('Practise weak spots (' + spots.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + spots.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+
+/* ===== Meaning (plays on the Switch screens) ===== */
+// verbs for states have no "was ...ing" here, so their imperfetto shows "used to" only
+var MN_ING = { Parlare: 'speaking', Cantare: 'singing', Lavorare: 'working', Comprare: 'buying', Abitare: 'living', Trovare: 'finding', Vendere: 'selling', Ricevere: 'receiving', Dormire: 'sleeping',
+    Partire: 'leaving', Sentire: 'hearing', Finire: 'finishing', Andare: 'going', Fare: 'doing', Stare: 'staying', Venire: 'coming', Dire: 'saying', Bere: 'drinking' };
+var MN_TENSES = ['pres', 'impf', 'pret', 'pp', 'fut', 'cond'];
+function mnEnglish(v, t, p) {
+    var g = function(x) { return buildEnglishGloss({ verb: v.verb, tense: x, pronoun: p }); };
+    var who = /^(he\/she|you all|you|I|we|they)\b/.exec(g(t))[0];
+    if (t === 'impf' && MN_ING[v.verb]) return who + (p === 'io' || p === 'lui' ? ' was ' : ' were ') + MN_ING[v.verb] + ' / used to ' + v.english.base;
+    if (t === 'pret') return g(t) + ' (remote)';
+    if (t === 'pp') return g('pret') + ' / ' + g('pp').slice(who.length + 1);
+    return g(t);
+}
+function mnMake(dir) {
+    var verbs = swVerbs(), ts = swTenses(), ps = swPersons();
+    if (!verbs.length || !ts.length || !ps.length) return null;
+    var v = swAny(verbs), t = swAny(ts), p = swAny(ps), toEn = dir === 'it';
+    var shown = swShow(v, t, p), side = toEn ? swShow : swForm;
+    var answer = toEn ? mnEnglish(v, t, p) : swForm(v, t, p);
+    var usedIt = [side(v, t, p)], usedEn = [mnEnglish(v, t, p)], opts = [answer], rest = [];
+    // "ho parlato" and "parlai" can both be "I spoke", so one is never offered against the other
+    var rival = { pp: 'pret', pret: 'pp' }[t];
+    MN_TENSES.forEach(function(x) { if (x !== t && x !== rival) rest.push([x, p]); });
+    subjectPronounsArray.forEach(function(x) { if (x !== p) rest.push([t, x]); });
+    // a pronoun on show would give the person away, so every choice then uses it
+    if (toEn && shown !== swForm(v, t, p)) rest = rest.filter(function(c) { return c[1] === p; });
+    swShuffle(rest).forEach(function(c) {
+        var it = side(v, c[0], c[1]), en = mnEnglish(v, c[0], c[1]);
+        if (opts.length < 4 && usedIt.indexOf(it) < 0 && usedEn.indexOf(en) < 0) { usedIt.push(it); usedEn.push(en); opts.push(toEn ? en : it); }
+    });
+    return { v: v, toEn: toEn, t: t, p: p, prompt: toEn ? shown : mnEnglish(v, t, p), answer: answer, spoken: swForm(v, t, p), options: swShuffle(opts),
+        ask: toEn ? 'Tap the English' : 'Tap the Italian', key: tenseNamesFullMap[t] + ', ' + swName(p) };
+}
+function mnStartHtml() {
+    var spots = swWeakKeys();
+    return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        '<h3>Round</h3>' + swSeg('mnDir', [['it', 'Italian → English'], ['en', 'English → Italian'], ['mixed', 'Mixed']], 'it') + swPill('mnHide', 'Swipe for answers') +
+        '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+        '<p><small>Uses the verbs, tenses and pronouns ticked in Options.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+        (spots.length ? pinBtn('Practise weak spots (' + spots.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + spots.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+// several types can be picked together; none picked means all
+function chToggle(g) {
+    var on = swOpt('chGroups', []).slice(), i = on.indexOf(g);
+    if (g === 'all') on = []; else if (i > -1) on.splice(i, 1); else on.push(g);
+    pinSet('chGroups', on.length === 4 ? [] : on);
+}
+function chTypes() {
+    var on = swOpt('chGroups', []);
+    var b = function(g, label) { return pinBtn(label, "chToggle('" + g + "')", (g === 'all' ? !on.length : on.indexOf(g) > -1) ? 'on' : ''); };
+    var row = function(x) { return '<div class="pin-row">' + x + '</div>'; };
+    return row(b('all', 'All types')) + row(b('isc', '-isc-') + b('hard', 'Hard c and g')) + row(b('i', 'Disappearing i') + b('stem', 'Stem changes'));
+}
+
+/* ===== Which past? (plays on the Switch screens) ===== */
+// sentence, verb, answer (0 passato prossimo, 1 imperfetto), the two forms, English, reason
+var WP_ROWS = [
+    ["Luca e Sara ___ a Roma dal 2018 al 2022.", "abitare", 0, "hanno abitato", "abitavano", "Luca and Sara lived in Rome from 2018 to 2022.", "The closed timeframe with both a start and end date requires the passato prossimo."],
+    ["Non potevamo tenere un cane perché ___ in un monolocale minuscolo.", "abitare", 1, "abbiamo abitato", "abitavamo", "We couldn't have a dog because we lived in a tiny studio flat.", "Where they lived is the background explaining the problem, so it takes the imperfetto."],
+    ["Quanti anni ___ in Francia prima di tornare in Italia?", "abitare", 0, "hai abitato", "abitavi", "How many years did you live in France before coming back to Italy?", "Asking about the total completed duration of a past stay calls for the passato prossimo."],
+    ["Quando è scoppiato l'incendio, mia nonna ___ ancora al terzo piano.", "abitare", 1, "ha abitato", "abitava", "When the fire broke out, my grandmother was still living on the third floor.", "The imperfetto sets the ongoing background situation when another event happened."],
+    ["Mio zio ___ nella stessa casa per ottant'anni, dalla nascita alla morte.", "abitare", 0, "ha abitato", "abitava", "My uncle lived in the same house for eighty years, from birth to death.", "A whole period with a stated length, now over, takes the passato prossimo."],
+    ["Dove ___ quando è nata vostra figlia, al mare o in centro?", "abitare", 1, "avete abitato", "abitavate", "Where were you living when your daughter was born, by the sea or in the city centre?", "It asks about the situation already going on when something happened, so it takes the imperfetto."],
+    ["Giulia ___ dal dentista ieri mattina e le hanno tolto un dente.", "andare", 0, "è andata", "andava", "Giulia went to the dentist yesterday morning and they took a tooth out.", "She got there and something was done, so the trip is a finished event in the passato prossimo."],
+    ["Da giovani i miei nonni ___ a ballare ogni sabato sera.", "andare", 1, "sono andati", "andavano", "When they were young, my grandparents used to go dancing every Saturday night.", "A regular habit at a past stage of life takes the imperfetto."],
+    ["L'anno scorso Marco e Paolo ___ in Giappone per tre settimane.", "andare", 0, "sono andati", "andavano", "Last year Marco and Paolo went to Japan for three weeks.", "A completed trip with a specific duration requires the passato prossimo."],
+    ["Mentre Elena ___ verso la stazione, ha perso il portafoglio.", "andare", 1, "è andata", "andava", "While Elena was walking towards the station, she lost her wallet.", "The imperfetto expresses an ongoing action interrupted by a sudden event."],
+    ["In vent'anni mia sorella non ___ a teatro neanche una volta.", "andare", 0, "è andata", "andava", "In twenty years my sister hasn't been to the theatre even once.", "Counting how many times something happened over a whole period takes the passato prossimo."],
+    ["La polizia ha fermato due ragazzi che ___ a 180 all'ora.", "andare", 1, "sono andati", "andavano", "The police stopped two lads who were doing 180 kilometres an hour.", "They were in the middle of driving when they were stopped, so it takes the imperfetto."],
+    ["Appena ha aperto la lettera, Matteo ___ un tuffo al cuore.", "avere", 0, "ha avuto", "aveva", "As soon as he opened the letter, Matteo's heart skipped a beat.", "A sudden, instantaneous reaction triggered by an event requires the passato prossimo."],
+    ["Non dormivo mai da solo perché ___ una paura terribile dei temporali.", "avere", 1, "ho avuto", "avevo", "I never slept on my own because I was terrified of thunderstorms.", "The fear was a lasting state behind a past habit, so it takes the imperfetto."],
+    ["Ieri sera noi ___ un guasto alla macchina proprio sull'autostrada.", "avere", 0, "abbiamo avuto", "avevamo", "Last night we had a car breakdown right on the motorway.", "A specific incident occurring at a set moment takes the passato prossimo."],
+    ["Ieri non siamo entrati al museo perché non ___ abbastanza contanti.", "avere", 1, "abbiamo avuto", "avevamo", "We didn't go into the museum yesterday because we didn't have enough cash.", "Despite 'ieri', this is the background situation explaining the event, so it takes the imperfetto."],
+    ["Nel 2021 la nostra azienda ___ tre direttori diversi in pochi mesi.", "avere", 0, "ha avuto", "aveva", "In 2021 our company had three different directors within a few months.", "A counted series of changes within a completed year requires the passato prossimo."],
+    ["Quanti anni ___ tuo padre quando ha comprato la sua prima moto?", "avere", 1, "ha avuto", "aveva", "How old was your father when he bought his first motorbike?", "Stating someone's age as background context in the past always uses the imperfetto."],
+    ["Stamattina ho fatto colazione di fretta e ___ solo un caffè.", "bere", 0, "ho bevuto", "bevevo", "This morning I had breakfast in a rush and drank only one coffee.", "A single, completed consumption on a specific occasion uses the passato prossimo."],
+    ["Il dentista ha scoperto che mio fratello ___ quattro lattine di cola al giorno.", "bere", 1, "ha bevuto", "beveva", "The dentist found out that my brother was drinking four cans of cola a day.", "It was a daily habit still going on when the dentist found out, so it takes the imperfetto."],
+    ["Dopo la partita di ieri i giocatori ___ due bottiglie d'acqua ciascuno.", "bere", 0, "hanno bevuto", "bevevano", "After yesterday's match the players drank two bottles of water each.", "A finished amount on one occasion takes the passato prossimo."],
+    ["Mentre tu ___ il tè sul balcone, il telefono squillava in salotto.", "bere", 1, "hai bevuto", "bevevi", "While you were drinking tea on the balcony, the phone was ringing in the living room.", "Two simultaneous ongoing actions in the past both require the imperfetto."],
+    ["Ragazzi, ___ tutto il vino che avevo messo da parte?", "bere", 0, "avete bevuto", "bevevate", "Guys, did you drink all the wine I'd put aside?", "The question is whether the wine is now finished, a completed result, so it takes the passato prossimo."],
+    ["Quando è arrivato il conto, i clienti ___ ancora l'aperitivo.", "bere", 1, "hanno bevuto", "bevevano", "When the bill arrived, the customers were still drinking their aperitifs.", "An action already in progress when another event occurred takes the imperfetto."],
+    ["Ieri sera la mia cantante preferita ___ dal vivo per quasi tre ore.", "cantare", 0, "ha cantato", "cantava", "Last night my favourite singer sang live for almost three hours.", "A single performance with a clear duration takes the passato prossimo."],
+    ["Quando mio padre l'ha conosciuta, mia madre ___ nel coro della parrocchia.", "cantare", 1, "ha cantato", "cantava", "When my father met her, my mother was singing in the parish choir.", "Being in the choir was already part of her life when they met, so it takes the imperfetto."],
+    ["Ieri noi ___ «Tanti auguri» a Marta e poi abbiamo mangiato la torta.", "cantare", 0, "abbiamo cantato", "cantavamo", "Yesterday we sang 'Happy Birthday' to Marta and then we ate the cake.", "The singing was over before the next event began, so it takes the passato prossimo."],
+    ["Non hai sentito il campanello perché ___ a squarciagola sotto la doccia.", "cantare", 1, "hai cantato", "cantavi", "You didn't hear the doorbell because you were singing at the top of your voice in the shower.", "The singing was in progress when the bell rang, so it takes the imperfetto."],
+    ["Quel tenore non ___ alla Scala neanche una volta in tutta la carriera.", "cantare", 0, "ha cantato", "cantava", "That tenor never sang at La Scala even once in his entire career.", "The negative summary over a completed career calls for the passato prossimo."],
+    ["Mentre i bambini ___ intorno al fuoco, gli adulti preparavano la cena.", "cantare", 1, "hanno cantato", "cantavano", "While the children were singing around the fire, the adults were preparing dinner.", "Ongoing background actions happening side by side call for the imperfetto."],
+    ["Appena ho visto la sua faccia, ___ subito che qualcosa non andava.", "capire", 0, "ho capito", "capivo", "As soon as I saw his face, I immediately realised that something was wrong.", "A sudden moment of realisation uses the passato prossimo."],
+    ["Ogni volta che il professore parlava veloce, noi non ___ quasi nulla.", "capire", 1, "abbiamo capito", "capivamo", "Every time the professor spoke fast, we understood almost nothing.", "This describes a repeated ongoing inability, so the imperfetto is required."],
+    ["Giulia ha riletto il contratto tre volte e alla fine ___ dov'era l'errore.", "capire", 0, "ha capito", "capiva", "Giulia reread the contract three times and in the end she worked out where the mistake was.", "The moment when she finally got it is a single event, so it takes the passato prossimo."],
+    ["All'epoca non ___ il francese, quindi in Francia parlavo sempre inglese.", "capire", 1, "ho capito", "capivo", "At the time I didn't understand French, so I always spoke English in France.", "Not knowing a language is a lasting state, not a single moment, so it takes the imperfetto."],
+    ["Dopo tre esempi gli studenti ___ la regola e hanno fatto l'esercizio.", "capire", 0, "hanno capito", "capivano", "After three examples the students understood the rule and did the exercise.", "They went from not understanding to understanding, a change that takes the passato prossimo."],
+    ["Quando ero piccolo non ___ perché i grandi bevessero caffè amaro.", "capire", 1, "ho capito", "capivo", "When I was little I didn't understand why grown-ups drank bitter coffee.", "A continuous mindset throughout childhood requires the imperfetto."],
+    ["Sabato scorso mia madre ___ un cappotto nuovo ai saldi.", "comprare", 0, "ha comprato", "comprava", "Last Saturday my mother bought a new coat in the sales.", "A single completed purchase at a specific time takes the passato prossimo."],
+    ["Quando lavoravo in centro, ___ il giornale alla stessa edicola ogni mattina.", "comprare", 1, "ho comprato", "compravo", "When I worked in the city centre, I used to buy the paper at the same newsstand every morning.", "A repeated routine tied to a past period requires the imperfetto."],
+    ["Ieri pomeriggio noi ___ gli ultimi due biglietti per il concerto di luglio.", "comprare", 0, "abbiamo comprato", "compravamo", "Yesterday afternoon we bought the last two tickets for the July concert.", "A single finished purchase takes the passato prossimo."],
+    ["Mentre Anna ___ il pane in panetteria, qualcuno le ha rubato la bici.", "comprare", 1, "ha comprato", "comprava", "While Anna was buying bread at the bakery, someone stole her bike.", "An ongoing action interrupted by another event requires the imperfetto."],
+    ["Quante bottiglie d'olio ___ ieri al frantoio?", "comprare", 0, "avete comprato", "compravate", "How many bottles of oil did you buy at the olive mill yesterday?", "Asking about a specific completed quantity on a given day takes the passato prossimo."],
+    ["I vicini uscivano poco perché ___ tutto su internet.", "comprare", 1, "hanno comprato", "compravano", "The neighbours rarely went out because they bought everything online.", "Their usual way of shopping explains another past habit, so it takes the imperfetto."],
+    ["Quando gli ho raccontato del furto, Paolo mi ___ subito e ha chiamato la polizia.", "credere", 0, "ha creduto", "credeva", "When I told him about the theft, Paolo believed me straight away and called the police.", "His immediate reaction is a single event followed by another, so it takes the passato prossimo."],
+    ["Mio cugino ___ ancora a Babbo Natale quando ha iniziato la scuola elementare.", "credere", 1, "ha creduto", "credeva", "My cousin still believed in Father Christmas when he started primary school.", "The imperfetto describes an ongoing belief at the moment he started school."],
+    ["Alla fine il giudice ___ alla versione dell'imputato e lo ha assolto.", "credere", 0, "ha creduto", "credeva", "In the end the judge believed the defendant's version and acquitted him.", "A decisive judgment that led directly to a completed outcome uses the passato prossimo."],
+    ["Tu non ___ agli oroscopi, e adesso li leggi ogni mattina?", "credere", 1, "hai creduto", "credevi", "You didn't use to believe in horoscopes, and now you read them every morning?", "It contrasts a lasting past attitude with the present, so it takes the imperfetto."],
+    ["Ieri mattina io ___ alle sue scuse solo per un attimo, poi ho cambiato idea.", "credere", 0, "ho creduto", "credevo", "Yesterday morning I believed his apology only for a moment, then I changed my mind.", "A single completed moment of belief is required here."],
+    ["I miei bisnonni ___ ai fantasmi e non passavano mai davanti al cimitero di notte.", "credere", 1, "hanno creduto", "credevano", "My great-grandparents believed in ghosts and never went past the cemetery at night.", "A lasting belief that explains a past habit takes the imperfetto."],
+    ["Appena le ho chiesto di sposarmi, Chiara ___ di sì.", "dire", 0, "ha detto", "diceva", "As soon as I asked her to marry me, Chiara said yes.", "An immediate answer to a question is a single event, so it takes the passato prossimo."],
+    ["Ogni volta che lo vedevo, mio nonno ___ che chi dorme non piglia pesci.", "dire", 1, "ha detto", "diceva", "Every time I saw him, my grandfather used to say that the early bird catches the worm.", "The repeated saying over time requires the imperfetto."],
+    ["Ieri, in due ore di riunione, tu non ___ neanche una parola.", "dire", 0, "hai detto", "dicevi", "Yesterday, in a two-hour meeting, you didn't say a single word.", "It sums up the whole of a finished meeting, so it takes the passato prossimo."],
+    ["Il cartello ___ «chiuso per ferie», così siamo andati via.", "dire", 1, "ha detto", "diceva", "The sign said 'closed for holidays', so we left.", "What a sign said is a description, not something it did once, so it takes the imperfetto."],
+    ["Durante l'intervista il ministro ___ tre volte la stessa frase.", "dire", 0, "ha detto", "diceva", "During the interview the minister said the same sentence three times.", "An exact count of repetitions in a finished event takes the passato prossimo."],
+    ["A quei tempi i giornali ___ ogni giorno che la crisi sarebbe finita presto.", "dire", 1, "hanno detto", "dicevano", "In those days the newspapers used to say every day that the crisis would end soon.", "The daily repeated claim over a period requires the imperfetto."],
+    ["Stanotte noi ___ soltanto quattro ore perché il vicino faceva festa.", "dormire", 0, "abbiamo dormito", "dormivamo", "Last night we slept for only four hours because the neighbour was having a party.", "A specific, measured duration of sleep on one night requires the passato prossimo."],
+    ["Mentre tutti in casa ___ profondamente, un ladro è entrato dal giardino.", "dormire", 1, "hanno dormito", "dormivano", "While everyone in the house was fast asleep, a burglar came in from the garden.", "The imperfetto sets the ongoing background state interrupted by an event."],
+    ["Dopo il viaggio in aereo, Marco ___ dodici ore di fila senza svegliarsi.", "dormire", 0, "ha dormito", "dormiva", "After the flight, Marco slept twelve hours straight without waking up.", "A completed measured block of sleep takes the passato prossimo."],
+    ["Ieri sera alle nove io ___ già, per questo non ti ho risposto.", "dormire", 1, "ho dormito", "dormivo", "At nine last night I was already asleep, that's why I didn't answer you.", "Despite 'ieri sera', the sleep was already in progress at that hour, so it takes the imperfetto."],
+    ["In quell'albergo così rumoroso voi ___ bene almeno una notte?", "dormire", 0, "avete dormito", "dormivate", "In that noisy hotel, did you sleep well for even one night?", "It asks whether something happened at least once during a finished stay, so it takes the passato prossimo."],
+    ["Quando sono entrata in camera, il neonato ___ tranquillo nella culla.", "dormire", 1, "ha dormito", "dormiva", "When I walked into the bedroom, the newborn was sleeping peacefully in the cot.", "Describing an ongoing state observed at a particular moment requires the imperfetto."],
+    ["Alla fine il concerto di ieri sera ___ un successo straordinario.", "essere", 0, "è stato", "era", "In the end, last night's concert was an extraordinary success.", "The final evaluation of a completed event takes the passato prossimo."],
+    ["Quando si sono sposati, mia nonna ___ ancora una studentessa.", "essere", 1, "è stata", "era", "When they got married, my grandmother was still a student.", "It describes her situation at the time of the wedding, so it takes the imperfetto."],
+    ["Arrivederci, dottor Rossi: ___ un vero piacere conoscerla.", "essere", 0, "è stato", "era", "Goodbye, Dr Rossi: it's been a real pleasure meeting you.", "The meeting is ending and is being summed up as a whole, so it takes the passato prossimo."],
+    ["Quando siamo arrivati al porto, il mare ___ troppo mosso per uscire in barca.", "essere", 1, "è stato", "era", "When we got to the harbour, the sea was too rough to go out in the boat.", "It describes the conditions they found on arriving, so it takes the imperfetto."],
+    ["La settimana scorsa le mie cugine ___ a Venezia per tre giorni.", "essere", 0, "sono state", "erano", "Last week my cousins were in Venice for three days.", "A completed visit with a set duration requires the passato prossimo."],
+    ["Ieri alle sette di mattina le strade ___ ancora deserte.", "essere", 1, "sono state", "erano", "At seven yesterday morning the streets were still deserted.", "Despite 'ieri', this describes the scene at a given moment, so it takes the imperfetto."],
+    ["Ieri mattina il meccanico ___ la revisione alla mia macchina in un'ora.", "fare", 0, "ha fatto", "faceva", "Yesterday morning the mechanic did the MOT on my car in an hour.", "A single task completed within a specific timeframe takes the passato prossimo."],
+    ["Quando abbiamo visto il serpente, io e i miei cugini ___ il bagno nel fiume.", "fare", 1, "abbiamo fatto", "facevamo", "When we saw the snake, my cousins and I were swimming in the river.", "The swim was already in progress when the snake appeared, so it takes the imperfetto."],
+    ["L'anno scorso Sara ___ tre esami universitari nella stessa settimana.", "fare", 0, "ha fatto", "faceva", "Last year Sara took three university exams in the same week.", "A specific count of completed actions takes the passato prossimo."],
+    ["Mentre Luca ___ la doccia, è andata via la luce in tutto il palazzo.", "fare", 1, "ha fatto", "faceva", "While Luca was having a shower, the power went out in the whole building.", "An ongoing activity interrupted by a sudden event requires the imperfetto."],
+    ["Ieri pomeriggio voi due ___ un favore enorme a mia madre, e lei non lo dimenticherà.", "fare", 0, "avete fatto", "facevate", "Yesterday afternoon you two did a huge favour for my mother, and she will not forget it.", "The completed act of doing a favour takes the passato prossimo."],
+    ["Siamo usciti dal cinema a metà film perché ___ un caldo insopportabile.", "fare", 1, "ha fatto", "faceva", "We left the cinema halfway through the film because it was unbearably hot.", "The heat was the ongoing condition that made them leave, so it takes the imperfetto."],
+    ["Finalmente ieri sera io ___ di leggere quel romanzo di ottocento pagine.", "finire", 0, "ho finito", "finivo", "Last night I finally finished reading that eight-hundred-page novel.", "Completing a task at a specific moment requires the passato prossimo."],
+    ["I miei genitori ___ di lavorare tardi, così cenavo sempre dai nonni.", "finire", 1, "hanno finito", "finivano", "My parents used to finish work late, so I always had dinner at my grandparents'.", "Their usual working hours explain another past habit, so it takes the imperfetto."],
+    ["Per fortuna gli operai ___ i lavori sul tetto prima che iniziasse a piovere.", "finire", 0, "hanno finito", "finivano", "Luckily the builders finished the work on the roof before it started raining.", "Bringing a job to completion before another event takes the passato prossimo."],
+    ["La campanella è suonata mentre gli studenti ___ l'ultimo esercizio.", "finire", 1, "hanno finito", "finivano", "The bell rang while the students were finishing the last exercise.", "An action still in progress when interrupted requires the imperfetto."],
+    ["Tu ___ i compiti? Allora puoi uscire.", "finire", 0, "hai finito", "finivi", "Have you finished your homework? Then you can go out.", "What matters is that the task is now complete, so it takes the passato prossimo."],
+    ["Mia sorella ___ i compiti in dieci minuti, e ogni volta io la invidiavo.", "finire", 1, "ha finito", "finiva", "My sister used to finish her homework in ten minutes, and every time I envied her.", "'Ogni volta' shows this happened regularly, so it takes the imperfetto."],
+    ["Mia madre ___ nella stessa banca per trentacinque anni di fila prima della pensione.", "lavorare", 0, "ha lavorato", "lavorava", "My mother worked at the same bank for thirty-five years straight before retirement.", "The closed career duration with a clear endpoint requires the passato prossimo."],
+    ["Mentre io ___ al computer, il gatto si è addormentato sulla tastiera.", "lavorare", 1, "ho lavorato", "lavoravo", "While I was working on the computer, the cat fell asleep on the keyboard.", "An ongoing background action interrupted by another event requires the imperfetto."],
+    ["Domenica scorsa noi ___ tutto il giorno per preparare il trasloco: è stata una faticaccia.", "lavorare", 0, "abbiamo lavorato", "lavoravamo", "Last Sunday we worked all day to prepare the move: it was hard work.", "The completed day of work is summarised with the passato prossimo."],
+    ["Mio padre ___ di notte, perciò di giorno non facevamo mai rumore.", "lavorare", 1, "ha lavorato", "lavorava", "My father worked nights, so we never made any noise during the day.", "His regular working pattern is the background to a family habit, so it takes the imperfetto."],
+    ["Quante ore ___ ieri i tecnici per riparare il guasto?", "lavorare", 0, "hanno lavorato", "lavoravano", "How many hours did the technicians work yesterday to fix the fault?", "Asking for the exact completed duration of work yesterday calls for the passato prossimo."],
+    ["Non li ho disturbati perché ___ a un progetto urgente.", "lavorare", 1, "hanno lavorato", "lavoravano", "I didn't disturb them because they were working on an urgent project.", "The work was in progress at that moment, so it takes the imperfetto."],
+    ["Ieri mattina il preside ___ con i genitori per più di un'ora di fila.", "parlare", 0, "ha parlato", "parlava", "Yesterday morning the headteacher spoke with the parents for over an hour straight.", "A specific completed conversation with a bounded duration takes the passato prossimo."],
+    ["Quando ero piccolo, mio nonno mi ___ della sua infanzia in montagna ogni sera.", "parlare", 1, "ha parlato", "parlava", "When I was little, my grandfather used to talk to me about his childhood in the mountains every evening.", "A repeated storytelling habit in the past requires the imperfetto."],
+    ["Da quando è arrivata, Elena mi ___ una volta sola.", "parlare", 0, "ha parlato", "parlava", "Since she arrived, Elena has spoken to me only once.", "An exact count of how often something has happened takes the passato prossimo."],
+    ["Mentre i due avvocati ___ a bassa voce, il giudice leggeva gli atti.", "parlare", 1, "hanno parlato", "parlavano", "While the two lawyers were speaking in low voices, the judge was reading the files.", "Two simultaneous ongoing actions in the background both require the imperfetto."],
+    ["Allora, ___ con il direttore? Che cosa vi ha risposto?", "parlare", 0, "avete parlato", "parlavate", "So, did you speak to the manager? What did he say?", "The follow-up asks for the result of one finished conversation, so it takes the passato prossimo."],
+    ["Del film non capivo nulla perché gli attori ___ in dialetto stretto.", "parlare", 1, "hanno parlato", "parlavano", "I couldn't understand any of the film because the actors were speaking in broad dialect.", "It describes how they spoke all the way through, so it takes the imperfetto."],
+    ["Il treno per Milano ___ stamattina con venti minuti di ritardo.", "partire", 0, "è partito", "partiva", "The train to Milan left this morning twenty minutes late.", "A single completed departure on a specific morning takes the passato prossimo."],
+    ["Negli anni Settanta il traghetto per l'isola ___ ogni mattina alle sei.", "partire", 1, "è partito", "partiva", "In the seventies the ferry to the island used to leave every morning at six.", "A regular scheduled departure repeated over a past period requires the imperfetto."],
+    ["Le mie amiche ___ per la Grecia due giorni fa e non mi hanno ancora scritto.", "partire", 0, "sono partite", "partivano", "My friends left for Greece two days ago and haven't written to me yet.", "They left at one point in time and are now away, so it takes the passato prossimo."],
+    ["Siamo arrivati al binario proprio mentre il treno ___.", "partire", 1, "è partito", "partiva", "We reached the platform just as the train was pulling out.", "Describing an action in the middle of happening at that exact moment requires the imperfetto."],
+    ["Appena ha smesso di nevicare, lo spazzaneve ___ subito per pulire la strada.", "partire", 0, "è partito", "partiva", "As soon as it stopped snowing, the snowplough immediately set off to clear the road.", "A prompt, completed action occurring right after another event takes the passato prossimo."],
+    ["Ogni agosto i miei genitori ___ per il mare e io restavo dai nonni.", "partire", 1, "sono partiti", "partivano", "Every August my parents used to leave for the seaside and I would stay with my grandparents.", "An annual family routine in the past requires the imperfetto."],
+    ["Grazie a Marco ___ finire il trasloco in tempo, e abbiamo festeggiato con una pizza.", "potere", 0, "abbiamo potuto", "potevamo", "Thanks to Marco we were able to finish the move in time, and we celebrated with a pizza.", "They really did finish, as the celebration shows, so it takes the passato prossimo."],
+    ["Quando ero minorenne non ___ vedere certi film senza un adulto.", "potere", 1, "ho potuto", "potevo", "When I was underage I wasn't allowed to watch certain films without an adult.", "A standing rule or restriction during a past stage of life uses the imperfetto."],
+    ["Per colpa dell'allarme, ieri solo tre candidati ___ finire l'esame.", "potere", 0, "hanno potuto", "potevano", "Because of the alarm, only three candidates managed to finish the exam yesterday.", "It counts how many really did finish, a completed result, so it takes the passato prossimo."],
+    ["Dal vecchio balcone noi ___ vedere il mare ogni volta che il cielo era limpido.", "potere", 1, "abbiamo potuto", "potevamo", "From the old balcony we could see the sea whenever the sky was clear.", "It was possible again and again, not on one occasion, so it takes the imperfetto."],
+    ["Con i soldi della nonna, Giulia ___ comprare una macchina che usa ancora oggi.", "potere", 0, "ha potuto", "poteva", "With her grandmother's money, Giulia was able to buy a car she still uses today.", "She really did buy the car, so it takes the passato prossimo."],
+    ["Gli studenti ___ usare il telefono solo se l'insegnante era d'accordo.", "potere", 1, "hanno potuto", "potevano", "The students could only use their phones if the teacher agreed.", "This was a standing rule, not one occasion, so it takes the imperfetto."],
+    ["Mentre eri in riunione, il direttore ___ tre telefonate urgenti.", "ricevere", 0, "ha ricevuto", "riceveva", "While you were in the meeting, the director received three urgent phone calls.", "Despite 'mentre', this is a counted set of finished events, so it takes the passato prossimo."],
+    ["All'epoca non c'erano email e noi ___ una lettera dalla zia ogni settimana.", "ricevere", 1, "abbiamo ricevuto", "ricevevamo", "Back then there was no email and we used to get a letter from our aunt every week.", "The regular ongoing pattern in a past era requires the imperfetto."],
+    ["Per i suoi cinquant'anni Sofia ___ quindici mazzi di fiori.", "ricevere", 0, "ha ricevuto", "riceveva", "For her fiftieth birthday Sofia received fifteen bouquets of flowers.", "A counted total on a specific occasion requires the passato prossimo."],
+    ["Negli anni Novanta quel notaio ___ i clienti soltanto su appuntamento, e non faceva eccezioni.", "ricevere", 1, "ha ricevuto", "riceveva", "In the nineties that notary used to see clients by appointment only, and made no exceptions.", "The habitual professional practice over a period takes the imperfetto."],
+    ["Tu ___ il pacco che ho spedito lunedì scorso?", "ricevere", 0, "hai ricevuto", "ricevevi", "Have you received the parcel I sent last Monday?", "Asking whether a single delivery has been completed uses the passato prossimo."],
+    ["Mentre l'ambasciatore ___ gli ospiti in sala, fuori è scoppiato un temporale.", "ricevere", 1, "ha ricevuto", "riceveva", "While the ambassador was welcoming guests in the hall, a storm broke out outside.", "An ongoing action interrupted by a sudden weather event requires the imperfetto."],
+    ["Stanotte io ___ un rumore fortissimo venire dal tetto e mi sono svegliato.", "sentire", 0, "ho sentito", "sentivo", "Last night I heard a very loud noise coming from the roof and woke up.", "A sudden, single perception that triggered another action takes the passato prossimo."],
+    ["Mia nonna non ___ bene, e dovevamo ripeterle tutto.", "sentire", 1, "ha sentito", "sentiva", "My grandmother was hard of hearing, and we had to repeat everything to her.", "Her poor hearing was a lasting condition, so it takes the imperfetto."],
+    ["Appena hanno aperto la finestra, tutti ___ il profumo del pane appena sfornato.", "sentire", 0, "hanno sentito", "sentivano", "As soon as they opened the window, everyone smelled the scent of freshly baked bread.", "An immediate sensory reaction at a specific moment uses the passato prossimo."],
+    ["Dalla vecchia camera noi ___ le campane ogni mattina, e non serviva la sveglia.", "sentire", 1, "abbiamo sentito", "sentivamo", "From our old bedroom we used to hear the bells every morning, and there was no need for an alarm clock.", "The repeated sensory experience tied to a past home takes the imperfetto."],
+    ["Voi ___ l'ultima intervista del regista ieri sera alla radio?", "sentire", 0, "avete sentito", "sentivate", "Did you hear the director's latest interview on the radio last night?", "Asking about a specific completed broadcast yesterday evening requires the passato prossimo."],
+    ["Non ___ le dita dal freddo, così mi sono rimesso i guanti.", "sentire", 1, "ho sentito", "sentivo", "I couldn't feel my fingers from the cold, so I put my gloves back on.", "The numbness was the ongoing state that made him act, so it takes the imperfetto."],
+    ["L'estate scorsa mio fratello ___ a Londra per due mesi a studiare inglese.", "stare", 0, "è stato", "stava", "Last summer my brother stayed in London for two months to study English.", "A stay with a fixed, completed duration requires the passato prossimo."],
+    ["Quando sono entrato in cucina, mia nonna ___ seduta vicino alla finestra.", "stare", 1, "è stata", "stava", "When I walked into the kitchen, my grandmother was sitting near the window.", "Describing someone's ongoing posture or position at a given moment uses the imperfetto."],
+    ["Ieri mattina i bambini ___ zitti per tutta la durata dello spettacolo.", "stare", 0, "sono stati", "stavano", "Yesterday morning the children stayed quiet for the entire duration of the show.", "Behaviour maintained across a bounded, completed event takes the passato prossimo."],
+    ["Quando l'ho chiamata, Luisa ___ molto meglio e voleva già uscire.", "stare", 1, "è stata", "stava", "When I rang her, Luisa was feeling much better and already wanted to go out.", "It describes how she was at the moment of the call, so it takes the imperfetto."],
+    ["Prima di guarire completamente, il nonno ___ a letto dieci giorni.", "stare", 0, "è stato", "stava", "Before recovering completely, Grandad stayed in bed for ten days.", "A specific number of days bounded by recovery requires the passato prossimo."],
+    ["Mentre gli ospiti ___ in giardino a chiacchierare, noi preparavamo il caffè.", "stare", 1, "sono stati", "stavano", "While the guests were in the garden chatting, we were making coffee.", "Two simultaneous ongoing background states require the imperfetto."],
+    ["Stamattina sotto il divano io ___ le chiavi che cercavo da giorni.", "trovare", 0, "ho trovato", "trovavo", "This morning under the sofa I found the keys I'd been looking for for days.", "A single moment of discovery requires the passato prossimo."],
+    ["Ogni volta che tornavo a casa tardi, ___ la cena pronta sul tavolo.", "trovare", 1, "ho trovato", "trovavo", "Every time I came home late, I found dinner ready on the table.", "The repeated habitual occurrence in the past requires the imperfetto."],
+    ["Dopo mesi di colloqui, il mese scorso Chiara ___ lavoro in uno studio legale.", "trovare", 0, "ha trovato", "trovava", "After months of interviews, last month Chiara found a job at a law firm.", "A single milestone achieved at a specific time takes the passato prossimo."],
+    ["Due turisti giravano in tondo perché non ___ la stazione.", "trovare", 1, "hanno trovato", "trovavano", "Two tourists were going round in circles because they couldn't find the station.", "The search was still going on, with no result yet, so it takes the imperfetto."],
+    ["Quanti funghi ___ voi stamattina nel bosco?", "trovare", 0, "avete trovato", "trovavate", "How many mushrooms did you find in the woods this morning?", "Asking for the final count from a completed outing requires the passato prossimo."],
+    ["In quel negozio non compravo niente perché non ___ la mia taglia.", "trovare", 1, "ho trovato", "trovavo", "I never bought anything in that shop because I could never find my size.", "A recurring obstacle explaining a past habit requires the imperfetto."],
+    ["La settimana scorsa i miei genitori ___ la vecchia casa al mare.", "vendere", 0, "hanno venduto", "vendevano", "Last week my parents sold the old house by the sea.", "A single, completed sale at a specific point in time takes the passato prossimo."],
+    ["Negli anni Cinquanta quel negozio ___ solo bottoni, eppure era sempre pieno.", "vendere", 1, "ha venduto", "vendeva", "In the fifties that shop sold nothing but buttons, and yet it was always full.", "The regular stock described over a past era requires the imperfetto."],
+    ["Ieri mattina il fioraio ___ tutte le rose rosse in meno di due ore.", "vendere", 0, "ha venduto", "vendeva", "Yesterday morning the florist sold all the red roses in less than two hours.", "Selling out completely within a set timeframe requires the passato prossimo."],
+    ["Mentre il ragazzo ___ i biglietti all'ingresso, si è formata una lunga fila.", "vendere", 1, "ha venduto", "vendeva", "While the boy was selling tickets at the entrance, a long queue formed.", "An ongoing activity during which another event developed takes the imperfetto."],
+    ["Quante copie ___ quel romanzo nel primo mese dopo l'uscita?", "vendere", 0, "ha venduto", "vendeva", "How many copies did that novel sell in the first month after release?", "A specific sales total within a bounded timeframe takes the passato prossimo."],
+    ["Ogni sabato i contadini ___ la verdura in piazza e io aiutavo mio zio.", "vendere", 1, "hanno venduto", "vendevano", "Every Saturday the farmers used to sell their vegetables in the square and I would help my uncle.", "A weekly market routine over an open period requires the imperfetto."],
+    ["Ieri sera mia sorella ___ a trovarmi con una torta fatta in casa.", "venire", 0, "è venuta", "veniva", "Last night my sister came to visit me with a homemade cake.", "A single completed visit on a specific evening requires the passato prossimo."],
+    ["I miei cugini ___ da noi ogni Natale, e dormivamo tutti in salotto.", "venire", 1, "sono venuti", "venivano", "My cousins used to come to ours every Christmas, and we all slept in the living room.", "A family tradition repeated year after year takes the imperfetto."],
+    ["Quante volte ___ il tecnico a controllare la caldaia quest'inverno?", "venire", 0, "è venuto", "veniva", "How many times has the engineer come to check the boiler this winter?", "Counting specific completed visits takes the passato prossimo."],
+    ["Mentre Giulia ___ verso di me sul marciapiede, ha inciampato.", "venire", 1, "è venuta", "veniva", "While Giulia was walking towards me on the pavement, she tripped.", "An ongoing movement interrupted by a sudden accident requires the imperfetto."],
+    ["Alla festa di Marco non ___ nessuno dei suoi ex compagni, e lui si è offeso.", "venire", 0, "è venuto", "veniva", "None of Marco's former classmates came to his party, and he was offended.", "Attendance at a specific completed event takes the passato prossimo."],
+    ["Mio zio litigava con tutti, così di solito non ___ alle feste di famiglia.", "venire", 1, "è venuto", "veniva", "My uncle argued with everyone, so he usually didn't come to family parties.", "Staying away was his usual behaviour, not one occasion, so it takes the imperfetto."],
+    ["Tommaso ___ assaggiare il peperoncino e subito dopo ha bevuto un litro d'acqua.", "volere", 0, "ha voluto", "voleva", "Tommaso insisted on tasting the chilli and straight afterwards drank a litre of water.", "He didn't just feel like it, he actually did it, so it takes the passato prossimo."],
+    ["Da bambina io ___ fare l'astronauta, e non parlavo d'altro.", "volere", 1, "ho voluto", "volevo", "As a child I wanted to be an astronaut, and I talked about nothing else.", "The imperfetto describes an ongoing childhood desire."],
+    ["Ieri il nonno ___ riparare il tetto da solo, e ci ha messo nove ore.", "volere", 0, "ha voluto", "voleva", "Yesterday Grandad insisted on repairing the roof on his own, and it took him nine hours.", "He didn't just feel like it, he actually did it, so it takes the passato prossimo."],
+    ["Scusi, ___ solo sapere a che ora chiudete.", "volere", 1, "ho voluto", "volevo", "Excuse me, I just wanted to know what time you close.", "This polite way of asking for something uses the imperfetto."],
+    ["Stamattina i bambini ___ fare il bagno nell'acqua gelata, e adesso hanno la febbre.", "volere", 0, "hanno voluto", "volevano", "This morning the children insisted on swimming in the freezing water, and now they have a temperature.", "They really did go in, as the result shows, so it takes the passato prossimo."],
+    ["Noi ___ prenotare quel ristorante, ma era già al completo.", "volere", 1, "abbiamo voluto", "volevamo", "We wanted to book that restaurant, but it was already full.", "It was a wish that led to nothing, not something they did, so it takes the imperfetto."]
+];
+function wpPool() {
+    var names = swVerbs().map(function(v) { return v.verb.toLowerCase(); });
+    return WP_ROWS.filter(function(r) { return names.indexOf(r[1]) > -1; });
+}
+function wpMake() {
+    var pool = wpPool();
+    if (!pool.length) return null;
+    var r = swAny(pool), answer = r[3 + r[2]], full = r[0].replace('___', answer);
+    return { verb: r[1], prompt: r[0], full: full, spoken: full, toEn: false, en: r[5], options: swShuffle([r[3], r[4]]), answer: answer, ask: 'Which past?', key: r[0],
+        reveal: r[5] + '<br><small>' + r[6] + '</small>' + pinSayRow('swQ.full') };
+}
+function wpEnglish() { swQ.showEn = true; pinDraw(); }
+function wpStartHtml() {
+    var spots = swWeakKeys();
+    return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        swPill('wpHide', 'Swipe for answers') +
+        '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+        '<p><small>Passato prossimo or imperfetto. Uses the verbs ticked in Options.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+        (spots.length ? pinBtn('Practise weak spots (' + spots.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + spots.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+
+/* ===== Stress ear (plays on the Switch screens) ===== */
+// only regular -are verbs differ by stress alone (parlo / parlò); the app's list has few, so some are used only here
+var EA_DECK = ['Parlare', 'Cantare', 'Lavorare', 'Comprare', 'Abitare', 'Trovare'];
+var EA_EXTRA = [['Guardare', 'to look / watch'], ['Tornare', 'to come back'], ['Portare', 'to carry / bring'], ['Pensare', 'to think'], ['Chiamare', 'to call'], ['Ascoltare', 'to listen'],
+    ['Aspettare', 'to wait'], ['Arrivare', 'to arrive'], ['Cercare', 'to look for'], ['Mangiare', 'to eat'], ['Giocare', 'to play'], ['Ballare', 'to dance'], ['Camminare', 'to walk'], ['Telefonare', 'to phone'], ['Entrare', 'to go in']];
+function eaList() {
+    var list = swVerbs().filter(function(v) { return EA_DECK.indexOf(v.verb) > -1; });
+    if (gridAll() || (pinEl('verb-isolate-selector').value === 'all' && swVerbs().length === masterVerbDictionary.length)) list = list.concat(EA_EXTRA.map(function(x) { return { verb: x[0], meaning: x[1] }; }));
+    return list;
+}
+function eaMake() {
+    var list = eaList();
+    if (!list.length) return null;
+    var v = swAny(list), root = v.verb.toLowerCase().slice(0, -3);
+    var pair = [root + 'o · io, present', root + 'ò · lui/lei, remote past'], order = swShuffle(pair), heard = order.map(function(o) { return o.split(' · ')[0]; });
+    var q = { v: v, verb: v.verb, options: pair, toEn: false, key: root + 'o / ' + root + 'ò' };
+    if (swOpt('eaStyle', 'pair') === 'one') {
+        var i = Math.random() < 0.5 ? 0 : 1;
+        q.prompt = '🔊 Listen'; q.say = q.spoken = pair[i].split(' · ')[0]; q.answer = pair[i]; q.ask = 'Which did you hear?';
+    } else {
+        q.prompt = '🔊 1, then 2'; q.say = q.spoken = heard.join('. '); q.heard = heard; q.answer = order[0]; q.ask = 'Tap the words in the order you heard them';
+    }
+    return q;
+}
+// with two words, the first tap marks number 1 (tap it again to take it back) and the second tap answers
+var swTapOne = swTap;
+swTap = function(i) {
+    if (swKind !== 'ea' || swPick !== null || !swQ.heard) return swTapOne(i);
+    if (swQ.first === undefined) { swQ.first = i; pinDraw(); }
+    else if (swQ.first === i) { delete swQ.first; pinDraw(); }
+    else { var first = swQ.first; delete swQ.first; swTapOne(first); }
+};
+function eaDecorate(body) {
+    var done = swPick !== null, card = body.querySelector('.pin-card'), old = card.querySelector('.pin-say');
+    var row = function(label, what) { return '<div class="pin-say">' + pinBtn(label + ' 🔊', 'pinSay(' + what + ')') + pinBtn(label + ' slow 🐢', 'pinSay(' + what + ',true)') + '</div>'; };
+    if (old) old.outerHTML = row('1', 'swQ.heard[0]') + row('2', 'swQ.heard[1]') + row('Both', 'swQ.say');
+    var right = done && !swBlanked && swQ.options[swPick] === swQ.answer;
+    [0, 1].forEach(function(i) {
+        var b = body.querySelector('[onclick="swTap(' + i + ')"]'); if (!b) return;
+        var n = done ? (swQ.options[i] === swQ.answer ? 1 : 2) : swQ.first === i ? 1 : 0;
+        b.innerHTML = (n ? '<strong>' + n + '. </strong>' : '') + swQ.options[i];
+        if (done) { b.classList.remove('sw-ok', 'sw-no'); b.classList.add(right ? 'sw-ok' : 'sw-no'); }
+    });
+    colourAccents(body, true);
+    if (done) body.querySelectorAll('small').forEach(function(x) { if (/the ✓ answer|^Correct\./.test(x.textContent)) x.textContent = (swQ.options[swPick] === swQ.answer ? 'Correct.' : 'Not quite.') + ' The numbers show the order you heard. Tap a word to hear it.'; });
+}
+function eaStartHtml() {
+    var spots = swWeakKeys();
+    return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        '<h3>Style</h3>' + swSeg('eaStyle', [['pair', 'Two words, in order'], ['one', 'One word']], 'pair') + swPill('eaHide', 'Swipe for answers') +
+        '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
+        '<p><small>Regular -are verbs: io present against lui/lei remote past. Uses the verbs ticked in Options. With all verbs ticked, it adds other everyday ones.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
+        (spots.length ? pinBtn('Practise weak spots (' + spots.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + spots.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+}
+
+/* ===== Fill the grid ===== */
+var GR_NAMES = { pres: 'Pres', impf: 'Imperf', pret: 'Remoto', pp: 'Perf', fut: 'Futuro', cond: 'Cond' };
+var grQ = null, grDone = {}, grAsked = 0, grRight = 0, grWeakOnly = false, grFixed = null, grListOpen = false;
+function grData() { return swData.grid || (swData.grid = {}); }
+function grBoxes() { var o = []; swTenses().forEach(function(t) { swPersons().forEach(function(p) { o.push(t + '|' + p); }); }); return o; }
+function grWeakKeys() { var d = grData(); return grBoxes().filter(function(k) { return d[k] && d[k].miss > 0 && d[k].run < 5; }); }
+function grForm(v, k) { var a = k.split('|'); return swForm(v, a[0], a[1]); }
+function grStart(weak) {
+    var verbs = swVerbs();
+    if (!verbs.length || !grBoxes().length) { pinMsg = 'Nothing to drill. Tick more verbs, tenses or pronouns in Options.'; pinDraw(); return; }
+    grWeakOnly = weak; grDone = {}; grAsked = 0; grRight = 0; grQ = null; grListOpen = false;
+    var name = swOpt('grVerb', 'any');
+    grFixed = !weak && !swOpt('grHard', false) ? verbs.filter(function(v) { return v.verb === name; })[0] || swAny(verbs) : null;
+    grNext();
+}
+function grNext() {
+    var all = grBoxes(), weak = grWeakKeys();
+    var pool = grWeakOnly ? weak : all.filter(function(k) { return !grDone[k]; });
+    if (!pool.length) { grFinish(!grWeakOnly); return; }
+    var mode = swOpt('grMode', 'read'); if (mode === 'mixed') mode = swAny(['read', 'listen']);
+    var v, f, i;
+    // not the same form twice running, unless it is the only one left
+    for (i = 0; i < 100; i++) { v = grFixed || swAny(swVerbs()); f = grForm(v, swAny(pool)); if (!grQ || f !== grQ.form) break; }
+    grQ = { v: v, form: f, mode: mode, need: all.filter(function(k) { return grForm(v, k) === f; }), tapped: null, snap: null };
+    grAsked++; pinScreen = 'gr'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
+    if (mode === 'listen' || autoSpeakInfinitiveSetting) pinSay(f);
+}
+// one tap answers; a form that fits two boxes (sono) is right in either, and fills both
+function grTap(k) {
+    if (grQ.tapped) { pinSay(grForm(grQ.v, k)); return; }
+    var d = grData(), ok = grQ.need.indexOf(k) > -1;
+    grQ.snap = { done: JSON.stringify(grDone), data: JSON.stringify(d), right: grRight };
+    grQ.tapped = k;
+    grQ.need.forEach(function(n) {
+        var r = d[n];
+        if (ok) { grDone[n] = true; if (r && !playMode) r.run++; }
+        else { delete grDone[n]; if (!playMode) { r = r || (d[n] = { miss: 0, run: 0 }); r.miss++; r.run = 0; } }
+    });
+    if (ok) grRight++;
+    if (!playMode) saveState(); pinDraw(); pinSay(grQ.form);
+}
+function grUndo() {
+    if (!grQ.tapped) return;
+    grDone = JSON.parse(grQ.snap.done); grRight = grQ.snap.right;
+    if (!playMode) { swData.grid = JSON.parse(grQ.snap.data); saveState(); }
+    grQ.tapped = null; pinDraw();
+}
+function grFinish(full) {
+    var done = grAsked - (pinScreen === 'gr' && !grQ.tapped ? 1 : 0);
+    pinMsg = (full ? 'Grid filled! ' : '') + (done > 0 ? grRight + ' of ' + done + ' questions correct.' : '');
+    pinScreen = full ? 'gr-full' : 'gr-start'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
+}
+function grVerbList() { return ['any'].concat(swVerbs().map(function(v) { return v.verb; })); }
+function grToggleList() { grListOpen = !grListOpen; pinDraw(); }
+function grChoose(i) { grListOpen = false; pinSet('grVerb', grVerbList()[i]); }
+function grPicker() {
+    var list = grVerbList(), name = swOpt('grVerb', 'any'), label = function(v) { return v === 'any' ? 'Surprise me' : v; };
+    if (list.indexOf(name) < 0) name = 'any';
+    return pinBtn('Verb: ' + label(name) + (grListOpen ? ' ▴' : ' ▾'), 'grToggleList()', 'pin-wide') +
+        (grListOpen ? '<div class="gr-list">' + list.map(function(v, i) { return pinBtn(label(v), 'grChoose(' + i + ')', v === name ? 'on' : ''); }).join('') + '</div>' : '');
+}
+function grTable(cell, ts) {
+    ts = ts || swTenses();
+    // light the titles of the right box, and of the one tapped
+    var lit = pinScreen === 'gr' && grQ.tapped ? grQ.need.concat(grQ.tapped) : [];
+    var head = function(i, val, label) { var on = lit.some(function(k) { return k.split('|')[i] === val; }); return '<small class="' + (on ? 'hl' : '') + '">' + label + '</small>'; };
+    return '<div class="gr-grid" style="grid-template-columns:3.9rem repeat(' + ts.length + ',minmax(0,1fr))"><span></span>' +
+        ts.map(function(t) { return head(0, t, GR_NAMES[t]); }).join('') +
+        swPersons().map(function(p) { return head(1, p, swName(p)) + ts.map(function(t) { return cell(t + '|' + p); }).join(''); }).join('') + '</div>';
+}
+function grHtml() {
+    if (pinScreen === 'gr-full') return '<div class="pin-card"><strong>' + pinMsg + '</strong>' + (grFixed ? '<br>' + grFixed.verb + ': ' + grFixed.meaning + '<br><small>Tap a form to hear it.</small>' : '') + '</div>' +
+        (function() {
+            var cell = function(k) { return grFixed ? pinBtn(grForm(grFixed, k), "pinSay(grForm(grFixed,'" + k + "'))", 'sw-ok') : pinBtn('✓', '', 'sw-ok'); };
+            var ts = swTenses();
+            return grTable(cell, ts.slice(0, 3)) + (ts.length > 3 ? grTable(cell, ts.slice(3)) : '');
+        })() +
+        pinBtn('Done', "pinShow('gr-start')", 'pin-main');
+    if (pinScreen === 'gr-start') {
+        var hard = swOpt('grHard', false), weak = grWeakKeys();
+        return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+            '<h3>Round</h3>' + swSeg('grMode', [['read', 'Reading'], ['listen', 'Listening'], ['mixed', 'Mixed']], 'read') +
+            '<h3>Level</h3><div class="pin-row">' + pinBtn('Standard', "pinSet('grHard',false)", hard ? '' : 'on') + pinBtn('Challenge', "pinSet('grHard',true)", hard ? 'on' : '') + '</div><p><small>' +
+            (hard ? 'The verb changes each time, and filled squares are hidden.' : 'One verb, and your squares stay lit.') + '</small></p>' + (hard ? '' : grPicker()) +
+            '<p><small>Uses the verbs, tenses and pronouns ticked in Options.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+            pinBtn('Start ▶', 'grStart(false)', 'pin-main') +
+            (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'grStart(true)', 'pin-wide') + '<p><small>' +
+                weak.map(function(k) { var a = k.split('|'); return tenseNamesFullMap[a[0]] + ', ' + swName(a[1]) + ' (' + grData()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
+    }
+    var boxes = grBoxes(), got = boxes.filter(function(k) { return grDone[k]; }).length, done = !!grQ.tapped, ok = done && grQ.need.indexOf(grQ.tapped) > -1;
+    var listening = grQ.mode === 'listen' && !done;
+    return '<div class="pin-row"><small>' + (grWeakOnly ? 'Weak spots: ' + grWeakKeys().length + ' left' : got + ' of ' + boxes.length + ' filled') + '</small><small style="text-align:right">' + grRight + ' correct</small></div>' +
+        '<div class="pin-card"><div class="pin-big">' + (listening ? '🔊 Listen' : grQ.form) + '</div><div style="color:var(--accent)">' + grQ.v.verb + (done ? '' : ', tap its square') + '</div>' + pinSayRow('grQ.form') + '</div>' +
+        grTable(function(k) {
+            var need = grQ.need.indexOf(k) > -1, lit = grFixed && grDone[k], c = lit ? 'gr-lit' : '', text = lit ? '✓' : '';
+            if (done && need) { c = 'sw-ok'; text = '✓'; }
+            else if (done && k === grQ.tapped) { c = 'sw-no'; text = '✖'; }
+            return pinBtn(text, "grTap('" + k + "')", c);
+        }) +
+        (done ? '<p><small>' + (ok ? 'Correct.' : 'Not quite: the green square is the right one. The red square is <strong>' + grForm(grQ.v, grQ.tapped) + '</strong>.') + ' Tap a square to hear its form.</small></p>' +
+            '<div class="pin-row">' + pinBtn('← Undo', 'grUndo()') + pinBtn('Next', 'grNext()', 'on') + '</div>' : '') +
+        pinBtn('End round', 'grFinish(false)', 'pin-wide');
 }
 
 /* ===== Finish early ===== */
