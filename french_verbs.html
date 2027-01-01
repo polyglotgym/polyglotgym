@@ -571,6 +571,8 @@
                 <p><strong>When you're tired.</strong> Turn on 🎮 Play Mode. Nothing gets recorded — no state changes, no log entries, no known cards added. Useful for a low-stakes warm-up, or for testing yourself on tenses you haven't formally learned yet.</p>
                 <p>There are no rules (other than grammatical ones), so you could drill the whole deck in a day if you really want to!</p>
 
+                <div class="guide-subsection">Drills: Sound pairs and new controls</div>
+                <p>Sound pairs plays two forms that differ by ear: tap them in the order heard, or choose One only. Each drill has its own Use everything switch. Which past? has Show English, which does not affect your score. The white flag beside Progress finishes a round early.</p>
                 <div class="guide-subsection">Why no passé simple or subjunctive?</div>
                 <p>You may notice the <em>passé simple</em> (je parlai, je finis, je vendis) is absent. This is deliberate: in modern spoken French it's dead — you'd hear it only in novels, history writing, and very formal speech. Drilling it would train a form you should avoid producing. If you can read French literature, you'll pick it up from context; it isn't part of the productive core.</p>
                 <p>The <em>futur antérieur</em> (j'aurai parlé) and other compound tenses are likewise excluded — once you own the auxiliary and the participle, they compose themselves. The subjunctive gets its own app in this series.</p>
@@ -955,6 +957,8 @@
 
     function speakNow(utterance) {
         var synth = window.speechSynthesis;
+        var france = synth.getVoices().filter(function(v) { return v.lang.toLowerCase().replace('_', '-').indexOf('fr-fr') === 0; });
+        utterance.voice = france.find(function(v) { return v.name.toLowerCase().indexOf('google') !== -1; }) || france[0] || null;
         if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(function() { synth.speak(utterance); }, 80); }
         else { synth.speak(utterance); }
     }
@@ -1494,14 +1498,14 @@ var pinScreen = 'start', pinFilter = null, pinAsked = 0, pinMsg = '', pinSnap = 
 function pinAcc(s) { return escapeHtml(s).replace(/[àâäçéèêëîïôöùûüÿœæÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒÆ]/g, '<span class="acc">$&</span>'); }
 function pinVerbs() {
     var sel = pinEl('verb-isolate-selector'), only = sel ? sel.value : 'all';
-    return masterVerbDictionary.filter(function(v) { return only !== 'all' ? v.verb === only : verbMatchesFilter(v); });
+    return masterVerbDictionary.filter(function(v) { return allOn() ? true : only !== 'all' ? v.verb === only : verbMatchesFilter(v); });
 }
 function pinBuildPool(round, tricky) {
     var modes = round === 'mixed' ? ['read','listen'] : [round], pool = [];
     pinVerbs().forEach(function(item) {
         var all = pinForms(item), seen = {};
         all.forEach(function(x) {
-            if (!selectedIntervals[x.t] || seen[x.f]) return;
+            if (!tenseOn(x.t) || seen[x.f]) return;
             seen[x.f] = 1;
             modes.forEach(function(m) {
                 var q = pinMake(item, all, x.f, x.p, m); q.t = x.t; q.all = all;
@@ -1627,7 +1631,7 @@ function pinSeg(key, list) {
 }
 function pinPill(key, label) { var on = pinData.opts[key]; return pinBtn((on ? '✓ ' : '') + label, "pinSet('" + key + "'," + !on + ")", 'pin-pill' + (on ? ' on' : '')); }
 function pinStartHtml() {
-    var nv = pinVerbs().length, nt = TENSES.filter(function(t) { return selectedIntervals[t]; }).length;
+    var nv = pinVerbs().length, nt = TENSES.filter(tenseOn).length;
     var h = (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
         '<h3>Round</h3>' + pinSeg('round', [['read','Reading'], ['listen','Listening'], ['mixed','Mixed']]) +
         '<div class="pin-row">' + pinPill('tricky', 'Tricky only') + pinPill('strict', 'Strict é / è') + '</div>' +
@@ -1700,7 +1704,7 @@ var swQ=null, swAsked=0, swRight=0, swWeakOnly=false, swPick=null, swSnap=null, 
 function swData(){ return pinData.sw || (pinData.sw={}); }
 function swOpt(k,d){ if(pinData.opts[k]===undefined) pinData.opts[k]=d; return pinData.opts[k]; }
 function swAny(a){ return a[Math.floor(Math.random()*a.length)]; }
-function swTenses(){ return TENSES.filter(function(t){ return selectedIntervals[t]; }); }
+function swTenses(){ return TENSES.filter(tenseOn); }
 function swComp(v,t){ return v.auxiliary==='être' && (t==='pc'||t==='pqp'); }
 // form of one verb; end = participle ending for être verbs
 function swForm(v,t,p,end){
@@ -1897,7 +1901,7 @@ var avQ=null, avAux=null, avEndPick=null, avAsked=0, avRight=0, avWeakOnly=false
 function avData(){ return pinData.av||(pinData.av={}); }
 function avWeakKeys(){ var d=avData(); return Object.keys(d).filter(function(k){ return d[k].miss>0&&d[k].run<5; }); }
 function avDict(name){ return masterVerbDictionary.filter(function(v){ return v.verb.toLowerCase()===name; })[0]; }
-function avTenses(){ return ['pc','pqp'].filter(function(t){ return selectedIntervals[t]; }); }
+function avTenses(){ return ['pc','pqp'].filter(tenseOn); }
 function avEndings(p){
     var base=p==='dû'?'du':p, list=[p, base+'e', /[sx]$/.test(p)?p:base+'s', base+(/s$/.test(p)?'es':'es')];
     return list.filter(function(x,i){ return list.indexOf(x)===i; });
@@ -2171,6 +2175,7 @@ function wpMake(){
     return {kind:'past', v:{verb:r[2]}, row:r, right:r[3], options:weightedOrder([r[3]].concat(r[4])), say:full, key:'Past: '+r[2]+' #'+r[0]};
 }
 function swHtml(){
+    if(/^ea/.test(pinScreen)) return eaHtml();
     if(/^mn/.test(pinScreen)) return mnHtml();
     if(/^qf/.test(pinScreen)) return qfHtml();
     if(/^av/.test(pinScreen)) return avHtml();
@@ -2180,6 +2185,7 @@ function swHtml(){
         pinBtn('🔁 Switch<br><small>Change a form, or answer a question</small>',"pinShow('sw-start')",'pin-wide')+
         pinBtn('🔲 Grid<br><small>Which boxes does this form fit?</small>',"pinShow('gr-start')",'pin-wide')+
         pinBtn('⚖️ Avoir or être?<br><small>Pick the helper, then the ending</small>',"pinShow('av-start')",'pin-wide')+
+        pinBtn('👂 Sound pairs<br><small>Which did you hear, and in what order?</small>',"pinShow('ea-start')",'pin-wide')+
         pinBtn('💬 Meaning<br><small>Match French and English</small>',"pinShow('mn-start')",'pin-wide')+
         pinBtn('⚡ Quick forms<br><small>Participles and future stems</small>','qfOpen(false)','pin-wide')+
         pinBtn('🪤 Spelling traps<br><small>Pick the right spelling</small>','qfOpen(true)','pin-wide')+
@@ -2202,7 +2208,7 @@ function swHtml(){
         (done?'<p><small>'+(swQ.options[swPick]===swQ.answer?'Correct.':'Not quite: the ✓ answer is the right one.')+' Tap any answer to hear it.</small></p>'+(swOpt('swHide',false)&&swQ.options[swPick]===swQ.answer?(swBlanked?'<p><small>Added to weak spots.</small></p>':pinBtn('I blanked: add to weak spots','swBlank()','pin-wide')):'')+'<div class="pin-row">'+pinBtn('← Undo','swUndo()')+pinBtn(len&&swAsked>=len?'Finish':'Next','swNext()','pin-main')+'</div>':'')+
         pinBtn('End round','swFinish()','pin-wide');
 }
-function pinDraw() { pinEl('pin-body').innerHTML = /^(menu|sw|gr|av|qf|mn)/.test(pinScreen) ? swHtml() : pinScreen === 'start' ? pinBtn('← All drills', "pinShow('menu')") + pinStartHtml() : pinScreen === 'weak' ? pinWeakHtml() : pinDrillHtml(); if (pinScreen !== 'menu' && !/start$/.test(pinScreen)) colourAccents(pinEl('pin-body'), true); }
+function pinDraw() { pinEl('pin-body').innerHTML = /^(menu|sw|gr|av|qf|mn|ea)/.test(pinScreen) ? swHtml() : pinScreen === 'start' ? pinBtn('← All drills', "pinShow('menu')") + pinStartHtml() : pinScreen === 'weak' ? pinWeakHtml() : pinDrillHtml(); if (pinScreen !== 'menu' && !/start$/.test(pinScreen)) colourAccents(pinEl('pin-body'), true); }
 function pinOpen() { if (!(history.state && history.state.drill)) history.pushState({ drill: 1 }, ''); document.getElementById('user-input').blur(); pinEl('pin-screen').style.display = 'block'; pinScreen = 'menu'; pinMsg = ''; pinDraw(); pinEl('pin-screen').scrollTop = 0; }
 function pinClose(fromBack) { pinEl('pin-screen').style.display = 'none'; if (window.speechSynthesis) window.speechSynthesis.cancel(); if (fromBack !== true && history.state && history.state.drill) history.back(); }
 window.addEventListener('popstate', function () { if (pinEl('pin-screen').style.display === 'block') pinClose(true); });
@@ -2214,6 +2220,7 @@ var pinX = 0, pinY = 0;
 function pinSwipe(dx, dy) {
     if (Math.abs(dx) <= 70 || Math.abs(dx) <= Math.abs(dy)) return;
     if (pinScreen === 'menu' || pinScreen === 'gr-full') return;
+    if (/^ea/.test(pinScreen)) { if (dx > 0) { if (pinScreen === 'ea-start') eaStart(false); else if (eaQ.pick !== null) eaNext(); } else if (pinScreen === 'ea') eaUndo(); return; }
     if (/^mn/.test(pinScreen)) { if (dx > 0) { if (pinScreen === 'mn-start') mnStart(false); else if (mnPick !== null) mnNext(); else if (swOpt('mnHide', false) && !mnShown) revealAns('mnHide'); } else if (pinScreen === 'mn') mnUndo(); return; }
     if (/^qf/.test(pinScreen)) { if (dx > 0) { if (pinScreen === 'qf-start') qfStart(false); else if (qfPick !== null) qfNext(); else if (swOpt('qfHide', false) && !qfShown) revealAns('qfHide'); } else if (pinScreen === 'qf') qfUndo(); return; }
     if (/^av/.test(pinScreen)) { if (dx > 0) { if (pinScreen === 'av-start') avStart(false); else if (avEndPick !== null) avNext(); else if (swOpt('avHide', false) && !avShown) revealAns('avHide'); } else if (pinScreen === 'av') avUndo(); return; }
@@ -2222,6 +2229,115 @@ function pinSwipe(dx, dy) {
     if (pinScreen === 'weak') { if (dx < 0) pinShow('start'); return; }
     if (dx > 0) pinGo();
     else if (pinScreen === 'drill') { if (pinDone) pinUndo(); else { pinSel = {}; pinDraw(); } }
+}
+/* ===== Use everything, titles, English hint ===== */
+function drillKind() { var m = /^(sw|gr|av|mn|qf|ea)/.exec(pinScreen); return !m ? 'pin' : m[1] !== 'qf' ? m[1] : qfPast ? 'wp' : qfSpell ? 'sp' : 'qf'; }
+function allOn() { return pinEl('pin-screen') && pinEl('pin-screen').style.display === 'block' && pinScreen !== 'menu' && !!pinData.opts[drillKind() + 'All']; }
+function tenseOn(t) { return allOn() || selectedIntervals[t]; }
+var DRILL_TITLES = { pin: 'Pin the pronoun', sw: 'Switch', gr: 'Grid', av: 'Avoir or être?', ea: 'Sound pairs', mn: 'Meaning', qf: 'Quick forms', sp: 'Spelling traps', wp: 'Which past?' };
+var pinDrawBase = pinDraw;
+pinDraw = function() {
+    pinDrawBase(); var body = pinEl('pin-body'), k = drillKind();
+    if (pinScreen === 'start' || /-start$/.test(pinScreen)) {
+        var back = Array.prototype.filter.call(body.querySelectorAll('button'), function(b) { return b.textContent.indexOf('←') === 0; })[0];
+        var row = document.createElement('div');
+        row.style.cssText = 'display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px';
+        body.insertBefore(row, body.firstChild); row.appendChild(back);
+        back.textContent = '←'; back.setAttribute('aria-label', 'All drills'); back.className = '';
+        back.style.cssText = 'width:auto;justify-self:start;font-size:1.7rem;line-height:1;padding:4px 16px';
+        row.insertAdjacentHTML('beforeend', '<strong style="text-align:center;font-size:1.15rem">' + DRILL_TITLES[k] + '</strong>');
+        row.insertAdjacentHTML('afterend', '<div class="pin-row">' + pinBtn((pinData.opts[k + 'All'] ? '✓ ' : '') + 'Use everything', "pinSet('" + k + "All'," + !pinData.opts[k + 'All'] + ')', pinData.opts[k + 'All'] ? 'on' : '') + '</div>');
+        if (pinData.opts[k + 'All']) {
+            var walk = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), n;
+            while ((n = walk.nextNode())) n.nodeValue = n.nodeValue.replace(/(Uses|Using) [^.]*ticked in Options/, 'Uses everything, ignoring your ticks in Options').replace('From Options: ', 'Everything: ');
+        }
+    }
+    if (pinScreen === 'qf' && qfQ.kind === 'past' && qfPick === null && !qfBlanked) {
+        body.querySelector('.pin-card').insertAdjacentHTML('beforeend', qfQ.hint ? '<div><small>' + qfQ.row[5] + '</small></div>' : '<div>' + pinBtn('Show English', 'qfQ.hint=true;pinDraw()') + '</div>');
+    }
+};
+/* ===== Sound pairs ===== */
+var eaQ = null, eaAsked = 0, eaRight = 0, eaSeen = {}, eaWeakOnly = false;
+function eaStore() { return pinData.ear || (pinData.ear = {}); }
+function eaWeak() { return Object.keys(eaStore()).filter(function(k) { var r = eaStore()[k]; return r.miss > 0 && r.run < 5; }); }
+function eaPool() {
+    var out = [];
+    pinVerbs().forEach(function(v) {
+        var say = function(t, p) { return withPronoun(p, swForm(v, t, p, swEnd(p, speakerGender === 'feminine' ? 'e' : ''))); };
+        var add = function(t1, p1, n1, t2, p2, n2) {
+            if (!tenseOn(t1) || !tenseOn(t2)) return;
+            var a = say(t1, p1), b = say(t2, p2);
+            out.push({ words: [a, b], labels: [a + ' · ' + n1, b + ' · ' + n2], key: a + ' / ' + b });
+        };
+        if (/er$/i.test(v.verb)) add('pres', 'je', 'present', 'pc', 'je', 'passé composé');
+        add('pres', 'nous', 'present', 'impf', 'nous', 'imperfect');
+        add('fut', 'nous', 'future', 'cond', 'nous', 'conditional');
+        // il / ils only where the ear can tell (not parle/parlent, voit/voient)
+        if (!/er$/i.test(v.verb) || v.verb === 'Aller') {
+            var one = swForm(v, 'pres', 'il', ''), many = swForm(v, 'pres', 'ils', '');
+            if (one.replace(/[tde]$/, '') !== many.replace(/ent$/, '')) add('pres', 'il', 'one person', 'pres', 'ils', 'several');
+        }
+    });
+    return out;
+}
+function eaStart(weak) { eaWeakOnly = weak; eaAsked = 0; eaRight = 0; eaSeen = {}; eaNext(); }
+function eaFinish() { var n = eaAsked - (pinScreen === 'ea' && eaQ.pick === null ? 1 : 0); pinMsg = n > 0 ? 'Round over: ' + eaRight + ' of ' + n + ' correct.' : ''; pinScreen = 'ea-start'; pinDraw(); }
+function eaNext() {
+    var len = pinLength();
+    if ((len && eaAsked >= len) || (eaWeakOnly && !eaWeak().length)) return eaFinish();
+    pinScreen = 'ea';
+    var pool = eaPool(), weak = eaWeak();
+    if (eaWeakOnly) pool = pool.filter(function(q) { return weak.indexOf(q.key) > -1; });
+    if (!pool.length) { pinMsg = 'Nothing to drill. Tick more verbs or tenses in Options, or choose Use everything.'; pinScreen = 'ea-start'; pinDraw(); return; }
+    var fresh = pool.filter(function(q) { return !eaSeen[q.key]; });
+    if (!fresh.length) { eaSeen = {}; fresh = pool; }
+    var q = swAny(fresh); eaSeen[q.key] = 1;
+    q.one = pinData.opts.eaStyle === 'one'; q.pick = null; q.first = null;
+    q.order = Math.random() < 0.5 ? [0, 1] : [1, 0];
+    q.say = q.one ? q.words[q.order[0]] : q.words[q.order[0]] + '. ' + q.words[q.order[1]];
+    eaQ = q; eaAsked++; pinDraw(); pinEl('pin-screen').scrollTop = 0; pinSay(q.say);
+}
+function eaTap(i) {
+    var q = eaQ;
+    if (q.pick !== null) return pinSay(q.words[i]);
+    if (!q.one && q.first === null) { q.first = i; return pinDraw(); }
+    if (!q.one && q.first === i) { q.first = null; return pinDraw(); }
+    q.pick = q.one ? i : q.first;
+    var ok = q.pick === q.order[0], r = eaStore()[q.key];
+    q.before = r ? { miss: r.miss, run: r.run } : null; q.ok = ok;
+    if (ok) eaRight++;
+    if (!playMode && (r || !ok)) { r = r || (eaStore()[q.key] = { miss: 0, run: 0 }); if (ok) r.run++; else { r.miss++; r.run = 0; } saveState(); }
+    pinDraw();
+}
+function eaUndo() {
+    var q = eaQ; if (q.pick === null) { q.first = null; return pinDraw(); }
+    if (!playMode) { if (q.before) eaStore()[q.key] = q.before; else delete eaStore()[q.key]; saveState(); }
+    if (q.ok) eaRight--;
+    q.pick = null; q.first = null; pinDraw();
+}
+function eaHtml() {
+    var msg = pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '';
+    if (pinScreen === 'ea-start') {
+        var weak = eaWeak();
+        if (!pinData.opts.eaStyle) pinData.opts.eaStyle = 'pair';
+        return pinBtn('← All drills', "pinShow('menu')") + msg + '<h3>Style</h3>' + pinSeg('eaStyle', [['pair', 'Two, in order'], ['one', 'One only']]) +
+            '<h3>Length</h3>' + pinSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']]) +
+            '<p><small>Uses the verbs and tenses ticked in Options.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+            pinBtn('Start ▶', 'eaStart(false)', 'pin-main') +
+            (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'eaStart(true)', 'pin-wide') : '');
+    }
+    var q = eaQ, done = q.pick !== null, len = pinLength();
+    var play = function(label, what) { return '<div class="pin-say">' + pinBtn(label + ' 🔊', 'pinSay(' + what + ')') + pinBtn(label + ' slow 🐢', 'pinSay(' + what + ',true)') + '</div>'; };
+    return '<div class="pin-row"><small>Question ' + eaAsked + (len ? ' of ' + len : '') + '</small><small style="text-align:right">' + eaRight + ' correct</small></div>' +
+        '<div class="pin-card"><div style="color:var(--accent)">' + (q.one ? 'Which did you hear?' : 'Tap them in the order you heard them') + '</div>' +
+        (q.one ? play('Play', 'eaQ.say') : play('1', 'eaQ.words[eaQ.order[0]]') + play('2', 'eaQ.words[eaQ.order[1]]') + play('Both', 'eaQ.say')) + '</div>' +
+        q.labels.map(function(l, i) {
+            var num = q.one ? '' : done ? (q.order[0] === i ? '1. ' : '2. ') : q.first === i ? '1. ' : '';
+            var cls = !done ? '' : q.one ? (i === q.order[0] ? ' sw-ok' : i === q.pick ? ' sw-no' : '') : (q.ok ? ' sw-ok' : ' sw-no');
+            return pinBtn(num + l, 'eaTap(' + i + ')', 'pin-wide' + cls);
+        }).join('') +
+        (done ? '<p><small>' + (q.ok ? 'Correct.' : 'Not quite.') + ' Tap either to hear it.</small></p><div class="pin-row">' + pinBtn('← Undo', 'eaUndo()') + pinBtn(len && eaAsked >= len ? 'Finish' : 'Next', 'eaNext()', 'pin-main') + '</div>' : '') +
+        pinBtn('End round', 'eaFinish()', 'pin-wide');
 }
 // keys and swipes must not reach the main drill underneath
 window.addEventListener('keydown', function(e) { var s = pinEl('pin-screen'); if (s && s.style.display === 'block') e.stopImmediatePropagation(); }, true);
@@ -2951,10 +3067,11 @@ window.addEventListener('keydown', function(e) { var s = pinEl('pin-screen'); if
             trackBadge.innerText = "";
             setTimeout(speakFrenchPrompt, 300);
         }
+        setTimeout(function() { document.getElementById('verb-prompt-display').parentElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 450);
         setTimeout(function() {
             if (currentQuizDirection === 'read' && productionMethod === 'type') {
                 var inputField = document.getElementById('user-input');
-                if (inputField) { inputField.focus(); inputField.select(); }
+                if (inputField) { inputField.focus({ preventScroll: true }); inputField.select(); }
             } else {
                 var actionBtn = document.getElementById('btn-reveal-container');
                 if (actionBtn && actionBtn.style.display !== 'none') actionBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3030,9 +3147,6 @@ window.addEventListener('keydown', function(e) { var s = pinEl('pin-screen'); if
         var fullWord = computeFullWord(currentClockObj);
         var utterance = new SpeechSynthesisUtterance(fullWord);
         utterance.lang = "fr-FR"; utterance.rate = 0.8;
-        var voices = window.speechSynthesis.getVoices();
-        var googleFrench = voices.find(function(v) { return v.name.toLowerCase().includes('google') && v.lang.toLowerCase().startsWith('fr'); });
-        if (googleFrench) utterance.voice = googleFrench;
         speakNow(utterance);
     }
 
@@ -3536,6 +3650,29 @@ window.addEventListener('keydown', function(e) { var s = pinEl('pin-screen'); if
             }
         }
     }, { passive: true });
+
+    
+/* ===== Finish early ===== */
+(function(){
+  var row=document.querySelector('.score-board-progress-row'), b=document.createElement('button');
+  b.type='button'; b.className='score-board-gear-btn'; b.textContent='🏳️'; b.title='Finish early'; b.setAttribute('aria-label','Finish early');
+  b.style.cssText='left:0.75rem;right:auto;visibility:hidden'; row.appendChild(b);
+  function show(){ b.style.visibility = sessionStarted && !sessionComplete && sessionTotal>0 ? 'visible' : 'hidden'; }
+  ['updateScoreboard','generateQuestion','triggerCompletionState','initSessionDeck'].forEach(function(n){ var f=window[n]; window[n]=function(){ var r=f.apply(this,arguments); show(); return r; }; });
+  b.onclick=function(){
+    var done=activeCardIndex, all=currentSessionDeck.length;
+    triggerCompletionState();
+    document.getElementById('feedback-message').insertAdjacentHTML('beforeend','<div style="text-align:center;font-size:0.85rem">Finished early: '+done+' of '+all+' cards.</div>');
+    var k=document.createElement('button'); k.className='completion-btn'; k.textContent='▶ Keep going';
+    k.onclick=function(){
+      sessionComplete=false; sessionStarted=true;
+      document.querySelector('#feedback-container .completion-actions').remove();
+      var nx=document.getElementById('next-btn'); if(nx) nx.style.display='';
+      generateQuestion();
+    };
+    document.querySelector('#feedback-container .completion-actions').prepend(k);
+  };
+})();
 
     window.onload = function() {
         populateVerbSelector(); loadState(); initSessionDeck();
