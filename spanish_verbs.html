@@ -3546,8 +3546,8 @@ window.addEventListener('keydown', function(e) { if (pinEl('pin-screen').style.d
   var opt=document.createElement('label'); opt.className='row-label';
   opt.innerHTML='<input type="checkbox" id="chk-btn-pile">Buttons show where the card goes';
   document.getElementById('auto-pin-hint').insertAdjacentElement('afterend',opt);
-  var c=opt.firstChild; c.checked=on;
-  c.onchange=function(){ on=c.checked; try{ localStorage.setItem(KEY,on?'1':'0'); }catch(e){} label(); };
+  var c=opt.firstChild; c.checked=on; opt.classList.toggle('selected',on);
+  c.onchange=function(){ on=c.checked; opt.classList.toggle('selected',on); try{ localStorage.setItem(KEY,on?'1':'0'); }catch(e){} label(); };
 })();
 
     window.onload = function() {

@@ -461,6 +461,8 @@
                 <p>The feedback message after each answer tells you exactly what happened: <em>"↩️ Moved back to Active deck"</em>, <em>"✨ Graduated to Known"</em>, <em>"🔴 Auto-pinned (fail #3)"</em>, and so on.</p>
                 <p>With the auto-pin threshold set to 1, every "→ Pending" transition above becomes "→ Pinned", and the Pending pile stays empty.</p>
 
+                <div class="guide-subsection">My progress and answer buttons</div>
+                <p>Tap the <strong>Known</strong> counter, or <strong>📊 My progress</strong> at the top of Reviews, to see progress by tense, verb type and pronoun, strongest first. It counts the whole deck. Vós is left out if it is unticked and you have no progress on it. Turn on <strong>Buttons show where the card goes</strong> in Options and ✔ and ✖ are labelled Known, Active, Pending or Pinned.</p>
                 <div class="guide-subsection">Pinned cards in rotation</div>
                 <p>By default, pinned cards appear in Adaptive sessions just like Active and Pending cards. If you'd rather complete the main deck without the watchlist taking up session slots, turn off <strong>Pinned cards in rotation</strong> in Options. Pinned cards will then be excluded from Adaptive sessions until you re-enable the toggle.</p>
                 <p><strong>Full Sweep is unaffected</strong> — it remains literally everything, pinned or not, so the toggle never hides a card from a check-up drill. Explicit drills (Drill Pinned, Drill All Reviews, or the Pinned-tab Drill) also ignore the toggle: they always draw what you asked for.</p>
@@ -676,6 +678,7 @@
     </div>
 
     <div id="view-review" style="display: none;">
+        <button id="progress-btn" style="width:100%;min-height:44px;margin-bottom:0.6rem;background:none;border:1px solid var(--accent);color:var(--accent);border-radius:0.5rem;font-weight:bold;cursor:pointer">📊 My progress</button>
         <button id="drill-all-btn" class="drill-all-btn" onclick="drillFromLog('all')">🎯 Drill All Reviews (Pending &amp; Pinned) (0)</button>
 
         <div class="review-tabs">
@@ -3469,6 +3472,68 @@ window.addEventListener('keydown', function(e) { if (pinEl('pin-screen').style.d
   };
 })();
 
+/* ===== My progress page + answer buttons that show the pile ===== */
+(function(){
+  var names={Known:'var(--success)',Pending:'var(--warning)',Pinned:'var(--error)',Active:'var(--border)'}, tab=0;
+  var box=document.createElement('div'); box.id='stats-screen';
+  box.style.cssText='display:none;position:fixed;inset:0;z-index:2000;overflow-y:auto;background:var(--bg-color);color:var(--text-main);padding:1rem';
+  document.body.appendChild(box);
+  ['touchstart','touchend'].forEach(function(n){ box.addEventListener(n,function(e){ e.stopPropagation(); }); });
+  function tally(){
+    var out=[{},{},{}];
+    function add(i,label,pile){ var r=out[i][label]||(out[i][label]={label:label,total:0,Known:0,Pending:0,Pinned:0,Active:0}); r.total++; r[pile]++; }
+    var vos=selectedIntervals.vos!==false || Object.keys(knownCards).some(function(k){ return /\|vos$/.test(k); }) || mistakeLog.some(function(e){ return /\|vos$/.test(entryKey(e)); });
+    masterVerbDictionary.forEach(function(v){ Object.keys(tenseNamesFullMap).forEach(function(t){ subjectPronounsArray.forEach(function(pr){
+      if(pr==='vos'&&!vos) return;
+      var key=(v.verb+'|'+t+'|'+pr).toLowerCase(), e=findLogEntry(key);
+      var pile=knownCards[key]?'Known':e&&e.status==='pinned'?'Pinned':e&&e.status==='pending'?'Pending':'Active';
+      add(0,tenseNamesFullMap[t]||t,pile); add(2,{eu:'Eu',tu:'Tu',el:'Ele / Ela',nos:'Nós',vos:'Vós',eles:'Eles / Elas'}[pr],pile);
+      v.types.forEach(function(y){ add(1,y==='irreg'?'Irregular':y==='stemchange'?'Stem-changing verbs':'-'+y+' verbs',pile); });
+    }); }); });
+    return out.map(function(o){ return Object.keys(o).map(function(k){ return o[k]; }).sort(function(a,b){ return b.Known/b.total-a.Known/a.total; }); });
+  }
+  function draw(){
+    var data=tally(), any=data[0].some(function(r){ return r.Known; });
+    var pct=function(r){ return Math.round(100*r.Known/r.total); };
+    var btn='min-height:44px;border-radius:0.5rem;border:1px solid var(--accent);cursor:pointer;';
+    var h='<div style="max-width:32rem;margin:0 auto"><div style="display:grid;grid-template-columns:3rem 1fr 3rem;align-items:center"><button data-close aria-label="Back" style="background:none;border:0;color:var(--text-main);font-size:1.7rem">←</button><strong style="text-align:center;font-size:1.15rem">My progress</strong></div>';
+    h+='<div style="background:var(--card-bg);border:1px solid var(--border);border-radius:0.6rem;padding:0.8rem;margin:0.8rem 0;line-height:1.6"><strong>Weakest areas</strong><br>'+(any?data.map(function(l){ var r=l[l.length-1]; return r.label+': '+pct(r)+'% known'; }).join('<br>'):'Nothing is Known yet.')+'</div>';
+    h+='<div style="display:flex;gap:0.4rem">'+['Tense','Verb type','Pronoun'].map(function(n,i){ return '<button data-tab="'+i+'" style="flex:1;'+btn+(i===tab?'background:var(--accent);color:#0d0c10':'background:none;color:var(--text-main)')+'">'+n+'</button>'; }).join('')+'</div>';
+    h+='<div style="display:flex;gap:0.8rem;margin:0.8rem 0;font-size:0.8rem">'+Object.keys(names).map(function(n){ return '<span><span style="display:inline-block;width:0.7rem;height:0.7rem;background:'+names[n]+'"></span> '+n+'</span>'; }).join('')+'</div>';
+    h+=data[tab].map(function(r){ return '<div class="stat-row" style="margin-bottom:0.9rem"><div style="display:flex;justify-content:space-between"><span>'+r.label+'</span><strong>'+pct(r)+'%</strong></div><div style="display:flex;height:0.9rem;border-radius:4px;overflow:hidden;margin:0.25rem 0">'+Object.keys(names).map(function(n){ return '<div style="width:'+100*r[n]/r.total+'%;background:'+names[n]+'"></div>'; }).join('')+'</div><small style="color:var(--text-muted)">'+r.Known+' of '+r.total+' known, '+r.Pending+' pending, '+r.Pinned+' pinned</small></div>'; }).join('');
+    box.innerHTML=h+'<small style="color:var(--text-muted)">Counts the whole deck, whatever is ticked in Options. Vós is left out if it is unticked and you have no progress on it.</small></div>';
+  }
+  box.onclick=function(e){ var t=e.target.closest('button'); if(!t) return; if(t.hasAttribute('data-close')) box.style.display='none'; else { tab=+t.dataset.tab; draw(); } };
+  var known=document.getElementById('score-known').parentElement;
+  known.style.cssText+=';cursor:pointer;color:var(--accent)'; known.setAttribute('role','button'); known.tabIndex=0; known.title='My progress';
+  known.onclick=function(e){ e.stopPropagation(); draw(); box.style.display='block'; box.scrollTop=0; };
+  document.getElementById('progress-btn').onclick=known.onclick;
+
+  var KEY='por_verbs_btnpile', on=false; try{ on=localStorage.getItem(KEY)==='1'; }catch(e){}
+  var ctl=document.getElementById('honour-system-controls'), bs=ctl.querySelectorAll('button');
+  function pile(ok){
+    var card=currentSessionDeck[activeCardIndex], key=cardKey(card), e=findLogEntry(key), known=!!knownCards[key], th=autoPinThreshold;
+    var now=known?'Known':e&&e.status==='pinned'?'Pinned':e&&e.status==='pending'?'Pending':'Active';
+    if(key in sessionFirstAttempts) return now;
+    if(ok) return now==='Active' ? ((passStreak[key]||0)+1>=knownAfter?'Known':'Active') : now==='Pending'?'Active':now;
+    if(now==='Pinned') return now;
+    var fails=!known&&e?(e.failCount||1)+1:1;
+    return (e&&!known ? th>0&&fails>=th : th===1) ? 'Pinned' : 'Pending';
+  }
+  function label(){
+    var use=on&&!playMode&&currentSessionDeck[activeCardIndex];
+    bs[0].textContent='← '+(use?pile(false):'Wrong')+' ✖';
+    bs[1].textContent=(use?pile(true):'Correct')+' ✔ →';
+  }
+  new MutationObserver(label).observe(ctl,{attributes:true,attributeFilter:['style']});
+  var opt=document.createElement('label'); opt.className='row-label';
+  opt.innerHTML='<input type="checkbox" id="chk-btn-pile">Buttons show where the card goes';
+  document.getElementById('auto-pin-hint').insertAdjacentElement('afterend',opt);
+  var c=opt.firstChild; c.checked=on; opt.classList.toggle('selected',on);
+  c.onchange=function(){ on=c.checked; opt.classList.toggle('selected',on); try{ localStorage.setItem(KEY,on?'1':'0'); }catch(e){} label(); };
+})();
+
+    
     window.onload = function() {
         populateVerbSelector(); loadState(); initSessionDeck();
         updateLogBadges(); updateScoreboard(); updatePlayModePill(); updateAutoPinHint();
