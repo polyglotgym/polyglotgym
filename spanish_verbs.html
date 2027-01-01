@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spanish Verbs (v7)</title>
+    <title>Spanish Verbs (v9)</title>
     <style>
         :root {
             --bg-color: #0c090a;
@@ -517,7 +517,7 @@
 <div class="guide-subsection">Regular verbs only</div>
 <p>The switch under Active Verb Classes keeps just the fully regular verbs (hablar, cantar, trabajar, estudiar, comer, beber, aprender, vivir, escribir, recibir): no stem-changers, irregular-yo verbs or irregulars. The -AR, -ER and -IR boxes still decide which of those to include.</p>
 <div class="guide-subsection">Drills: how the rounds work</div>
-                <p>Once you answer, only the right choice stays on screen, plus the one you tapped if it was wrong. Undo brings them all back. A verb does not come back within three questions, as long as enough verbs are ticked in Options. Grid and Ser or estar? work in their own way.</p>
+                <p>Once you answer, only the right choice stays on screen, plus the one you tapped if it was wrong. Undo brings them all back. A verb does not come back within three questions, as long as enough verbs are ticked in Options. Does it change? has its own verbs. Grid and Ser or estar? work in their own way.</p>
 <div class="guide-subsection">Drills: Switch</div>
                 <p>Open it from the Drills button in Options. Change it asks for another person or tense; Answer it asks you to reply to a question, following a cue: Yes, No with someone else (<em>No, ella habló</em>), or No with another time (<em>No, hablaré mañana</em>). Tap one of the four answers. Time words follow Spain usage: <em>ayer</em> takes the preterite and <em>esta mañana</em> the perfect. Time cues leave out verbs for states, such as <em>ser</em> and <em>saber</em>, and need at least two tenses ticked. It uses the verbs, tenses and pronouns ticked in Options. A weak spot clears after 5 right in a row. With Swipe for answers on, say your answer first, then swipe right to see the choices. After answering, swipe right for the next question, left to undo.</p>
 <div class="guide-subsection">Drills: Grid</div>
@@ -525,9 +525,9 @@
 <div class="guide-subsection">Drills: Meaning</div>
                 <p>Also under Drills. Match a Spanish form with its English, in either direction. The English is a guide, as the tenses overlap. <em>Hablé</em> is shown as "I spoke" and <em>hablaba</em> as "I was speaking / used to speak", but real English often says "I spoke" for either. <em>He hablado</em> is shown as "I have spoken", though in Spain it is also used for things done today, where English may say "I spoke". Verbs that describe a state, such as <em>tener</em> and <em>saber</em>, show "used to" only.</p>
 <div class="guide-subsection">Drills: Quick forms</div>
-                <p>Also under Drills. Pick the past participle, future stem or preterite stem of a verb. Regular and irregular verbs are mixed. The participle round also includes <em>ver, abrir, volver, romper</em> and <em>morir</em>, when irregular verbs are ticked and no single verb is selected.</p>
+                <p>Also under Drills. Pick the past participle, future stem or preterite stem of a verb. Regular and irregular verbs are mixed. The participle round also includes <em>ver, abrir, volver, romper</em> and <em>morir</em>, when irregular verbs are ticked and no single verb is selected. <strong>Whole preterite</strong> asks for the complete word (<em>tuvo, hizo, dijeron</em>): <strong>Make it</strong> from the verb, or <strong>Recognise it</strong> and pick the English. Each answer shows all six forms, with the odd ones in bold. <strong>Tricky forms only</strong> leaves out every form that follows the regular pattern. <em>Traer, conducir, ver, leer</em> and <em>pedir</em> are added here. <strong>Mix everything</strong> uses all four rounds, with a colour for each.</p>
 <div class="guide-subsection">Drills: Does it change?</div>
-                <p>Also under Drills. Pick the right spelling for a person in the present or preterite. About half the questions have a change (<em>pienso</em>, <em>durmió</em>, <em>busqué</em>) and half do not. <em>Buscar, tocar, llegar, pagar, empezar, jugar, pedir</em> and <em>sentir</em> are added when stem-change verbs are ticked and no single verb is selected.</p>
+                <p>Also under Drills. Pick the right spelling for a person in the present or preterite. Choose one or more types: <em>e → ie</em> (pienso), <em>o → ue</em> (duermo, juego), <em>e → i, o → u</em> (pido, durmió) and <em>Spelling</em> (busqué, llegué, empecé). <em>e → ie</em> and <em>o → ue</em> happen only in the present, and Spelling only in the preterite. About half the questions have a change and half do not. Turn on <strong>How does it change?</strong> to be asked only forms that do. It uses its own list of verbs, whatever is ticked in Options.</p>
 <div class="guide-subsection">My progress and answer buttons</div>
 <p>Tap the Known counter, or My progress in Reviews, to see progress by tense, verb type and pronoun, strongest first. In Options, Buttons show where the card goes swaps Correct and Wrong for the pile the card will move to.</p>
 <div class="guide-subsection">Drills: Stress ear</div>
@@ -2837,10 +2837,86 @@ var QF_FUT = { Tener: 'tendr tener terr tiendr', Hacer: 'har hacer far fer', Sab
 var QF_PRET = { Tener: 'tuv tiv ten teni', Hacer: 'hic fiz fec hac', Saber: 'sup sab sepp soub', Decir: 'dij diss dix dec', Venir: 'vin vim venn ven', Poner: 'pus pos pon pun',
     Poder: 'pud pot pod pued', Querer: 'quis voll quer quier', Estar: 'estuv estiv stett est', Ser: 'fu fo se er', Ir: 'fu fo va and' };
 var QF_EXTRA = [['Ver', 'to see'], ['Abrir', 'to open'], ['Volver', 'to return'], ['Romper', 'to break'], ['Morir', 'to die']];
-var QF_LABEL = { part: 'past participle', fut: 'future stem', pret: 'preterite stem' };
+var QF_LABEL = { part: 'past participle', fut: 'future stem', pret: 'preterite stem', word: 'whole preterite' };
+function qfExtrasOn() { return gridAll() || (!regularOnly && selectedIntervals.irreg && pinEl('verb-isolate-selector').value === 'all'); }
+// Whole preterite words. Extra verbs used only here: name, meaning, English past, English base, the six forms
+var QW_EXTRA = [['Traer', 'to bring', 'brought', 'bring', 'traje trajiste trajo trajimos trajisteis trajeron'], ['Conducir', 'to drive', 'drove', 'drive', 'conduje condujiste condujo condujimos condujisteis condujeron'],
+    ['Ver', 'to see', 'saw', 'see', 'vi viste vio vimos visteis vieron'], ['Leer', 'to read', 'read (past)', 'read', 'leí leíste leyó leímos leísteis leyeron'], ['Pedir', 'to ask for', 'asked for', 'ask for', 'pedí pediste pidió pedimos pedisteis pidieron']]
+    .map(function(x) { return { verb: x[0], meaning: x[1], past: x[2], base: x[3], forms: x[4].split(' ') }; });
+// wrong choices picked by hand for the short or unusual verbs, person by person
+var QW_TRAPS = { Ser: 'fuí foi fuei|fuistes fueste fuaste|fué fuó foi|fuemos fumos fuímos|fuesteis fuistéis fostes|fuieron foram fuaron',
+    Dar: 'dí dei daí|daste distes diíste|dió deu dó|dímos diemos daimos|dasteis distéis dístes|daron dioron deram', Ver: 'ví veí vei|veíste vistes viíste|vió viu veyó|veímos vímos viemos|veísteis vistéis vístes|veieron viron vyeron',
+    Leer: 'lei leyí leyé|leiste leyiste leístes|leió leío leeu|leimos leyimos leiemos|leisteis leyisteis leístes|leieron leyieron leeron' };
+QW_TRAPS.Ir = QW_TRAPS.Ser;
+// the same verb in Portuguese or Italian: yo, then él
+var QW_SISTER = { Tener: ['tive', 'teve'], Hacer: ['fiz', 'fez'], Decir: ['dissi', 'disse'], Venir: ['venni', 'veio'], Poner: ['posi', 'pose'], Querer: ['volli', 'quis'], Estar: ['estive', 'esteve'], Saber: ['seppi', 'soube'], Traer: ['trouxe', 'trouxe'], Conducir: ['condussi', 'conduziu'] };
+function qwForms(v) { return v.forms || subjectPronounsArray.map(function(p) { return swForm(v, 'pret', p); }); }
+function qwPlain(v) { var inf = v.verb.toLowerCase(), r = inf.slice(0, -2); return CH_END.pret[inf.slice(-2)].split(' ').map(function(e) { return r + e; }); }
+function qwOdd(v) { var plain = qwPlain(v); return qwForms(v).map(function(f, i) { return f !== plain[i]; }); }
+// "strong": a special stem with yo -e, él -o (tuve, tuvo)
+function qwStrong(v) { return /e$/.test(qwForms(v)[0]); }
+function qwTraps(v, i) {
+    var f = qwForms(v), inf = v.verb.toLowerCase(), r = inf.slice(0, -2), ar = /ar$/.test(inf), out;
+    if (QW_TRAPS[v.verb]) out = QW_TRAPS[v.verb].split('|')[i].split(' ');
+    else if (qwStrong(v)) {
+        var s = f[0].slice(0, -1), sis = QW_SISTER[v.verb];
+        out = [[s + 'é', s + 'í', r + 'í'], [s + 'istes', s + 'aste', r + 'iste'], [s + 'ó', s + 'ió', r + 'ió'], [s + 'emos', s + 'ímos', r + 'imos'], [s + 'istéis', s + 'asteis', r + 'isteis'],
+            [/j$/.test(s) ? s + 'ieron' : s + 'eron', s + 'aron', r + 'ieron']][i];
+        if (v.verb === 'Hacer' && i === 2) out = ['hico', 'hizó', 'hició', 'hació'];
+        if (sis && (i === 0 || i === 2)) out.push(sis[i / 2]);
+    } else if (qwOdd(v)[2]) {
+        var a = f[2].slice(0, -2);   // pedir, dormir: pid-, durm-
+        out = [[a + 'í', r + 'é', a + 'é'], [a + 'iste', r + 'istes', r + 'aste'], [r + 'ió', a + 'ó', r + 'iu'], [a + 'imos', r + 'ímos', r + 'iemos'], [a + 'isteis', r + 'istéis', r + 'asteis'], [r + 'ieron', a + 'eron', a + 'aron']][i];
+    } else out = (ar ? ['í ei ié', 'iste astes este', 'ió ou o', 'imos ámos iemos', 'isteis astéis astes', 'ieron arón aram'] : ['é ei ié', 'aste istes este', 'ó ío ' + (/er$/.test(inf) ? 'eu' : 'iu'), 'ímos iemos iamos', 'asteis istéis istes', 'eron aron irón'])[i]
+        .split(' ').map(function(e) { return r + e; });
+    return out.filter(function(x, n) { return f.indexOf(x) < 0 && out.indexOf(x) === n && !/i[ií]/.test(x.slice(r.length - 1)); });
+}
+function qwNote(v) {
+    if (v.verb === 'Ser' || v.verb === 'Ir') return 'Ser and ir share these forms. No accents.';
+    if (v.verb === 'Dar') return 'It borrows the -er endings, with no accents.';
+    if (v.verb === 'Ver') return 'Only vi and vio are odd: no accents.';
+    if (v.verb === 'Leer') return 'i becomes y for él/ella and ellos/ellas. The others keep an accent: í.';
+    if (qwStrong(v)) return 'A special stem, and no accents: yo -e, él/ella -o.' + (v.verb === 'Hacer' ? ' c becomes z in hizo.' : /j$/.test(qwForms(v)[0].slice(0, -1)) ? ' After j it is -eron, not -ieron.' : '');
+    return qwOdd(v)[2] ? 'Only él/ella and ellos/ellas change.' : 'A regular verb.';
+}
+function qwTable(v) {
+    var odd = qwOdd(v);
+    return '<strong>' + v.verb.toLowerCase() + '</strong><br>' + qwForms(v).map(function(f, i) { return swName(subjectPronounsArray[i]) + ' ' + (odd[i] ? '<strong>' + f + '</strong>' : f); }).join('<br>') + '<br><small>' + qwNote(v) + '</small>';
+}
+function qwSame(v) { return /^(Ser|Ir|Estar)$/.test(v.verb); }   // all can be "was"
+function qwEnglish(v, p, tense) {
+    var who = MN_WHO[p];
+    if (tense) return who + ' ' + tense + ' ' + (v.base || v.english.futBase || v.english.base);
+    if (v.past) return who + ' ' + v.past;
+    if (v.verb === 'Ser' || v.verb === 'Ir') return who + (p === 'yo' || p === 'el' ? ' was / went' : ' were / went');
+    return mnEnglish(v, 'pret', p);
+}
+function qwList() { return swVerbs().concat(qfExtrasOn() ? QW_EXTRA : []); }
+function qwMake() {
+    var ps = swPersons(), list = qwList(), pool = [], dir = swOpt('qwDir', 'make');
+    list.forEach(function(v) { var odd = qwOdd(v); ps.forEach(function(p) { var i = subjectPronounsArray.indexOf(p); pool.push({ v: v, p: p, i: i, odd: odd[i] }); }); });
+    var odd = pool.filter(function(x) { return x.odd; }), plain = swOpt('qwTricky', false) ? [] : pool.filter(function(x) { return !x.odd; });
+    if (!odd.length && !plain.length) return null;
+    // about half irregular, as in the other rounds
+    var x = swAny(!odd.length ? plain : !plain.length ? odd : Math.random() < 0.5 ? odd : plain), v = x.v, f = qwForms(v), answer = f[x.i];
+    if (dir === 'mixed') dir = swAny(['make', 'read']);
+    var q = { v: v, colour: '#a3e635', note: '', spoken: answer, reveal: qwTable(v), key: v.verb + ': ' + QF_LABEL.word }, opts;
+    if (dir === 'make') {
+        // pattern traps, and one real form that belongs to somebody else
+        var traps = swShuffle(qwTraps(v, x.i)), others = swShuffle(f.filter(function(y) { return y !== answer; }));
+        opts = [answer]; q.prompt = v.verb; q.ask = 'Preterite, ' + swName(x.p);
+        traps.slice(0, 2).concat(others.slice(0, 1), traps.slice(2), others).forEach(function(o) { if (opts.length < 4 && opts.indexOf(o) < 0) opts.push(o); });
+    } else {
+        var far = list.filter(function(y) { return y.verb !== v.verb && !(qwSame(y) && qwSame(v)); }), wp = swShuffle(subjectPronounsArray.filter(function(y) { return y !== x.p; }));
+        opts = [qwEnglish(v, x.p), qwEnglish(v, wp[0]), far.length ? qwEnglish(swAny(far), x.p) : qwEnglish(v, wp[1]), qwEnglish(v, x.p, swAny(['will', 'would']))];
+        q.prompt = answer; q.sub = ''; q.ask = 'What does it mean?'; answer = opts[0];
+    }
+    q.answer = answer; q.options = swShuffle(opts);
+    return q;
+}
 function qfList(kind) {
     var list = swVerbs();
-    if (kind === 'part' && !regularOnly && selectedIntervals.irreg && pinEl('verb-isolate-selector').value === 'all')
+    if (kind === 'part' && qfExtrasOn())
         list = list.concat(QF_EXTRA.map(function(x) { return { verb: x[0], meaning: x[1] }; }));
     if (kind === 'pret') list = list.filter(function(v) { return v.verb !== 'Dar'; });   // di, diste: no stem to pick
     return list;
@@ -2859,7 +2935,8 @@ function qfChoices(v, kind) {
     return { irregular: false, list: [c[0]].concat(swShuffle(c.slice(1)).slice(0, 3)) };
 }
 function qfMake(setting) {
-    var kind = setting === 'mixed' ? swAny(['part', 'fut', 'pret']) : setting;
+    var kind = setting === 'mixed' ? swAny(['part', 'fut', 'pret', 'word']) : setting;
+    if (kind === 'word') return qwMake();
     var pool = qfList(kind).map(function(v) { var c = qfChoices(v, kind); return { v: v, c: c }; });
     if (!pool.length) return null;
     // about half irregular, so an odd-looking answer is not a safe guess
@@ -2875,7 +2952,8 @@ function qfMake(setting) {
 function qfStartHtml() {
     var weak = swWeakKeys();
     return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
-        '<h3>Round</h3>' + swSeg('qfKind', [['part', 'Participles'], ['fut', 'Future stems']], 'part') + swSeg('qfKind', [['pret', 'Preterite stems'], ['mixed', 'Mixed']], 'part') +
+        '<h3>Round</h3>' + swSeg('qfKind', [['part', 'Participles'], ['fut', 'Future stems']], 'part') + swSeg('qfKind', [['pret', 'Preterite stems'], ['word', 'Whole preterite']], 'part') + swSeg('qfKind', [['mixed', 'Mix everything']], 'part') +
+        (/word|mixed/.test(swOpt('qfKind', 'part')) ? '<h3>Whole preterite</h3>' + swSeg('qwDir', [['make', 'Make it'], ['read', 'Recognise it'], ['mixed', 'Mixed']], 'make') + swPill('qwTricky', 'Tricky forms only') : '') +
         swPill('qfHide', 'Swipe for answers') +
         '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
         '<p><small>Uses the verbs ticked in Options. Regular and irregular verbs are mixed.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
@@ -2884,60 +2962,114 @@ function qfStartHtml() {
 }
 
 /* ===== Does it change? (plays on the Switch screens) ===== */
-// s: present stem when stressed; t: preterite stem for él and ellos; y: preterite stem for yo
-var CH_STEMS = { Pensar: { s: 'piens' }, Entender: { s: 'entiend' }, Poder: { s: 'pued' }, Querer: { s: 'quier' }, Dormir: { s: 'duerm', t: 'durm' } };
-var CH_EXTRA = [['Buscar', 'to look for', { y: 'busqu' }], ['Tocar', 'to touch / play', { y: 'toqu' }], ['Llegar', 'to arrive', { y: 'llegu' }], ['Pagar', 'to pay', { y: 'pagu' }],
-    ['Empezar', 'to begin', { s: 'empiez', y: 'empec' }], ['Jugar', 'to play', { s: 'jueg', y: 'jugu' }], ['Pedir', 'to ask for', { s: 'pid', t: 'pid' }], ['Sentir', 'to feel', { s: 'sient', t: 'sint' }]];
+// s: present stem when stressed; t: preterite stem for él and ellos; y: preterite stem for yo; np: no preterite here (pude, quise are irregular)
+// like: the type a regular verb is mixed in with, as a look-alike that does not change
+var CH_VERBS = [
+    ['Pensar', 'to think', { s: 'piens' }], ['Cerrar', 'to close', { s: 'cierr' }], ['Entender', 'to understand', { s: 'entiend' }], ['Perder', 'to lose', { s: 'pierd' }],
+    ['Querer', 'to want / to love', { s: 'quier', np: true }], ['Empezar', 'to begin', { s: 'empiez', y: 'empec' }], ['Sentir', 'to feel', { s: 'sient', t: 'sint' }], ['Preferir', 'to prefer', { s: 'prefier', t: 'prefir' }],
+    ['Poder', 'to be able to / can', { s: 'pued', np: true }], ['Volver', 'to return', { s: 'vuelv' }], ['Encontrar', 'to find', { s: 'encuentr' }], ['Dormir', 'to sleep', { s: 'duerm', t: 'durm' }], ['Jugar', 'to play', { s: 'jueg', y: 'jugu' }],
+    ['Pedir', 'to ask for', { s: 'pid', t: 'pid' }], ['Servir', 'to serve', { s: 'sirv', t: 'sirv' }], ['Repetir', 'to repeat', { s: 'repit', t: 'repit' }],
+    ['Buscar', 'to look for', { y: 'busqu' }], ['Tocar', 'to touch / play', { y: 'toqu' }], ['Sacar', 'to take out', { y: 'saqu' }], ['Llegar', 'to arrive', { y: 'llegu' }], ['Pagar', 'to pay', { y: 'pagu' }], ['Cruzar', 'to cross', { y: 'cruc' }],
+    ['Beber', 'to drink', { like: 'ie' }], ['Aprender', 'to learn', { like: 'ie' }], ['Comer', 'to eat', { like: 'ue' }], ['Vivir', 'to live', { like: 'i' }], ['Escribir', 'to write', { like: 'i' }], ['Recibir', 'to receive', { like: 'i' }],
+    ['Hablar', 'to speak', { like: 'sp' }], ['Cantar', 'to sing', { like: 'sp' }], ['Trabajar', 'to work', { like: 'sp' }], ['Estudiar', 'to study', { like: 'sp' }]
+].map(function(x) { return { verb: x[0], meaning: x[1], c: x[2] }; });
 var CH_END = { pres: { ar: 'o as a amos áis an', er: 'o es e emos éis en', ir: 'o es e imos ís en' }, pret: { ar: 'é aste ó amos asteis aron', er: 'í iste ió imos isteis ieron', ir: 'í iste ió imos isteis ieron' } };
-function chList() {
-    // irregular verbs belong to the other drills; regular ones are the "no change" questions
-    var list = swVerbs().filter(function(v) { return CH_STEMS[v.verb] || v.types.every(function(x) { return x === 'ar' || x === 'er' || x === 'ir'; }); })
-        .map(function(v) { return { verb: v.verb, meaning: v.meaning, c: CH_STEMS[v.verb] || {} }; });
-    if (!regularOnly && selectedIntervals.stemchange && pinEl('verb-isolate-selector').value === 'all')
-        list = list.concat(CH_EXTRA.map(function(x) { return { verb: x[0], meaning: x[1], c: x[2] }; }));
-    return list;
-}
 function chStem(v, t, i) {
     var root = v.verb.toLowerCase().slice(0, -2), c = v.c;
     if (t === 'pres') return c.s && (i < 3 || i === 5) ? c.s : root;
     return (i === 0 && c.y) || ((i === 2 || i === 5) && c.t) || root;
 }
-function chMake() {
-    var list = chList(), ts = swTenses().filter(function(t) { return t === 'pres' || (t === 'pret'); }), ps = swPersons();
-    if (!list.length || !ts.length || !ps.length) return null;
-    var all = [];
-    list.forEach(function(v) {
-        var root = v.verb.toLowerCase().slice(0, -2);
-        ts.forEach(function(t) {
-            if (t === 'pret' && (v.verb === 'Poder' || v.verb === 'Querer')) return;   // pude, quise: irregular
-            ps.forEach(function(p) { var i = subjectPronounsArray.indexOf(p); all.push({ v: v, t: t, p: p, i: i, changed: chStem(v, t, i) !== root }); });
-        });
+// The type belongs to the form, not the verb: empiezo is e-ie, but empecé is a spelling change.
+function chType(v, t, i) {
+    if (chStem(v, t, i) === v.verb.toLowerCase().slice(0, -2)) return '';
+    return t === 'pret' ? (i === 0 ? 'sp' : 'i') : /ie/.test(v.c.s) ? 'ie' : /ue/.test(v.c.s) ? 'ue' : 'i';
+}
+var CH_ALL = [];
+CH_VERBS.forEach(function(v) {
+    var forms = [], kinds = v.c.like ? [v.c.like] : [];
+    ['pres', 'pret'].forEach(function(t) {
+        if (t === 'pret' && v.c.np) return;
+        for (var i = 0; i < 6; i++) { var k = chType(v, t, i); if (k && kinds.indexOf(k) < 0) kinds.push(k); forms.push({ v: v, t: t, i: i, type: k, kinds: kinds, key: v.verb + ': ' + swName(subjectPronounsArray[i]) + ', ' + tenseNamesFullMap[t] }); }
     });
-    var yes = all.filter(function(x) { return x.changed; }), no = all.filter(function(x) { return !x.changed; });
-    if (!all.length) return null;
-    var q = swAny(!yes.length ? no : !no.length ? yes : Math.random() < 0.5 ? yes : no);
-    var v = q.v, t = q.t, i = q.i, inf = v.verb.toLowerCase(), root = inf.slice(0, -2), type = inf.slice(-2), c = v.c;
-    var end = CH_END[t][type].split(' ')[i], stem = chStem(v, t, i), answer = stem + end;
-    var fake = function(a, b) { return root.replace(new RegExp(a + '(?=[^aeiou]*$)'), b); };
-    var stems = [root, c.s, c.t, c.y, fake('e', 'ie'), fake('o', 'ue'), fake('u', 'ue'), fake('e', 'i'), fake('o', 'u')];
+    CH_ALL = CH_ALL.concat(forms);
+});
+// Forms that change must be of a picked type; forms that don't come from verbs of a picked type. Nothing picked means all.
+function chPool() {
+    var set = swOpt('chTense', 'mixed'), on = swOpt('chGroups', []), only = swOpt('chOnly', false);
+    var pool = CH_ALL.filter(function(x) {
+        if (set !== 'mixed' && x.t !== set) return false;
+        if (!x.type) return !only && (!on.length || x.kinds.some(function(k) { return on.indexOf(k) > -1; }));
+        return !on.length || on.indexOf(x.type) > -1;
+    });
+    return pool.some(function(x) { return x.type; }) ? pool : [];   // e.g. e-ie in the preterite: nothing ever changes
+}
+function chTraps(v, t, i, stem) {
+    var inf = v.verb.toLowerCase(), root = inf.slice(0, -2), c = v.c, out = [root, c.s, c.t, c.y];
+    var fake = function(a, b) { out.push(root.replace(new RegExp(a + '(?=[^aeiou]*$)'), b)); };
+    if (c.y && t === 'pret') {
+        // near misses in spelling
+        var last = root.slice(-1), r = root.slice(0, -1);
+        out = out.concat(last === 'c' ? [r + 'q', r + 'cu', r + 'z'] : last === 'g' ? [r + 'j', r + 'gü', r + 'gh'] : [r + 's', r + 'qu', r + 'zc']);
+    } else {
+        fake('e', 'ie'); fake('o', 'ue'); fake('e', 'i'); fake('i', 'e'); fake('i', 'ie');
+        if (/ir$/.test(inf)) fake('o', 'u'); else fake('o', 'uo');
+    }
+    return out.filter(function(x, n) { return x && x !== stem && out.indexOf(x) === n; });
+}
+function chRule(x) {
+    var c = x.v.c, root = x.v.verb.toLowerCase().slice(0, -2), ends = { c: 'qu', g: 'gu', z: 'c' }, last = root.slice(-1);
+    if (x.type === 'sp') return '<strong>' + last + '</strong> becomes <strong>' + ends[last] + '</strong> before e' + (last === 'z' ? '. The sound stays the same.' : ', to keep the hard sound.');
+    if (x.type && x.t === 'pres') return '<strong>' + { ie: 'e becomes ie', ue: (x.v.verb === 'Jugar' ? 'u' : 'o') + ' becomes ue', i: 'e becomes i' }[x.type] + '</strong>, for everyone except nosotros and vosotros.';
+    if (x.type) return '<strong>' + (x.v.verb === 'Dormir' ? 'o becomes u' : 'e becomes i') + '</strong>, only for él/ella and ellos/ellas in the preterite.';
+    if (c.like) return 'A regular verb.';
+    if (x.t === 'pres') return c.s ? 'No change for nosotros or vosotros.' : 'No change needed: the next letter isn’t e.';
+    if (c.t) return 'In the preterite, only él/ella and ellos/ellas change.';
+    return c.y ? 'In the preterite, only yo changes, before é.' : 'The stem changes only in the present.';
+}
+function chMake() {
+    var pool = chPool();
+    if (!pool.length) return null;
+    if (swWeakOnly) { var weak = swWeakKeys(); pool = pool.filter(function(x) { return weak.indexOf(x.key) > -1; }); }
+    // about half change, so "it changes" is not a safe guess
+    var yes = pool.filter(function(x) { return x.type; }), no = pool.filter(function(x) { return !x.type; });
+    var x = swAny(!yes.length ? no : !no.length ? yes : Math.random() < 0.5 ? yes : no);
+    if (!x) return null;
+    var v = x.v, t = x.t, i = x.i, type = v.verb.slice(-2), ends = CH_END[t][type].split(' '), stem = chStem(v, t, i), answer = stem + ends[i];
     var opts = [answer], add = function(o) { if (opts.length < 4 && opts.indexOf(o) < 0) opts.push(o); };
-    swShuffle(stems.filter(function(x) { return x && x !== stem; })).slice(0, 3).forEach(function(x) { add(x + end); });
-    // short of choices: borrow the ending from the other tense or a neighbouring verb type
+    swShuffle(chTraps(v, t, i, stem)).slice(0, 3).forEach(function(y) { add(y + ends[i]); });
+    // short of choices: borrow the ending from the other tense or a neighbouring verb type, then from another person
     add(stem + CH_END[t === 'pres' ? 'pret' : 'pres'][type].split(' ')[i]);
     add(stem + CH_END[t][type === 'er' ? 'ir' : 'er'].split(' ')[i]);
     add(stem + CH_END[t][type === 'ar' ? 'er' : 'ar'].split(' ')[i]);
-    // still short (e.g. comemos): use the same verb with another person's ending
-    swShuffle(CH_END[t][type].split(' ')).forEach(function(e) { add(stem + e); });
-    var why = !q.changed ? 'No change here.' : (t === 'pret' && i === 0 && c.y) ? 'The spelling changes before é, to keep the same sound.' : 'The stem changes: ' + root + '- becomes ' + stem + '-.';
-    return { v: v, prompt: v.verb, answer: answer, spoken: answer, reveal: answer + '<br><small>' + why + '</small>', note: '', options: swShuffle(opts),
-        ask: swName(q.p) + ', ' + tenseNamesFullMap[t].toLowerCase(), key: v.verb + ': ' + swName(q.p) + ', ' + tenseNamesFullMap[t] };
+    swShuffle(ends).forEach(function(e) { add(stem + e); });
+    return { v: v, prompt: v.verb, answer: answer, spoken: answer, reveal: '<strong>' + answer + '</strong><br><small>' + chRule(x) + '</small>', note: '', options: swShuffle(opts),
+        ask: (swOpt('chOnly', false) ? 'How does it change? ' : '') + swName(subjectPronounsArray[i]) + ', ' + tenseNamesFullMap[t].toLowerCase(), key: x.key };
+}
+// several types can be picked together; none picked means all
+function chToggle(g) {
+    var on = swOpt('chGroups', []).slice(), i = on.indexOf(g);
+    if (g === 'all') on = []; else if (i > -1) on.splice(i, 1); else on.push(g);
+    pinSet('chGroups', on.length === 4 ? [] : on);
+}
+function chTypes() {
+    var on = swOpt('chGroups', []);
+    var b = function(g, label) { return pinBtn(label, "chToggle('" + g + "')", (g === 'all' ? !on.length : on.indexOf(g) > -1) ? 'on' : ''); };
+    var row = function(x) { return '<div class="pin-row">' + x + '</div>'; };
+    return row(b('all', 'All types')) + row(b('ie', 'e → ie<br><small>pienso</small>') + b('ue', 'o → ue<br><small>duermo, juego</small>')) + row(b('i', 'e → i, o → u<br><small>pido, durmió</small>') + b('sp', 'Spelling<br><small>busqué, empecé</small>'));
 }
 function chStartHtml() {
-    var weak = swWeakKeys();
+    var weak = swWeakKeys(), set = swOpt('chTense', 'mixed'), on = swOpt('chGroups', []), only = swOpt('chOnly', false);
+    // say so when a picked type never happens in the picked tense
+    var idle = on.filter(function(g) { return set === 'pres' ? g === 'sp' : set === 'pret' && (g === 'ie' || g === 'ue'); });
+    var names = { ie: 'e → ie', ue: 'o → ue', sp: 'Spelling' };
     return pinBtn('← All drills', "pinShow('menu')") + (pinMsg ? '<div class="pin-card"><strong>' + pinMsg + '</strong></div>' : '') +
+        '<h3>Round</h3>' + swSeg('chTense', [['pres', 'Present'], ['pret', 'Preterite'], ['mixed', 'Mixed']], 'mixed') +
+        '<h3>Type</h3>' + chTypes() +
+        (idle.length ? '<p style="color:var(--warning)"><small>' + idle.map(function(g) { return names[g]; }).join(' and ') + ': no changes in the ' + (set === 'pres' ? 'present' : 'preterite') + '. Choose Mixed or ' + (set === 'pres' ? 'Preterite' : 'Present') + ' to practise ' + (idle.length > 1 ? 'them' : 'it') + '.</small></p>' : '') +
+        swPill('chOnly', 'How does it change?') + '<p><small>' + (only ? 'Only forms that change.' : 'About half the forms change and half don’t.') + '</small></p>' +
         swPill('chHide', 'Swipe for answers') +
         '<h3>Length</h3>' + swSeg('len', [['10', '10'], ['20', '20'], ['endless', 'Endless']], '10') +
-        '<p><small>Present and preterite only, using the verbs, tenses and pronouns ticked in Options. Irregular verbs are left out.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
+        '<p><small>Uses all the drill’s verbs, whatever is ticked in Options.' + (playMode ? ' Play Mode: results are not saved.' : '') + '</small></p>' +
         pinBtn('Start ▶', 'swStart(false)', 'pin-main') +
         (weak.length ? pinBtn('Practise weak spots (' + weak.length + ')', 'swStart(true)', 'pin-wide') + '<p><small>' + weak.map(function(k) { return k + ' (' + swStore()[k].run + '/5)'; }).join('<br>') + '</small></p>' : '');
 }
@@ -3075,7 +3207,86 @@ var WP_ROWS = [
     ["Yo todavía ___ en la ducha cuando sonó el timbre de la puerta.", "estar", 2, "he estado", "estuve", "estaba", "I was still in the shower when the doorbell rang.", "\"Todavía\" + ongoing state interrupted by a sudden sound forces imperfect."],
     ["Hoy Laura ___ al supermercado dos veces porque se ha olvidado de la leche.", "ir", 0, "ha ido", "fue", "iba", "Today Laura has gone to the supermarket twice because she forgot the milk.", "\"Hoy\" + consistent Spain perfect (\"se ha olvidado\") forces perfect."],
     ["El año pasado vosotros ___ a esquiar a los Pirineos en enero.", "ir", 1, "habéis ido", "fuisteis", "ibais", "Last year you all went skiing in the Pyrenees in January.", "\"El año pasado\" marks a completed past period."],
-    ["De pequeño, ¿tú ___ al colegio en autobús todos los días?", "ir", 2, "has ido", "fuiste", "ibas", "As a child, did you go to school by bus every day?", "\"De pequeño\" + \"todos los días\" forces a habitual past routine."]
+    ["De pequeño, ¿tú ___ al colegio en autobús todos los días?", "ir", 2, "has ido", "fuiste", "ibas", "As a child, did you go to school by bus every day?", "\"De pequeño\" + \"todos los días\" forces a habitual past routine."],
+    // second set, January 2027
+    ["En lo que va de semana solo ___ una vez con el casero.", "hablar", 0, "hemos hablado", "hablamos", "hablábamos", "So far this week we've only spoken to the landlord once.", "The week isn't over, so the count is still open."],
+    ["Mis padres se conocieron en un tren y ___ sin parar hasta Zaragoza.", "hablar", 1, "han hablado", "hablaron", "hablaban", "My parents met on a train and talked non-stop all the way to Zaragoza.", "The talking came after they met and ended at Zaragoza."],
+    ["Bajé la radio porque ___ por teléfono con el médico.", "hablar", 2, "habéis hablado", "hablasteis", "hablabais", "I turned the radio down because you all were talking to the doctor on the phone.", "The call was already going on when I turned it down."],
+    ["Es la tercera vez que el vecino ___ ese bolero esta mañana.", "cantar", 0, "ha cantado", "cantó", "cantaba", "It's the third time the neighbour has sung that bolero this morning.", "\"It's the third time\" counts up to now, and the morning isn't over."],
+    ["Te pusiste de pie, ___ el himno entero y te volviste a sentar.", "cantar", 1, "has cantado", "cantaste", "cantabas", "You stood up, sang the whole anthem and sat down again.", "It's the middle step of three finished actions: stood, sang, sat."],
+    ["Me quité los cascos y me di cuenta de que ___ a gritos.", "cantar", 2, "he cantado", "canté", "cantaba", "I took my headphones off and realised I was singing at the top of my voice.", "The singing was already under way when I noticed it."],
+    ["En lo que va de año mis suegros solo ___ dos meses.", "trabajar", 0, "han trabajado", "trabajaron", "trabajaban", "So far this year my in-laws have only worked two months.", "The year is still running, so the total can still change."],
+    ["El día de la inundación ___ doce horas seguidas y salvasteis casi todo.", "trabajar", 1, "habéis trabajado", "trabajasteis", "trabajabais", "On the day of the flood you all worked twelve hours straight and saved almost everything.", "Twelve hours on one past day, with the result already known."],
+    ["Ganábamos poco, pero nos reíamos muchísimo mientras ___.", "trabajar", 2, "hemos trabajado", "trabajamos", "trabajábamos", "We didn't earn much, but we used to laugh a lot while we worked.", "The work was the background to the laughing, day after day."],
+    ["Llevas un mes en el curso y de momento solo ___ dos lecciones.", "estudiar", 0, "has estudiado", "estudiaste", "estudiabas", "You've been on the course for a month and so far you've only studied two lessons.", "The course is still going, and two is the total up to now."],
+    ["Mi tía ___ seis años en Salamanca y luego abrió una clínica en Cádiz.", "estudiar", 1, "ha estudiado", "estudió", "estudiaba", "My aunt studied in Salamanca for six years and then opened a clinic in Cádiz.", "The six years were over before she opened the clinic."],
+    ["En 2015 mis primos todavía ___ Medicina y compartían piso en Granada.", "estudiar", 2, "han estudiado", "estudiaron", "estudiaban", "In 2015 my cousins were still studying medicine and sharing a flat in Granada.", "The date is just the setting: their course was still unfinished then."],
+    ["Llevo una semana en Valencia y todavía no ___ paella.", "comer", 0, "he comido", "comí", "comía", "I've been in Valencia for a week and I still haven't eaten paella.", "I'm still in Valencia, so there is still time to eat one."],
+    ["El perro se ___ la tarta entera y luego se durmió en el sofá.", "comer", 1, "ha comido", "comió", "comía", "The dog ate the whole cake and then fell asleep on the sofa.", "The cake was finished before the next thing happened: the dog fell asleep."],
+    ["Cada vez que veníais de vacaciones, ___ como si no hubiera mañana.", "comer", 2, "habéis comido", "comisteis", "comíais", "Every time you all came on holiday, you used to eat as if there were no tomorrow.", "It happened on every visit, not on one occasion."],
+    ["Los perros aún no ___ nada; el cuenco del agua sigue lleno.", "beber", 0, "han bebido", "bebieron", "bebían", "The dogs still haven't drunk anything; the water bowl is still full.", "The bowl is full now, and they may still drink."],
+    ["Vimos una fuente, ___ hasta hartarnos y volvimos al sendero.", "beber", 1, "hemos bebido", "bebimos", "bebíamos", "We saw a spring, drank our fill and went back to the path.", "We drank until we'd had enough, then did the next thing."],
+    ["Te entró la risa mientras ___ y pusiste la mesa perdida.", "beber", 2, "has bebido", "bebiste", "bebías", "You got the giggles while you were drinking and made a mess of the table.", "The laughter interrupted a drink that was in progress."],
+    ["En lo que va de mes mi sobrina ___ a gatear y a aplaudir.", "aprender", 0, "ha aprendido", "aprendió", "aprendía", "So far this month my niece has learnt to crawl and to clap.", "The month isn't over, so the list can still grow."],
+    ["En aquel campamento ___ a remar en dos días y ganasteis la carrera final.", "aprender", 1, "habéis aprendido", "aprendisteis", "aprendíais", "At that camp you all learnt to row in two days and won the final race.", "It took two days, and then you won: both are finished events."],
+    ["Me rompí la muñeca mientras ___ a patinar.", "aprender", 2, "he aprendido", "aprendí", "aprendía", "I broke my wrist while I was learning to skate.", "The learning was still going on when the accident happened."],
+    ["¿Otra mudanza? En lo que va de año ___ en tres pisos distintos.", "vivir", 0, "habéis vivido", "vivisteis", "vivíais", "Another move? So far this year you all have lived in three different flats.", "The year is still running, and another flat is coming."],
+    ["De recién casados ___ ocho meses con mis suegros, hasta que encontramos piso.", "vivir", 1, "hemos vivido", "vivimos", "vivíamos", "As newlyweds we lived with my in-laws for eight months, until we found a flat.", "Finding a flat closed that eight-month stay."],
+    ["Llamé a tu puerta y me abrió un desconocido: ya no ___ allí.", "vivir", 2, "has vivido", "viviste", "vivías", "I knocked on your door and a stranger answered: you no longer lived there.", "It tells us how things stood when I knocked."],
+    ["La boda es en junio y aún no ___ ni una sola invitación.", "escribir", 0, "hemos escrito", "escribimos", "escribíamos", "The wedding is in June and we still haven't written a single invitation.", "The job is still waiting to be done, with the wedding ahead."],
+    ["Mi vecina ___ una novela en tres meses, la mandó a un concurso y ganó.", "escribir", 1, "ha escrito", "escribió", "escribía", "My neighbour wrote a novel in three months, sent it to a competition and won.", "The novel was finished before she sent it off."],
+    ["Entré tarde al examen; los demás ___ en silencio y nadie levantó la vista.", "escribir", 2, "han escrito", "escribieron", "escribían", "I got to the exam late; the others were writing in silence and nobody looked up.", "They were already writing when I walked in."],
+    ["Vuestro piso sigue en venta; ¿cuántas ofertas ___ hasta ahora?", "recibir", 0, "habéis recibido", "recibisteis", "recibíais", "Your flat is still for sale; how many offers have you all received so far?", "The flat is still for sale, so more offers may come."],
+    ["Este mes hace cinco años que Marta ___ el trasplante, y está estupenda.", "recibir", 1, "ha recibido", "recibió", "recibía", "It's five years this month since Marta received the transplant, and she's doing brilliantly.", "\"This month\" is only the anniversary; the transplant happened once, five years ago."],
+    ["Cada vez que salían en la tele, ___ cientos de cartas de admiradores.", "recibir", 2, "han recibido", "recibieron", "recibían", "Every time they were on TV, they would receive hundreds of letters from fans.", "The letters came after every appearance, again and again."],
+    ["Van a ser padres en mayo y todavía no ___ en ningún nombre.", "pensar", 0, "han pensado", "pensaron", "pensaban", "They're going to be parents in May and they still haven't thought of a name.", "The baby hasn't arrived, so there is still time to choose."],
+    ["Viste humo en la cocina, ___ lo peor y llamaste a los bomberos.", "pensar", 1, "has pensado", "pensaste", "pensabas", "You saw smoke in the kitchen, thought the worst and called the fire brigade.", "The thought struck between two finished actions: seeing smoke and calling."],
+    ["Siempre que te retrasabas, ___ que te había pasado algo.", "pensar", 2, "hemos pensado", "pensamos", "pensábamos", "Whenever you were late, we used to think something had happened to you.", "The same worry came back every time you were late."],
+    ["Os lo explico otra vez, porque veo que aún no ___ las reglas del mus.", "entender", 0, "habéis entendido", "entendisteis", "entendíais", "I'll explain it to you all again, because I can see you still haven't understood the rules of mus.", "You still don't understand now, which is why I'm explaining again."],
+    ["Mi sobrina me lo explicó con un dibujo y lo ___ a la primera.", "entender", 1, "he entendido", "entendí", "entendía", "My niece explained it to me with a drawing and I understood it first time.", "Understanding came in one go, straight after her explanation."],
+    ["Mi abuelo ponía la radio francesa todas las noches, aunque no ___ ni papa.", "entender", 2, "ha entendido", "entendió", "entendía", "My grandfather used to put French radio on every night, although he didn't understand a word.", "It was the normal state of things behind a nightly habit."],
+    ["En lo que va de verano solo ___ ir a la playa un día.", "poder", 0, "hemos podido", "pudimos", "podíamos", "So far this summer we've only been able to go to the beach on one day.", "Summer isn't over, so there may be more beach days."],
+    ["Los bomberos ___ abrir la puerta al tercer intento y sacaron al gato.", "poder", 1, "han podido", "pudieron", "podían", "The firefighters managed to open the door at the third attempt and got the cat out.", "They succeeded once, at the third try, then got the cat out."],
+    ["Eras tan alérgico que no ___ ni entrar en una casa con gatos.", "poder", 2, "has podido", "pudiste", "podías", "You were so allergic that you couldn't even go into a house with cats.", "It was a lasting limit that came with the allergy, not one failed attempt."],
+    ["¿Qué te pasa? Es la primera vez que ___ acompañarme al fútbol.", "querer", 0, "has querido", "quisiste", "querías", "What's up with you? It's the first time you've wanted to come to the football with me.", "\"It's the first time\" looks back over everything up to now."],
+    ["Tres veces ___ dejar el fútbol, y las tres volví al mes siguiente.", "querer", 1, "he querido", "quise", "quería", "Three times I tried to give up football, and all three times I was back a month later.", "Three separate attempts, each one over when I went back."],
+    ["Os saqué entradas para el fútbol sin saber que ___ ir al teatro.", "querer", 2, "habéis querido", "quisisteis", "queríais", "I got you all tickets for the football without knowing you wanted to go to the theatre.", "The wish was already there when I bought the tickets."],
+    ["Clara está agotada: desde que nació el niño no ___ ni una noche entera.", "dormir", 0, "ha dormido", "durmió", "dormía", "Clara is exhausted: since the baby was born she hasn't slept through a single night.", "The bad nights started with the birth and haven't stopped yet."],
+    ["Perdimos el último autobús y ___ en la estación hasta que amaneció.", "dormir", 1, "hemos dormido", "dormimos", "dormíamos", "We missed the last bus and slept at the station until dawn.", "Dawn ended the sleep, which followed missing the bus."],
+    ["Subimos la escalera de puntillas porque los abuelos ___ la siesta.", "dormir", 2, "han dormido", "durmieron", "dormían", "We tiptoed up the stairs because our grandparents were having their nap.", "The nap was in progress, which is why we were quiet."],
+    ["Es la segunda vez que ___ goteras este otoño; llamad al seguro.", "tener", 0, "habéis tenido", "tuvisteis", "teníais", "It's the second time you all have had leaks this autumn; call the insurers.", "The count runs up to now, and autumn isn't over."],
+    ["De camino al aeropuerto ___ un pinchazo y perdiste el vuelo.", "tener", 1, "has tenido", "tuviste", "tenías", "On the way to the airport you had a puncture and missed your flight.", "The puncture happened once and led to the next event."],
+    ["Los gemelos no pagaron el tren porque ___ menos de cuatro años.", "tener", 2, "han tenido", "tuvieron", "tenían", "The twins didn't pay for the train because they were under four.", "Their age was a fact in the background, not an event."],
+    ["Este invierno apenas ___ frío, y eso que ya estamos en febrero.", "hacer", 0, "ha hecho", "hizo", "hacía", "It's hardly been cold this winter, even though it's already February.", "It's February, so this winter is still going on."],
+    ["En la primera etapa ___ treinta kilómetros y nos salieron ampollas a todos.", "hacer", 1, "hemos hecho", "hicimos", "hacíamos", "On the first stage we did thirty kilometres and we all got blisters.", "One stage, with a fixed distance covered and blisters as the result."],
+    ["Ayer a las siete aún ___ la maleta, y el taxi esperaba abajo.", "hacer", 2, "he hecho", "hice", "hacía", "Yesterday at seven I was still packing my case, and the taxi was waiting downstairs.", "\"Yesterday\" misleads: at seven the packing wasn't finished."],
+    ["Te lo he preguntado tres veces y todavía no me ___ decir cuánto cuesta.", "saber", 0, "has sabido", "supiste", "sabías", "I've asked you three times and you still haven't been able to tell me how much it costs.", "I'm still waiting for the answer now."],
+    ["A Inés se le escapó, y así fue como ___ lo de la fiesta sorpresa.", "saber", 1, "habéis sabido", "supisteis", "sabíais", "Inés let it slip, and that was how you all found out about the surprise party.", "It's the moment you found out, caused by Inés's slip."],
+    ["Le conté la noticia a mi madre, pero ya la ___.", "saber", 2, "ha sabido", "supo", "sabía", "I told my mother the news, but she already knew it.", "She had the information before I opened my mouth."],
+    ["El vuelo sale dentro de una hora y aún no ___ la puerta de embarque.", "decir", 0, "han dicho", "dijeron", "decían", "The flight leaves in an hour and they still haven't announced the boarding gate.", "The flight hasn't left and we're still waiting for the gate."],
+    ["Nos preguntaron si queríamos postre y ___ que sí a la vez.", "decir", 1, "hemos dicho", "dijimos", "decíamos", "They asked us if we wanted dessert and we said yes at the same time.", "It was a single answer to a single question."],
+    ["Siempre que yo proponía un plan, ___ que era muy caro.", "decir", 2, "habéis dicho", "dijisteis", "decíais", "Whenever I suggested a plan, you all used to say it was too expensive.", "The same reply came every time I suggested something."],
+    ["¡Qué vergüenza! Desde que vivo aquí no ___ a verme ni una vez.", "venir", 0, "has venido", "viniste", "venías", "Shame on you! Since I've lived here you haven't come to see me once.", "I still live here, so the time without visits runs up to now."],
+    ["El técnico ___, cambió una pieza y se marchó en diez minutos.", "venir", 1, "ha venido", "vino", "venía", "The engineer came, changed a part and left within ten minutes.", "Coming was the first of three quick, finished actions."],
+    ["Anoche me crucé con Raúl en el portal: yo ___ de correr y él se iba.", "venir", 2, "he venido", "vine", "venía", "Last night I ran into Raúl in the entrance hall: I was coming back from a run and he was leaving.", "\"Last night\" misleads: I was still on my way in when we met."],
+    ["Estamos a veinte de diciembre y todavía no ___ el árbol de Navidad.", "poner", 0, "hemos puesto", "pusimos", "poníamos", "It's the twentieth of December and we still haven't put the Christmas tree up.", "The tree isn't up yet, and there is still time."],
+    ["Empezó a granizar y ___ una manta encima del coche justo a tiempo.", "poner", 1, "habéis puesto", "pusisteis", "poníais", "It started to hail and you all put a blanket over the car just in time.", "It was one quick reaction to the hail starting."],
+    ["No entré porque en la puerta ___ «cerrado por vacaciones».", "poner", 2, "ha puesto", "puso", "ponía", "I didn't go in because the door said \"closed for holidays\".", "The sign was there with those words when I arrived."],
+    ["En todo el día no ___ de casa, y necesito que me dé el aire.", "salir", 0, "he salido", "salí", "salía", "I haven't left the house all day, and I need some fresh air.", "The day isn't over and I'm still indoors, wanting to go out."],
+    ["Cayó el telón y los actores ___ a saludar tres veces.", "salir", 1, "han salido", "salieron", "salían", "The curtain fell and the actors came out to take a bow three times.", "Three bows, counted and finished, after the curtain fell."],
+    ["En primero de carrera ___ de jueves a domingo y dormías hasta las tantas.", "salir", 2, "has salido", "saliste", "salías", "In your first year at university you used to go out from Thursday to Sunday and sleep in till all hours.", "It was your weekly routine, alongside sleeping in."],
+    ["Solo estamos a martes y esta semana ya ___ dos avisos de nieve.", "dar", 0, "han dado", "dieron", "daban", "It's only Tuesday and they've already issued two snow warnings this week.", "It's only Tuesday, so the week's count is still open."],
+    ["Me ___ un abrazo en el andén y subiste al tren sin mirar atrás.", "dar", 1, "has dado", "diste", "dabas", "You gave me a hug on the platform and got on the train without looking back.", "One hug, over before you got on the train."],
+    ["Alquilamos aquella habitación porque ___ al mar.", "dar", 2, "ha dado", "dio", "daba", "We rented that room because it looked out on the sea.", "The sea view was a permanent feature of the room, not an event."],
+    ["En los diez años que llevamos aquí siempre ___ unos vecinos estupendos.", "ser", 0, "habéis sido", "fuisteis", "erais", "In the ten years we've been here you all have always been wonderful neighbours.", "We still live here, so the ten years run up to now."],
+    ["Me contrataron un lunes, ___ camarero tres días y el viernes me despidieron.", "ser", 1, "he sido", "fui", "era", "They took me on one Monday, I was a waiter for three days and on Friday they sacked me.", "The job lasted three days and then ended."],
+    ["En Nochevieja no nos dejaron entrar en la discoteca porque ___ menores de edad.", "ser", 2, "hemos sido", "fuimos", "éramos", "On New Year's Eve they didn't let us into the club because we were under age.", "The night is just the setting; our age was a fact, not an event."],
+    ["Mi madre lleva un mes jubilada y no ___ quieta ni un solo día.", "estar", 0, "ha estado", "estuvo", "estaba", "My mother has been retired for a month and she hasn't been still for a single day.", "She is still retired, so the month runs up to now."],
+    ["Se paró el ascensor, ___ dentro casi una hora y saliste riéndote.", "estar", 1, "has estado", "estuviste", "estabas", "The lift stopped, you were inside for almost an hour and you came out laughing.", "The hour was over once you came out."],
+    ["El lunes, cuando cortaron la carretera, ¿___ a este lado o al otro?", "estar", 2, "habéis estado", "estuvisteis", "estabais", "On Monday, when they closed the road, were you all on this side or the other?", "It asks where you already were at the moment the road closed."],
+    ["Vivo a dos calles del Bernabéu y en mi vida ___ a un partido.", "ir", 0, "he ido", "fui", "iba", "I live two streets from the Bernabéu and I've never been to a match in my life.", "My life is still going on, and so is the chance to go."],
+    ["Hoy hace diez años que mis padres se ___ a vivir a la costa.", "ir", 1, "han ido", "fueron", "iban", "It's ten years ago today that my parents went to live on the coast.", "\"Today\" is only the anniversary; they left once, ten years ago."],
+    ["El domingo ___ tan contentos por la autovía cuando se paró el motor.", "ir", 2, "hemos ido", "fuimos", "íbamos", "On Sunday we were driving happily along the motorway when the engine stopped.", "We were in the middle of the journey when the engine stopped."]
 ];
 // Ser or estar: sentence, ser form, estar form, answer (0 ser, 1 estar), English, reason
 var SE_ROWS = [
@@ -3384,7 +3595,13 @@ function swMake(style) {
 function pinSay(text, slow) { var u = new SpeechSynthesisUtterance(text.replace(/[()]/g, '')); u.lang = 'es-ES'; u.rate = slow ? 0.45 : 0.8; speakNow(u); }
 function pinSayRow(what) { return '<div class="pin-say">' + pinBtn('Play again 🔊', 'pinSay(' + what + ')') + pinBtn('Slow 🐢', 'pinSay(' + what + ',true)') + '</div>'; }
 function swLength() { var n = swOpt('len', '10'); return n === 'endless' ? 0 : Number(n); }
-function swWeakKeys() { return Object.keys(swStore()).filter(function(k) { var r = swStore()[k]; return r.miss > 0 && r.run < 5 && (swKind !== 'ea' || k.indexOf('/') > -1); }); }
+function swWeakKeys() { var forms = swKind === 'ch' ? chPool().map(function(x) { return x.key; }) : null; return Object.keys(swStore()).filter(function(k) { var r = swStore()[k]; return r.miss > 0 && r.run < 5 && (swKind !== 'ea' || k.indexOf('/') > -1) && (!forms || forms.indexOf(k) > -1) && (swKind !== 'qf' || qfFits(k)); }); }
+function qfFits(k) {
+    var set = swOpt('qfKind', 'part'), a = k.split(': ');
+    if (set !== 'mixed' && a[1] !== QF_LABEL[set]) return false;
+    if (a[1] !== QF_LABEL.word || !swOpt('qwTricky', false)) return true;
+    return masterVerbDictionary.concat(QW_EXTRA).some(function(v) { return v.verb === a[0] && qwOdd(v).indexOf(true) > -1; });
+}
 var swSeen = {}, grSeen = {}, swRecent = [];   // swRecent: the last three verbs, newest first
 function swStart(weak) { swSeen = {}; swWeakOnly = weak; swAsked = 0; swRight = 0; swQ = null; swNext(); }
 function swSig(x) { return swKind === 'ea' && !x.heard ? x.key : x.prompt + x.ask + (x.say || ''); }
@@ -3410,7 +3627,7 @@ function swNext() {
     }
     if (!q && swAsked) { swFinish(); pinMsg += ' There was nothing different left to ask.'; pinDraw(); return; }
     if (!q) {
-        pinMsg = swWeakOnly ? 'Those weak spots can’t be drilled with what is ticked in Options.' : swKind === 'sw' && style === 'answer' ? 'Answer it needs Tú or Vosotros ticked in Options.' : 'Nothing to drill. Tick more verbs, tenses or pronouns in Options.';
+        pinMsg = swKind === 'ch' ? 'Nothing changes with those types in that tense. Try another round or type.' : swWeakOnly ? 'Those weak spots can’t be drilled with what is ticked in Options.' : swKind === 'qf' && swOpt('qfKind', 'part') === 'word' && swOpt('qwTricky', false) ? 'No tricky forms with what is ticked in Options. Tick irregular verbs, or turn off Tricky forms only.' : swKind === 'sw' && style === 'answer' ? 'Answer it needs Tú or Vosotros ticked in Options.' : 'Nothing to drill. Tick more verbs, tenses or pronouns in Options.';
         pinScreen = swKind + '-start'; pinDraw(); return;
     }
     swSeen[swSig(q)] = true; if (q.v.verb) swRecent = [q.v.verb].concat(swRecent).slice(0, 3); swQ = q; swPick = null; swShown = false; swBlanked = false; swAsked++; pinScreen = 'sw'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
@@ -3446,7 +3663,7 @@ function swHtml() {
     if (pinScreen === 'menu') return pinBtn('🔁 Switch<br><small>Change a form, or answer a question</small>', "pinShow('sw-start')", 'pin-wide') +
         pinBtn('🔲 Grid<br><small>Which boxes does this form fit?</small>', "pinShow('gr-start')", 'pin-wide') +
         pinBtn('💬 Meaning<br><small>Match Spanish and English</small>', "pinShow('mn-start')", 'pin-wide') +
-        pinBtn('⚡ Quick forms<br><small>Participles, future and preterite stems</small>', "pinShow('qf-start')", 'pin-wide') +
+        pinBtn('⚡ Quick forms<br><small>Participles, future stems and the preterite</small>', "pinShow('qf-start')", 'pin-wide') +
         pinBtn('🥾 Does it change?<br><small>Stem and spelling changes</small>', "pinShow('ch-start')", 'pin-wide') +
         pinBtn('👂 Stress ear<br><small>Hear hablo or habló</small>', "pinShow('ea-start')", 'pin-wide') +
         pinBtn('🕰️ Which past?<br><small>Perfect, preterite or imperfect</small>', "pinShow('wp-start')", 'pin-wide') +
@@ -3469,7 +3686,7 @@ function swHtml() {
     var len = swLength(), done = swPick !== null, hidden = swOpt(swHideKey(), false) && !swShown, right = done && swQ.options[swPick] === swQ.answer;
     return '<div class="pin-row"><small>Question ' + swAsked + (len ? ' of ' + len : '') + '</small><small style="text-align:right">' + swRight + ' correct</small></div>' +
         '<div class="pin-card"><div class="' + (swQ.long ? 'pin-sent' : 'pin-big') + '">' + (done && swQ.say ? swQ.say : done && swQ.full ? swQ.full : swQ.prompt) + '</div>' + (swQ.note ? '<small>' + swQ.note + '</small>' : '') +
-        '<div style="font-weight:700;color:' + (swQ.colour || 'var(--accent)') + '">' + swQ.ask + '</div><small>' + (swKind === 'qf' || swKind === 'ch' ? swQ.v.meaning : swQ.v.verb ? swQ.v.verb + ': ' + swQ.v.meaning : '') + '</small><br>' + (swQ.toEn === false ? '' : pinSayRow(swQ.say ? 'swQ.say' : 'swQ.prompt')) + '</div>' +
+        '<div style="font-weight:700;color:' + (swQ.colour || 'var(--accent)') + '">' + swQ.ask + '</div><small>' + (swQ.sub !== undefined ? swQ.sub : swKind === 'qf' || swKind === 'ch' ? swQ.v.meaning : swQ.v.verb ? swQ.v.verb + ': ' + swQ.v.meaning : '') + '</small><br>' + (swQ.toEn === false ? '' : pinSayRow(swQ.say ? 'swQ.say' : 'swQ.prompt')) + '</div>' +
         (hidden ? pinBtn('Show answers (or swipe right)', 'swReveal()', 'pin-main') : swQ.options.map(function(o, i) {
             if (done && o !== swQ.answer && i !== swPick && !swQ.heard) return '';   // once answered, unused choices go (Stress ear pairs stay)
             var mark = !done ? '' : o === swQ.answer ? '✓ ' : i === swPick ? '✖ ' : '';
@@ -3502,7 +3719,7 @@ function pinExtras(body) {
         row.appendChild(back);
         row.insertAdjacentHTML('beforeend', '<strong style="text-align:center;font-size:1.15rem">' + PIN_TITLES[pinScreen.slice(0, -6)] + '</strong>');
         var kind = pinScreen.slice(0, -6);
-        if (kind !== 'gr' && kind !== 'se') {
+        if (kind !== 'gr' && kind !== 'se' && kind !== 'ch') {
             row.insertAdjacentHTML('afterend', swPill(kind + 'All', 'Use everything'));
             if (swData.opts[kind + 'All']) body.querySelectorAll('small').forEach(function(x) {
                 x.textContent = x.textContent.replace(/(Uses the [^.]*ticked in Options|Uses the verbs ticked in Options)/, 'Uses everything, ignoring your ticks in Options');
