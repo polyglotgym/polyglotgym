@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spanish Verbs (v5)</title>
+    <title>Spanish Verbs (v7)</title>
     <style>
         :root {
             --bg-color: #0c090a;
@@ -516,8 +516,10 @@
 <p>Your progress is stored only in this browser. Clearing the browser's data, or moving to a new phone, would erase it. In Options, <strong>Save backup</strong> downloads a small file and <strong>Restore backup</strong> loads one back in, replacing the current progress. Save one now and then.</p>
 <div class="guide-subsection">Regular verbs only</div>
 <p>The switch under Active Verb Classes keeps just the fully regular verbs (hablar, cantar, trabajar, estudiar, comer, beber, aprender, vivir, escribir, recibir): no stem-changers, irregular-yo verbs or irregulars. The -AR, -ER and -IR boxes still decide which of those to include.</p>
+<div class="guide-subsection">Drills: how the rounds work</div>
+                <p>Once you answer, only the right choice stays on screen, plus the one you tapped if it was wrong. Undo brings them all back. A verb does not come back within three questions, as long as enough verbs are ticked in Options. Grid and Ser or estar? work in their own way.</p>
 <div class="guide-subsection">Drills: Switch</div>
-                <p>Open it from the Drills button in Options. Change it asks for another person or tense; Answer it asks you to reply to a question. Tap one of the four answers. It uses the verbs, tenses and pronouns ticked in Options. A weak spot clears after 5 right in a row. With Swipe for answers on, say your answer first, then swipe right to see the choices. After answering, swipe right for the next question, left to undo.</p>
+                <p>Open it from the Drills button in Options. Change it asks for another person or tense; Answer it asks you to reply to a question, following a cue: Yes, No with someone else (<em>No, ella habló</em>), or No with another time (<em>No, hablaré mañana</em>). Tap one of the four answers. Time words follow Spain usage: <em>ayer</em> takes the preterite and <em>esta mañana</em> the perfect. Time cues leave out verbs for states, such as <em>ser</em> and <em>saber</em>, and need at least two tenses ticked. It uses the verbs, tenses and pronouns ticked in Options. A weak spot clears after 5 right in a row. With Swipe for answers on, say your answer first, then swipe right to see the choices. After answering, swipe right for the next question, left to undo.</p>
 <div class="guide-subsection">Drills: Grid</div>
                 <p>Also under Drills. Tap every box the form fits, then Check. Use everything ignores what is ticked in Options. A dashed green box is one you missed. Fill the grid ends when every box has been answered correctly: Standard keeps one verb and lights your boxes, Challenge changes verb and keeps them blank. Swipe right to check or move on, left to clear.</p>
 <div class="guide-subsection">Drills: Meaning</div>
@@ -2968,7 +2970,7 @@ swTap = function(i) {
     if (swKind !== 'ea' || swPick !== null || !swQ.heard) return swTapOne(i);
     if (swQ.first === undefined) { swQ.first = i; pinDraw(); }
     else if (swQ.first === i) { delete swQ.first; pinDraw(); }
-    else swTapOne(swQ.first);
+    else { var first = swQ.first; delete swQ.first; swTapOne(first); }   // forget the first tap, so Undo starts clean
 };
 function eaDecorate(body) {
     var card = body.querySelector('.pin-card'), done = swPick !== null || swBlanked;
@@ -3285,42 +3287,97 @@ function swShow(v, t, p) {
     return shared ? '(' + (p === 'el' ? 'él' : p) + ') ' + f : f;
 }
 function swName(p) { return p === 'el' ? 'él/ella' : p === 'tu' ? 'tú' : p; }
+// Answer it: three kinds of cue. "yes" swaps you for I; "who" hands the action to someone else; "when" moves it in time.
+// skip = tenses that could also be right with that time word, so they are never offered as wrong answers (Spain usage)
+var SW_WHEN = [
+    { t: 'fut', en: 'tomorrow', es: 'mañana', skip: ['pres', 'cond'] },
+    { t: 'pres', en: 'now', es: 'ahora', skip: ['pp', 'fut', 'cond'] },
+    { t: 'pret', en: 'yesterday', es: 'ayer', skip: ['impf'] },
+    { t: 'pp', en: 'this morning', es: 'esta mañana', skip: ['pret', 'impf', 'pres', 'fut'] },
+    { t: 'impf', en: 'as a child', skip: ['pret', 'pp'] }
+];
+var SW_CHILD = { yo: [['as a boy', 'de pequeño'], ['as a girl', 'de pequeña']], nosotros: [['as boys', 'de pequeños'], ['as girls', 'de pequeñas']] };
+var SW_WHO = [{ p: 'el', en: 'he', es: 'él' }, { p: 'el', en: 'she', es: 'ella' }, { p: 'ellos', en: 'the boys', es: 'ellos' }, { p: 'ellos', en: 'the girls', es: 'ellas' }];
+// states, which sit badly with a time word ("No, viví ayer")
+var SW_STATE = ['Ser', 'Estar', 'Tener', 'Poder', 'Querer', 'Saber', 'Entender', 'Vivir'];
+var SW_ALL = ['pres', 'pret', 'impf', 'pp', 'fut', 'cond'];
+function swDoes(v, t, many) {
+    if (t === 'fut') return 'will';
+    if (t === 'cond') return 'would';
+    if (t === 'pp') return many ? 'have' : 'has';
+    if (v.verb === 'Poder') return t === 'pres' ? 'can' : 'could';
+    if (v.verb === 'Ser' || v.verb === 'Estar') return t === 'pres' ? (many ? 'are' : 'is') : (many ? 'were' : 'was');
+    return t === 'pres' ? (many ? 'do' : 'does') : 'did';
+}
+function swAnswer(kind) {
+    var verbs = swVerbs(), ts = swTenses(), ps = swPersons();
+    if (kind === 'when') verbs = verbs.filter(function(x) { return SW_STATE.indexOf(x.verb) < 0; });
+    var pairs = [['tu', 'yo', 'to one person'], ['vosotros', 'nosotros', 'to a group']].filter(function(a) { return ps.indexOf(a[0]) > -1; });
+    if (!verbs.length || !ts.length || !pairs.length) return null;
+    var v = swAny(verbs), a = swAny(pairs), from = a[0], p = a[1], t = swAny(ts), to, lead = 'No, ', tail = '', skip, q = { v: v, note: a[2], kind: kind };
+    if (kind === 'when') {
+        if (ts.length < 2) return null;
+        var cue = swAny(SW_WHEN.filter(function(x) { return ts.indexOf(x.t) > -1; })), child = cue.t === 'impf' ? swAny(SW_CHILD[p]) : null;
+        to = cue.t; skip = cue.skip; t = swAny(ts.filter(function(x) { return x !== to; }));
+        tail = ' ' + (child ? child[1] : cue.es);
+        q.ask = 'Reply: No, ' + (child ? child[0] : cue.en);
+        q.key = 'Reply “No, ' + cue.en + '”';
+    } else {
+        to = t;
+        // the three past tenses can often answer each other, so they never compete here
+        skip = /pret|impf|pp/.test(t) ? ['pret', 'impf', 'pp'].filter(function(x) { return x !== t; }) : [];
+        if (kind === 'who') {
+            var who = SW_WHO.filter(function(x) { return ps.indexOf(x.p) > -1; });
+            if (!who.length) return null;
+            var w = swAny(who); p = w.p; lead = 'No, ' + w.es + ' ';
+            q.ask = 'Reply: No, ' + w.en + ' ' + swDoes(v, t, p === 'ellos');
+            q.key = 'Reply “No, ' + w.es + '”, ' + tenseNamesFullMap[t];
+        } else {
+            lead = 'Sí, ';
+            if (t === 'fut') skip = ['pres']; if (t === 'pres') skip = ['fut'];   // ¿Vendrás? Sí, vengo
+            q.ask = 'Reply: Yes';
+            q.key = 'Reply with ' + swName(p) + ', ' + tenseNamesFullMap[t];
+        }
+    }
+    var say = function(x, y) { return lead + swForm(v, x, y) + tail; }, f = swForm(v, t, from);
+    q.prompt = '¿' + f.charAt(0).toUpperCase() + f.slice(1) + '?';
+    q.answer = say(to, p);
+    var first = [say(t, from)], rest = [], no = [q.answer], opts = [q.answer];   // first: echoing the question
+    if (kind === 'when') first.push(say(t, p));                                   // or keeping its tense
+    SW_ALL.forEach(function(x) { if (x !== to) rest.push(say(x, p)); });
+    subjectPronounsArray.forEach(function(x) { if (x !== p) rest.push(say(to, x)); });
+    // a skipped tense must not slip in, even through an identical form
+    skip.forEach(function(x) { subjectPronounsArray.forEach(function(y) { no.push(say(x, y)); }); });
+    swShuffle(first).concat(swShuffle(rest)).forEach(function(o) { if (opts.length < 4 && opts.indexOf(o) < 0 && no.indexOf(o) < 0) opts.push(o); });
+    q.options = swShuffle(opts);
+    return q;
+}
 function swMake(style) {
+    if (style === 'answer') {
+        // never the same kind of cue twice running, unless the ticks leave only one (weak spots may need any kind)
+        var last = swWeakOnly ? null : swQ && swQ.kind, kinds = swShuffle(['yes', 'who', 'when'].filter(function(k) { return k !== last; }));
+        return swAnswer(kinds[0]) || swAnswer(kinds[1]) || swAnswer(last || kinds[2]);
+    }
     var verbs = swVerbs(), ts = swTenses(), ps = swPersons();
     if (!verbs.length || !ts.length || !ps.length) return null;
-    var v = swAny(verbs), t = swAny(ts), q = { v: v, note: '' }, from, p, to = t, first = [], rest = [];
-    var lead = style === 'answer' ? 'Sí, ' : '', say = function(x, y) { return lead + swForm(v, x, y); };
-    if (style === 'answer') {
-        var pairs = [['tu', 'yo', 'to one person'], ['vosotros', 'nosotros', 'to a group']].filter(function(a) { return ps.indexOf(a[0]) > -1; });
-        if (!pairs.length) return null;
-        var a = swAny(pairs); from = a[0]; p = a[1]; q.note = a[2];
-        var f = swForm(v, t, from);
-        q.prompt = '¿' + f.charAt(0).toUpperCase() + f.slice(1) + '?';
-        q.ask = 'Tap the reply';
-        q.key = 'Reply with ' + swName(p) + ', ' + tenseNamesFullMap[t];
-        first.push(say(t, from));                       // echoing the question
-    } else {
-        var others = ts.filter(function(x) { return x !== t; });
-        var hard = swOpt('swHard', false) && others.length && ps.length > 1;
-        var what = hard ? 'both' : (ps.length < 2 || (others.length && Math.random() < 0.5)) ? 'tense' : 'person';
-        if (what === 'tense' && !others.length) return null;
-        from = p = swAny(ps);
-        if (what !== 'tense') p = swAny(ps.filter(function(x) { return x !== from; }));
-        if (what !== 'person') to = swAny(others);
-        if (swForm(v, t, from) === swForm(v, to, p)) return null;   // nothing would change
-        q.prompt = swShow(v, t, from);
-        q.ask = 'Now ' + [what !== 'tense' ? swName(p) : '', what !== 'person' ? tenseNamesFullMap[to].toLowerCase() : ''].filter(Boolean).join(', ');
-        q.key = 'Change to ' + swName(p) + ', ' + tenseNamesFullMap[to];
-    }
+    var v = swAny(verbs), t = swAny(ts), q = { v: v, note: '' }, from, p, to = t, rest = [];
+    var say = function(x, y) { return swForm(v, x, y); };
+    var others = ts.filter(function(x) { return x !== t; });
+    var hard = swOpt('swHard', false) && others.length && ps.length > 1;
+    var what = hard ? 'both' : (ps.length < 2 || (others.length && Math.random() < 0.5)) ? 'tense' : 'person';
+    if (what === 'tense' && !others.length) return null;
+    from = p = swAny(ps);
+    if (what !== 'tense') p = swAny(ps.filter(function(x) { return x !== from; }));
+    if (what !== 'person') to = swAny(others);
+    if (swForm(v, t, from) === swForm(v, to, p)) return null;   // nothing would change
+    q.prompt = swShow(v, t, from);
+    q.ask = 'Now ' + [what !== 'tense' ? swName(p) : '', what !== 'person' ? tenseNamesFullMap[to].toLowerCase() : ''].filter(Boolean).join(', ');
+    q.key = 'Change to ' + swName(p) + ', ' + tenseNamesFullMap[to];
     q.answer = say(to, p);
-    ['pres', 'pret', 'impf', 'pp', 'fut', 'cond'].forEach(function(x) { if (x !== to) rest.push(say(x, p)); });
+    SW_ALL.forEach(function(x) { if (x !== to) rest.push(say(x, p)); });
     subjectPronounsArray.forEach(function(x) { if (x !== p) rest.push(say(to, x)); });
-    var opts = [q.answer], bare = [swForm(v, to, p)];
-    var add = function(o) {
-        var b = o.replace(/^Sí, /, '').replace(/^\([^)]*\) /, '');
-        if (opts.length < 4 && bare.indexOf(b) < 0) { opts.push(o); bare.push(b); }
-    };
-    swShuffle(first).concat(swShuffle(rest)).forEach(add);
+    var opts = [q.answer];
+    swShuffle(rest).forEach(function(o) { if (opts.length < 4 && opts.indexOf(o) < 0) opts.push(o); });
     q.options = swShuffle(opts);
     return q;
 }
@@ -3328,29 +3385,35 @@ function pinSay(text, slow) { var u = new SpeechSynthesisUtterance(text.replace(
 function pinSayRow(what) { return '<div class="pin-say">' + pinBtn('Play again 🔊', 'pinSay(' + what + ')') + pinBtn('Slow 🐢', 'pinSay(' + what + ',true)') + '</div>'; }
 function swLength() { var n = swOpt('len', '10'); return n === 'endless' ? 0 : Number(n); }
 function swWeakKeys() { return Object.keys(swStore()).filter(function(k) { var r = swStore()[k]; return r.miss > 0 && r.run < 5 && (swKind !== 'ea' || k.indexOf('/') > -1); }); }
-var swSeen = {}, grSeen = {};
+var swSeen = {}, grSeen = {}, swRecent = [];   // swRecent: the last three verbs, newest first
 function swStart(weak) { swSeen = {}; swWeakOnly = weak; swAsked = 0; swRight = 0; swQ = null; swNext(); }
 function swSig(x) { return swKind === 'ea' && !x.heard ? x.key : x.prompt + x.ask + (x.say || ''); }
 function swNext() {
     var n = swLength(), weak = swWeakKeys(), style = swOpt('swStyle', 'change'), q = null, i;
     if ((n && swAsked >= n) || (swWeakOnly && !weak.length)) { swFinish(); return; }
     var want = weak.length && (swWeakOnly || Math.random() < 0.3);
-    // a second pass starts afresh once every possible question has been used
+    // Best pick: a verb not used in the last three questions. With few verbs ticked, the one used longest ago.
+    // A second pass starts afresh once every possible question has been used.
     for (var pass = 0; pass < 2 && !q; pass++) {
     if (pass) swSeen = {};
+    var best = -1;
     for (i = 0; i < 800; i++) {
         var dir = swOpt('mnDir', 'es');
         var c = swKind === 'wp' || swKind === 'se' ? sentMake() : swKind === 'ea' ? eaMake() : swKind === 'ch' ? chMake() : swKind === 'qf' ? qfMake(swOpt('qfKind', 'part')) : swKind === 'mn' ? mnMake(dir === 'mixed' ? swAny(['es', 'en']) : dir) : swMake(swWeakOnly || style === 'mixed' ? swAny(['change', 'answer']) : style);
         if (!c || swSeen[swSig(c)] || (swQ && c.prompt === swQ.prompt && c.ask === swQ.ask && c.say === swQ.say)) continue;
-        if (!want || weak.indexOf(c.key) > -1) { q = c; break; }
-        if (!swWeakOnly) q = c;
+        var hit = want && weak.indexOf(c.key) > -1, age = c.v.verb ? swRecent.indexOf(c.v.verb) : -1;
+        if (swWeakOnly && !hit) continue;
+        var score = (age < 0 ? 3 : age) * 2 + (hit ? 1 : 0);
+        if (score > best) { best = score; q = c; }
+        if (best === (want ? 7 : 6)) break;
     }
     }
+    if (!q && swAsked) { swFinish(); pinMsg += ' There was nothing different left to ask.'; pinDraw(); return; }
     if (!q) {
         pinMsg = swWeakOnly ? 'Those weak spots can’t be drilled with what is ticked in Options.' : swKind === 'sw' && style === 'answer' ? 'Answer it needs Tú or Vosotros ticked in Options.' : 'Nothing to drill. Tick more verbs, tenses or pronouns in Options.';
         pinScreen = swKind + '-start'; pinDraw(); return;
     }
-    swSeen[swSig(q)] = true; swQ = q; swPick = null; swShown = false; swBlanked = false; swAsked++; pinScreen = 'sw'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
+    swSeen[swSig(q)] = true; if (q.v.verb) swRecent = [q.v.verb].concat(swRecent).slice(0, 3); swQ = q; swPick = null; swShown = false; swBlanked = false; swAsked++; pinScreen = 'sw'; pinDraw(); pinEl('pin-screen').scrollTop = 0;
     if (q.say) pinSay(q.say); else if (autoSpeakInfinitiveSetting && q.toEn !== false) pinSay(q.prompt);
 }
 function swReveal() { swShown = true; pinDraw(); }
@@ -3408,11 +3471,12 @@ function swHtml() {
         '<div class="pin-card"><div class="' + (swQ.long ? 'pin-sent' : 'pin-big') + '">' + (done && swQ.say ? swQ.say : done && swQ.full ? swQ.full : swQ.prompt) + '</div>' + (swQ.note ? '<small>' + swQ.note + '</small>' : '') +
         '<div style="font-weight:700;color:' + (swQ.colour || 'var(--accent)') + '">' + swQ.ask + '</div><small>' + (swKind === 'qf' || swKind === 'ch' ? swQ.v.meaning : swQ.v.verb ? swQ.v.verb + ': ' + swQ.v.meaning : '') + '</small><br>' + (swQ.toEn === false ? '' : pinSayRow(swQ.say ? 'swQ.say' : 'swQ.prompt')) + '</div>' +
         (hidden ? pinBtn('Show answers (or swipe right)', 'swReveal()', 'pin-main') : swQ.options.map(function(o, i) {
+            if (done && o !== swQ.answer && i !== swPick && !swQ.heard) return '';   // once answered, unused choices go (Stress ear pairs stay)
             var mark = !done ? '' : o === swQ.answer ? '✓ ' : i === swPick ? '✖ ' : '';
             return pinBtn(mark + o, 'swTap(' + i + ')', 'pin-wide' + (!done ? '' : o === swQ.answer ? ' sw-ok' : i === swPick ? ' sw-no' : ''));
         }).join('')) +
         (done && swQ.reveal ? '<div class="pin-card">' + swQ.reveal + '</div>' : '') +
-        (done ? '<p><small>' + (right ? 'Correct.' : 'Not quite: the ✓ answer is the right one.') + (swQ.toEn ? '' : swQ.long ? ' Tap any choice to hear it in the sentence.' : swKind === 'qf' || swKind === 'ch' ? ' Tap any choice to hear the answer.' : ' Tap any answer to hear it.') + '</small></p>' +
+        (done ? '<p><small>' + (right ? 'Correct.' : 'Not quite: the ✓ answer is the right one.') + (swQ.toEn ? '' : swQ.long ? ' Tap an answer to hear it in the sentence.' : swKind === 'qf' || swKind === 'ch' ? ' Tap an answer to hear the right one.' : ' Tap an answer to hear it.') + '</small></p>' +
             (swOpt(swHideKey(), false) && right ? (swBlanked ? '<p><small>Added to weak spots.</small></p>' : pinBtn('I blanked: add to weak spots', 'swBlank()', 'pin-wide')) : '') +
             '<div class="pin-row">' + pinBtn('← Undo', 'swUndo()') + pinBtn(len && swAsked >= len ? 'Finish' : 'Next', 'swNext()', 'on') + '</div>' : '') +
         pinBtn('End round', 'swFinish()', 'pin-wide');
