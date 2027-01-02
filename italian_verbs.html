@@ -534,7 +534,7 @@
                 <div class="guide-subsection">Finishing early</div>
                 <p>Once you have answered at least one card, tap 🏳️ beside Progress to stop there and see your results. <strong>▶ Keep going</strong> takes you back to the remaining cards.</p>
                 <div class="guide-subsection">Drills: Switch</div>
-                <p>Open it from the <strong>🧩 Drills</strong> button in Options. <strong>Change it</strong> asks for another person or tense; <strong>Answer it</strong> asks you to reply to a question, following a cue: <em>Yes</em>, <em>No, someone else</em>, or <em>No, another time</em>. Tap one of the four answers. It uses what is ticked in Options unless <strong>Use everything</strong> is on. The remote past only appears in Change it. Drill results do not move cards between your piles; missed question types are kept as weak spots until you get them right five times in a row.</p>
+                <p>Open it from the <strong>🧩 Drills</strong> button in Options. <strong>Change it</strong> asks for another person or tense; <strong>Answer it</strong> asks you to reply to a question, following a cue: <em>Yes</em>, <em>No, someone else</em> (<em>No, l'ha fatto lei</em>, with the new person last, as Italian does for contrast), or <em>No, another time</em> (<em>Sei venuto ieri? No, verrò domani</em>). <em>Not now, but as a child</em> sets childhood against now: <em>Adesso no, ma da bambino cantavo</em>. Many verbs carry a small word such as <em>lo</em> (it) or <em>ci</em> (there). Time cues need at least two of these ticked: presente, passato prossimo and futuro. Childhood needs the presente and imperfetto. Tap one of the four answers. It uses what is ticked in Options unless <strong>Use everything</strong> is on. The remote past only appears in Change it. Drill results do not move cards between your piles; missed question types are kept as weak spots until you get them right five times in a row.</p>
                 <div class="guide-subsection">Drills: Essere or avere?</div>
                 <p>Also under Drills. Pick <strong>essere</strong> or <strong>avere</strong> for the sentence, then the whole answer; both must be right to score. It uses the passato prossimo, including some reflexive verbs and extra verbs that are not in your main deck, whatever is ticked in Options. Verbs that can take either helper are left out.</p>
                 <div class="guide-subsection">Drills: Quick forms</div>
@@ -3002,64 +3002,94 @@ function swShow(v, t, p) {
 }
 function swName(p) { return p === 'lui' ? 'lui/lei' : p; }
 // Answer it: three kinds of cue. "yes" swaps you for I; "who" hands the action to someone else; "when" moves it in time.
+// The question names its own time (Sei venuto ieri?), so that "No" has something to correct.
 // skip = tenses that could also be right with that time word, so they are never offered as wrong answers
 var SW_WHEN = [
     { t: 'fut', en: 'tomorrow', it: 'domani', skip: ['pres', 'cond'] },
-    { t: 'pres', en: 'right now', it: 'adesso', skip: ['pp', 'cond'] },
-    { t: 'pp', en: 'yesterday', it: 'ieri', skip: ['impf'] },
-    { t: 'impf', en: 'as a child', it: 'da bambino', skip: ['pp'] }
+    { t: 'pres', en: 'right now', it: 'adesso', skip: ['pp', 'fut', 'cond'] },
+    { t: 'pp', en: 'yesterday', it: 'ieri', skip: ['impf'] }
 ];
+// childhood against now: Canti adesso? Adesso no, ma da bambina cantavo. Only verbs that suit it
+var SW_CHILD_VERBS = ['Cantare', 'Andare', 'Fare', 'Dire', 'Venire', 'Abitare', 'Potere', 'Avere', 'Volere', 'Essere', 'Credere'];
 var SW_WHO = [
     { p: 'lui', g: 'm', en: 'he', it: 'lui' },
     { p: 'lui', g: 'f', en: 'she', it: 'lei' },
     { p: 'loro', g: 'm', en: 'the boys', it: 'loro' },
     { p: 'loro', g: 'f', en: 'the girls', it: 'loro' }
 ];
-var SW_AUX_EN = { pres: ['does', 'do'], impf: ['did', 'did'], pp: ['did', 'did'], fut: ['will', 'will'], cond: ['would', 'would'] };
+// states, which sit badly with yesterday or tomorrow
+var SW_STATE = ['Essere', 'Stare', 'Avere', 'Potere', 'Volere', 'Abitare', 'Credere', 'Capire'];
+// verbs that sound unfinished alone: Lo fai? L'hai fatto? Ci vai?
+var SW_LO = ['Comprare', 'Trovare', 'Vendere', 'Ricevere', 'Sentire', 'Capire', 'Finire', 'Fare', 'Dire', 'Volere', 'Essere'], SW_CI = ['Andare', 'Credere'], SW_QUI = ['Abitare', 'Stare'];
+function swClitic(v, t) {
+    if (v.verb === 'Avere') return t === 'pp' ? "l'" : "ce l'";
+    if (SW_CI.indexOf(v.verb) > -1) return 'ci ';
+    if (SW_LO.indexOf(v.verb) < 0) return '';
+    return t === 'pp' && v.aux === 'avere' ? "l'" : 'lo ';
+}
+function swDoes(v, t, many) {
+    if (t === 'fut') return 'will';
+    if (t === 'cond') return 'would';
+    if (v.verb === 'Potere') return t === 'pres' ? 'can' : 'could';
+    if (v.verb === 'Essere') return t === 'pres' ? (many ? 'are' : 'is') : (many ? 'were' : 'was');
+    return t === 'pres' ? (many ? 'do' : 'does') : 'did';
+}
 function swAnswer(kind) {
-    var verbs = swVerbs(), ts = swTenses().filter(function(x) { return x !== 'pret'; }), ps = swPersons();
+    var verbs = swVerbs(), ts = swTenses().filter(function(x) { return x !== 'pret'; }), ps = swPersons(), has = function(t) { return ts.indexOf(t) > -1; };
     var all = ['pres', 'impf', 'pp', 'fut', 'cond'];
     var pairs = [['tu', 'io', 'to one person'], ['voi', 'noi', 'to a group']].filter(function(a) { return ps.indexOf(a[0]) > -1; });
     if (!verbs.length || !ts.length || !pairs.length) return null;
-    var v = swAny(verbs), a = swAny(pairs), from = a[0], t = swAny(ts), to = t, p = a[1], g = null;
-    var lead = 'Sì, ', tail = '', q = { v: v, note: a[2], kind: kind };
-    var skip = [];
-    if (kind === 'who') {
-        var who = SW_WHO.filter(function(w) { return ps.indexOf(w.p) > -1; });
-        if (!who.length) return null;
-        var w = swAny(who); p = w.p; g = w.g; lead = 'No, ' + w.it + ' ';
-        q.ask = 'Reply: No, ' + w.en + ' ' + SW_AUX_EN[t][w.p === 'loro' ? 1 : 0];
-        q.key = 'Reply “No, ' + w.it + '”, ' + tenseNamesFullMap[t];
-    } else if (kind === 'when') {
-        var when = SW_WHEN.filter(function(x) { return ts.indexOf(x.t) > -1; });
-        if (!when.length || ['Essere', 'Stare', 'Avere', 'Potere', 'Volere'].indexOf(v.verb) > -1) return null;
-        var c = swAny(when), asked = all.filter(function(x) { return x !== c.t; });
-        t = swAny(asked); to = c.t; skip = c.skip; lead = 'No, ';
-        tail = ' ' + (c.it !== 'da bambino' ? c.it : 'da bambin' + (p === 'noi' ? (speakerGender === 'f' ? 'e' : 'i') : (speakerGender === 'f' ? 'a' : 'o')));
-        q.ask = 'Reply: No, ' + c.en;
-        q.key = 'Reply “No, ' + c.en + '”';
+    var a = swAny(pairs), from = a[0], p = a[1], v, t, to, skip, g = null, before = 'No, ', after = '', asked = '', q = { note: a[2], kind: kind };
+    if (kind === 'when') {
+        var moves = verbs.filter(function(x) { return SW_STATE.indexOf(x.verb) < 0; }), past = verbs.filter(function(x) { return SW_CHILD_VERBS.indexOf(x.verb) > -1; });
+        var times = SW_WHEN.filter(function(x) { return has(x.t); }), cues = moves.length && times.length > 1 ? times.slice() : [];
+        if (past.length && has('pres') && has('impf')) cues.push(null);   // null: childhood
+        if (!cues.length) return null;
+        var cue = swAny(cues);
+        if (cue) {
+            var was = swAny(times.filter(function(x) { return x !== cue; }));
+            t = was.t; to = cue.t;
+            v = swAny(moves.filter(function(x) { return x.verb !== 'Dormire' || (t !== 'pres' && to !== 'pres'); }));   // nobody says "I'm sleeping now"
+            if (!v) return null;
+            skip = cue.skip; asked = ' ' + was.it; after = ' ' + cue.it;
+            q.ask = 'Reply: No, ' + cue.en; q.key = 'Reply “No, ' + cue.en + '”';
+        } else {
+            v = swAny(past); t = 'pres'; to = 'impf'; skip = ['pp']; asked = ' adesso';
+            before = 'Adesso no, ma da bambin' + (p === 'noi' ? (speakerGender === 'f' ? 'e' : 'i') : (speakerGender === 'f' ? 'a' : 'o')) + ' ';
+            q.ask = 'Reply: Not now, but as ' + (p === 'noi' ? 'children' : 'a child'); q.key = 'Reply “No, as a child”';
+        }
     } else {
-        q.ask = 'Reply: Yes';
-        q.key = 'Reply with ' + swName(p) + ', ' + tenseNamesFullMap[t];
+        v = swAny(verbs); t = to = swAny(ts);
+        skip = t === 'impf' ? ['pp'] : t === 'pp' ? ['impf'] : [];
+        if (kind === 'who') {
+            var who = SW_WHO.filter(function(w) { return ps.indexOf(w.p) > -1; });
+            if (!who.length) return null;
+            var w = swAny(who); p = w.p; g = w.g; after = ' ' + w.it;   // the new person comes last, as in speech: No, l'ha fatto lei
+            q.ask = 'Reply: No, ' + w.en + ' ' + swDoes(v, t, w.p === 'loro');
+            q.key = 'Reply “No, ' + w.it + '”, ' + tenseNamesFullMap[t];
+        } else {
+            before = 'Sì, ';
+            if (t === 'fut') skip = ['pres']; if (t === 'pres') skip = ['fut'];   // Verrai? Sì, vengo
+            q.ask = 'Reply: Yes';
+            q.key = 'Reply with ' + swName(p) + ', ' + tenseNamesFullMap[t];
+        }
     }
-    if (kind !== 'when') skip = t === 'impf' ? ['pp'] : t === 'pp' ? ['impf'] : [];
-    var form = function(x, y) { return swForm(v, x, y, null, g); };
-    var say = function(x, y) { return lead + form(x, y) + tail; };
-    var f = swForm(v, t, from);
+    var here = SW_QUI.indexOf(v.verb) > -1;
+    if (here && kind === 'who') before += 'qui ';
+    var say = function(x, y) { return before + swClitic(v, x) + swForm(v, x, y, null, g) + (here && kind !== 'who' ? ' qui' : '') + after; };
+    var f = swClitic(v, t) + swForm(v, t, from) + (here ? ' qui' : '') + asked;
+    q.v = v;
     q.prompt = f.charAt(0).toUpperCase() + f.slice(1) + '?';
     q.answer = say(to, p);
     var first = [say(t, from)], rest = [];
     if (kind === 'when') first.push(say(t, p));
-    all.forEach(function(x) { if (x !== to && skip.indexOf(x) < 0) rest.push(say(x, p)); });
+    all.forEach(function(x) { if (x !== to) rest.push(say(x, p)); });
     subjectPronounsArray.forEach(function(x) { if (x !== p) rest.push(say(to, x)); });
     // a skipped tense must not slip in through an identical form
     var banned = [];
     skip.forEach(function(x) { subjectPronounsArray.forEach(function(y) { banned.push(say(x, y)); }); });
     var opts = [q.answer];
-    swShuffle(first).concat(swShuffle(rest)).forEach(function(o) {
-        var echoSkipped = banned.indexOf(o) > -1;
-        if (opts.length < 4 && opts.indexOf(o) < 0 && !echoSkipped) opts.push(o);
-    });
+    swShuffle(first).concat(swShuffle(rest)).forEach(function(o) { if (opts.length < 4 && opts.indexOf(o) < 0 && banned.indexOf(o) < 0) opts.push(o); });
     q.options = swShuffle(opts);
     return q;
 }
