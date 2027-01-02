@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spanish Verbs (v9)</title>
+    <title>Spanish Verbs (v11)</title>
     <style>
         :root {
             --bg-color: #0c090a;
@@ -519,7 +519,7 @@
 <div class="guide-subsection">Drills: how the rounds work</div>
                 <p>Once you answer, only the right choice stays on screen, plus the one you tapped if it was wrong. Undo brings them all back. A verb does not come back within three questions, as long as enough verbs are ticked in Options. Does it change? has its own verbs. Grid and Ser or estar? work in their own way.</p>
 <div class="guide-subsection">Drills: Switch</div>
-                <p>Open it from the Drills button in Options. Change it asks for another person or tense; Answer it asks you to reply to a question, following a cue: Yes, No with someone else (<em>No, ella habló</em>), or No with another time (<em>No, hablaré mañana</em>). Tap one of the four answers. Time words follow Spain usage: <em>ayer</em> takes the preterite and <em>esta mañana</em> the perfect. Time cues leave out verbs for states, such as <em>ser</em> and <em>saber</em>, and need at least two tenses ticked. It uses the verbs, tenses and pronouns ticked in Options. A weak spot clears after 5 right in a row. With Swipe for answers on, say your answer first, then swipe right to see the choices. After answering, swipe right for the next question, left to undo.</p>
+                <p>Open it from the Drills button in Options. Change it asks for another person or tense; Answer it asks you to reply to a question, following a cue: Yes, No with someone else (<em>No, habló ella</em>, with the new person last, as Spanish does for contrast), or No with another time (<em>¿Hablaste ayer? No, hablaré mañana</em>). Many verbs carry <em>lo</em> (it), as in <em>¿Lo hiciste?</em> Tap one of the four answers. Time words follow Spain usage: <em>ayer</em> takes the preterite and <em>esta mañana</em> the perfect. <em>Not now, but as a girl</em> sets childhood against now: <em>Ahora no, pero de pequeña cantaba</em>. Time cues need at least two of these ticked: present, preterite, perfect and future. Childhood needs the present and the imperfect. It uses the verbs, tenses and pronouns ticked in Options. A weak spot clears after 5 right in a row. With Swipe for answers on, say your answer first, then swipe right to see the choices. After answering, swipe right for the next question, left to undo.</p>
 <div class="guide-subsection">Drills: Grid</div>
                 <p>Also under Drills. Tap every box the form fits, then Check. Use everything ignores what is ticked in Options. A dashed green box is one you missed. Fill the grid ends when every box has been answered correctly: Standard keeps one verb and lights your boxes, Challenge changes verb and keeps them blank. Swipe right to check or move on, left to clear.</p>
 <div class="guide-subsection">Drills: Meaning</div>
@@ -2869,7 +2869,9 @@ function qwTraps(v, i) {
         out = [[a + 'í', r + 'é', a + 'é'], [a + 'iste', r + 'istes', r + 'aste'], [r + 'ió', a + 'ó', r + 'iu'], [a + 'imos', r + 'ímos', r + 'iemos'], [a + 'isteis', r + 'istéis', r + 'asteis'], [r + 'ieron', a + 'eron', a + 'aron']][i];
     } else out = (ar ? ['í ei ié', 'iste astes este', 'ió ou o', 'imos ámos iemos', 'isteis astéis astes', 'ieron arón aram'] : ['é ei ié', 'aste istes este', 'ó ío ' + (/er$/.test(inf) ? 'eu' : 'iu'), 'ímos iemos iamos', 'asteis istéis istes', 'eron aron irón'])[i]
         .split(' ').map(function(e) { return r + e; });
-    return out.filter(function(x, n) { return f.indexOf(x) < 0 && out.indexOf(x) === n && !/i[ií]/.test(x.slice(r.length - 1)); });
+    // a real present form (decimos, hablo) would be easy to rule out
+    var real = v.paradigms ? subjectPronounsArray.map(function(p) { return swForm(v, 'pres', p); }) : [];
+    return out.filter(function(x, n) { return f.indexOf(x) < 0 && real.indexOf(x) < 0 && out.indexOf(x) === n && !/i[ií]/.test(x.slice(r.length - 1)); });
 }
 function qwNote(v) {
     if (v.verb === 'Ser' || v.verb === 'Ir') return 'Ser and ir share these forms. No accents.';
@@ -2884,9 +2886,8 @@ function qwTable(v) {
     return '<strong>' + v.verb.toLowerCase() + '</strong><br>' + qwForms(v).map(function(f, i) { return swName(subjectPronounsArray[i]) + ' ' + (odd[i] ? '<strong>' + f + '</strong>' : f); }).join('<br>') + '<br><small>' + qwNote(v) + '</small>';
 }
 function qwSame(v) { return /^(Ser|Ir|Estar)$/.test(v.verb); }   // all can be "was"
-function qwEnglish(v, p, tense) {
+function qwEnglish(v, p) {
     var who = MN_WHO[p];
-    if (tense) return who + ' ' + tense + ' ' + (v.base || v.english.futBase || v.english.base);
     if (v.past) return who + ' ' + v.past;
     if (v.verb === 'Ser' || v.verb === 'Ir') return who + (p === 'yo' || p === 'el' ? ' was / went' : ' were / went');
     return mnEnglish(v, 'pret', p);
@@ -2908,7 +2909,9 @@ function qwMake() {
         traps.slice(0, 2).concat(others.slice(0, 1), traps.slice(2), others).forEach(function(o) { if (opts.length < 4 && opts.indexOf(o) < 0) opts.push(o); });
     } else {
         var far = list.filter(function(y) { return y.verb !== v.verb && !(qwSame(y) && qwSame(v)); }), wp = swShuffle(subjectPronounsArray.filter(function(y) { return y !== x.p; }));
-        opts = [qwEnglish(v, x.p), qwEnglish(v, wp[0]), far.length ? qwEnglish(swAny(far), x.p) : qwEnglish(v, wp[1]), qwEnglish(v, x.p, swAny(['will', 'would']))];
+        // two verbs by two persons, all past, so nothing can be ruled out on sight
+        var other = far.length ? swAny(far) : null;
+        opts = [qwEnglish(v, x.p), qwEnglish(v, wp[0]), other ? qwEnglish(other, x.p) : qwEnglish(v, wp[1]), other ? qwEnglish(other, wp[0]) : qwEnglish(v, wp[2])];
         q.prompt = answer; q.sub = ''; q.ask = 'What does it mean?'; answer = opts[0];
     }
     q.answer = answer; q.options = swShuffle(opts);
@@ -3055,7 +3058,7 @@ function chTypes() {
     var on = swOpt('chGroups', []);
     var b = function(g, label) { return pinBtn(label, "chToggle('" + g + "')", (g === 'all' ? !on.length : on.indexOf(g) > -1) ? 'on' : ''); };
     var row = function(x) { return '<div class="pin-row">' + x + '</div>'; };
-    return row(b('all', 'All types')) + row(b('ie', 'e → ie<br><small>pienso</small>') + b('ue', 'o → ue<br><small>duermo, juego</small>')) + row(b('i', 'e → i, o → u<br><small>pido, durmió</small>') + b('sp', 'Spelling<br><small>busqué, empecé</small>'));
+    return row(b('all', 'All types')) + row(b('ie', 'e → ie') + b('ue', 'o → ue')) + row(b('i', 'e → i, o → u') + b('sp', 'Spelling'));
 }
 function chStartHtml() {
     var weak = swWeakKeys(), set = swOpt('chTense', 'mixed'), on = swOpt('chGroups', []), only = swOpt('chOnly', false);
@@ -3499,18 +3502,22 @@ function swShow(v, t, p) {
 }
 function swName(p) { return p === 'el' ? 'él/ella' : p === 'tu' ? 'tú' : p; }
 // Answer it: three kinds of cue. "yes" swaps you for I; "who" hands the action to someone else; "when" moves it in time.
+// The question names its own time (¿Vinisteis ayer?), so that "No" has something to correct.
 // skip = tenses that could also be right with that time word, so they are never offered as wrong answers (Spain usage)
 var SW_WHEN = [
     { t: 'fut', en: 'tomorrow', es: 'mañana', skip: ['pres', 'cond'] },
     { t: 'pres', en: 'now', es: 'ahora', skip: ['pp', 'fut', 'cond'] },
     { t: 'pret', en: 'yesterday', es: 'ayer', skip: ['impf'] },
-    { t: 'pp', en: 'this morning', es: 'esta mañana', skip: ['pret', 'impf', 'pres', 'fut'] },
-    { t: 'impf', en: 'as a child', skip: ['pret', 'pp'] }
+    { t: 'pp', en: 'this morning', es: 'esta mañana', skip: ['pret', 'impf', 'pres', 'fut'] }
 ];
+// childhood against now: ¿Cantas ahora? Ahora no, pero de pequeña cantaba. Only verbs that suit it
 var SW_CHILD = { yo: [['as a boy', 'de pequeño'], ['as a girl', 'de pequeña']], nosotros: [['as boys', 'de pequeños'], ['as girls', 'de pequeñas']] };
+var SW_CHILD_VERBS = ['Cantar', 'Estudiar', 'Hacer', 'Decir', 'Pensar', 'Venir', 'Ir', 'Salir', 'Vivir', 'Poder', 'Tener', 'Querer', 'Ser'];
 var SW_WHO = [{ p: 'el', en: 'he', es: 'él' }, { p: 'el', en: 'she', es: 'ella' }, { p: 'ellos', en: 'the boys', es: 'ellos' }, { p: 'ellos', en: 'the girls', es: 'ellas' }];
-// states, which sit badly with a time word ("No, viví ayer")
+// states, which sit badly with yesterday or tomorrow ("No, viví ayer")
 var SW_STATE = ['Ser', 'Estar', 'Tener', 'Poder', 'Querer', 'Saber', 'Entender', 'Vivir'];
+// verbs that sound unfinished alone: ¿Lo dijiste?
+var SW_LO = ['Decir', 'Hacer', 'Poner', 'Dar', 'Escribir', 'Recibir', 'Aprender', 'Pensar', 'Tener', 'Querer', 'Saber', 'Entender', 'Ser', 'Estar'];
 var SW_ALL = ['pres', 'pret', 'impf', 'pp', 'fut', 'cond'];
 function swDoes(v, t, many) {
     if (t === 'fut') return 'will';
@@ -3521,36 +3528,48 @@ function swDoes(v, t, many) {
     return t === 'pres' ? (many ? 'do' : 'does') : 'did';
 }
 function swAnswer(kind) {
-    var verbs = swVerbs(), ts = swTenses(), ps = swPersons();
-    if (kind === 'when') verbs = verbs.filter(function(x) { return SW_STATE.indexOf(x.verb) < 0; });
+    var verbs = swVerbs(), ts = swTenses(), ps = swPersons(), has = function(t) { return ts.indexOf(t) > -1; };
     var pairs = [['tu', 'yo', 'to one person'], ['vosotros', 'nosotros', 'to a group']].filter(function(a) { return ps.indexOf(a[0]) > -1; });
     if (!verbs.length || !ts.length || !pairs.length) return null;
-    var v = swAny(verbs), a = swAny(pairs), from = a[0], p = a[1], t = swAny(ts), to, lead = 'No, ', tail = '', skip, q = { v: v, note: a[2], kind: kind };
+    var a = swAny(pairs), from = a[0], p = a[1], v, t, to, skip, before = 'No, ', after = '', asked = '', q = { note: a[2], kind: kind };
     if (kind === 'when') {
-        if (ts.length < 2) return null;
-        var cue = swAny(SW_WHEN.filter(function(x) { return ts.indexOf(x.t) > -1; })), child = cue.t === 'impf' ? swAny(SW_CHILD[p]) : null;
-        to = cue.t; skip = cue.skip; t = swAny(ts.filter(function(x) { return x !== to; }));
-        tail = ' ' + (child ? child[1] : cue.es);
-        q.ask = 'Reply: No, ' + (child ? child[0] : cue.en);
-        q.key = 'Reply “No, ' + cue.en + '”';
+        var moves = verbs.filter(function(x) { return SW_STATE.indexOf(x.verb) < 0; }), past = verbs.filter(function(x) { return SW_CHILD_VERBS.indexOf(x.verb) > -1; });
+        var times = SW_WHEN.filter(function(x) { return has(x.t); }), cues = moves.length && times.length > 1 ? times.slice() : [];
+        if (past.length && has('pres') && has('impf')) cues.push(null);   // null: childhood
+        if (!cues.length) return null;
+        var cue = swAny(cues);
+        if (cue) {
+            var was = swAny(times.filter(function(x) { return x !== cue; }));
+            t = was.t; to = cue.t;
+            v = swAny(moves.filter(function(x) { return x.verb !== 'Dormir' || (t !== 'pres' && to !== 'pres'); }));   // nobody says "I'm sleeping now"
+            if (!v) return null;
+            skip = cue.skip; asked = ' ' + was.es; after = ' ' + cue.es;
+            q.ask = 'Reply: No, ' + cue.en; q.key = 'Reply “No, ' + cue.en + '”';
+        } else {
+            var child = swAny(SW_CHILD[p]);
+            v = swAny(past); t = 'pres'; to = 'impf'; skip = ['pret', 'pp']; asked = ' ahora'; before = 'Ahora no, pero ' + child[1] + ' ';
+            q.ask = 'Reply: Not now, but ' + child[0]; q.key = 'Reply “No, as a child”';
+        }
     } else {
-        to = t;
+        v = swAny(verbs); t = to = swAny(ts);
         // the three past tenses can often answer each other, so they never compete here
         skip = /pret|impf|pp/.test(t) ? ['pret', 'impf', 'pp'].filter(function(x) { return x !== t; }) : [];
         if (kind === 'who') {
             var who = SW_WHO.filter(function(x) { return ps.indexOf(x.p) > -1; });
             if (!who.length) return null;
-            var w = swAny(who); p = w.p; lead = 'No, ' + w.es + ' ';
+            var w = swAny(who); p = w.p; after = ' ' + w.es;   // the new person comes last, as in speech: No, lo hizo ella
             q.ask = 'Reply: No, ' + w.en + ' ' + swDoes(v, t, p === 'ellos');
             q.key = 'Reply “No, ' + w.es + '”, ' + tenseNamesFullMap[t];
         } else {
-            lead = 'Sí, ';
+            before = 'Sí, ';
             if (t === 'fut') skip = ['pres']; if (t === 'pres') skip = ['fut'];   // ¿Vendrás? Sí, vengo
             q.ask = 'Reply: Yes';
             q.key = 'Reply with ' + swName(p) + ', ' + tenseNamesFullMap[t];
         }
     }
-    var say = function(x, y) { return lead + swForm(v, x, y) + tail; }, f = swForm(v, t, from);
+    var lo = SW_LO.indexOf(v.verb) > -1 ? 'lo ' : '', here = v.verb === 'Vivir' ? ' aquí' : '';
+    var say = function(x, y) { return before + lo + swForm(v, x, y) + (kind === 'who' ? '' : here) + after; }, f = lo + swForm(v, t, from) + here + asked;
+    q.v = v;
     q.prompt = '¿' + f.charAt(0).toUpperCase() + f.slice(1) + '?';
     q.answer = say(to, p);
     var first = [say(t, from)], rest = [], no = [q.answer], opts = [q.answer];   // first: echoing the question
